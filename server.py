@@ -18,6 +18,8 @@ Only uses Python's built-in modules plus psutil, pycaw and comtypes
 import ctypes
 import datetime as dt
 import base64
+import secrets
+import uuid
 import hashlib
 import json
 import os
@@ -28,6 +30,7 @@ import struct
 import subprocess
 import threading
 import time
+import urllib.parse
 import urllib.request
 import zlib
 from concurrent.futures import ThreadPoolExecutor
@@ -57,7 +60,8 @@ ICON_CACHE = HERE / "icon_cache"
 IS_WIN = os.name == "nt"
 CREATE_NO_WINDOW = 0x08000000
 
-state = {"gpu": None, "ram": None, "cpu": None, "fps": None, "media": None, "power": None, "play": None}
+state = {"gpu": None, "ram": None, "cpu": None, "fps": None, "media": None, "power": None, "play": None,
+         "net": None, "discord": None}
 lock = threading.Lock()
 
 # =========================================================================== Win32 setup
@@ -213,6 +217,9 @@ if IS_WIN:
                         H, ctypes.c_int, ctypes.c_int, W.DWORD], W.BOOL)
     _sig(ole32.CreateStreamOnHGlobal, [H, W.BOOL, ctypes.POINTER(ctypes.c_void_p)], ctypes.c_long)
     _sig(kernel32.GlobalSize, [H], ctypes.c_size_t)
+    _sig(kernel32.PeekNamedPipe, [H, ctypes.c_void_p, W.DWORD, ctypes.c_void_p, ctypes.POINTER(W.DWORD),
+                                  ctypes.c_void_p], W.BOOL)
+    _sig(user32.MessageBoxW, [H, W.LPCWSTR, W.LPCWSTR, ctypes.c_uint], ctypes.c_int)
     _sig(ole32.GetHGlobalFromStream, [ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p)], ctypes.c_long)
 
     try:
@@ -404,6 +411,17 @@ config.setdefault("pinned", [])
 config.setdefault("hidden", [])
 config.setdefault("weather", None)          # {"name": "...", "lat": .., "lon": ..} - set from the tablet
 config.setdefault("break_minutes", 0)       # play-time break reminder, 0 = off
+config.setdefault("theme", "rgb")
+config.setdefault("clock24", True)
+config.setdefault("rgb_anim", True)
+config.setdefault("pin", None)              # {"salt": hex, "hash": hex} - set from the tablet
+config.setdefault("tokens", [])             # sha256 of logged-in tablet sessions
+config.setdefault("timers", [])
+config.setdefault("alarms", [])
+config.setdefault("discord", {})
+config.setdefault("ping_targets", [["Cloudflare", "1.1.1.1", 443], ["Google", "8.8.8.8", 443],
+                                   ["Discord", "gateway.discord.gg", 443], ["Steam", "store.steampowered.com", 443],
+                                   ["Epic Games", "www.epicgames.com", 443]])
 config.setdefault("deck", [
     {"id": "d1", "label": "Discord mute", "icon": "🎙️", "color": "#5865F2", "type": "keys", "value": "ctrl+shift+m"},
     {"id": "d2", "label": "Discord deafen", "icon": "🎧", "color": "#5865F2", "type": "keys", "value": "ctrl+shift+d"},
@@ -967,6 +985,8 @@ def handle_input(msg):
         type_text(str(msg.get("v", ""))[:5000])
     elif t == "key":
         press_combo(msg.get("k"))
+    elif t == "combo":
+        press_keys(str(msg.get("k", "")))
 
 # =========================================================================== share (clipboard + files)
 
@@ -1057,14 +1077,12 @@ def unique_path(name):
 
 # =========================================================================== deck (custom buttons)
 
-DECK_TYPES = {"keys", "url", "app", "text", "media"}
+DECK_TYPES = {"keys", "url", "app", "text", "media", "steam", "macro"}
+STEP_TYPES = {"keys", "url", "app", "text", "media", "steam", "wait", "volume"}
 
 
-def run_deck(bid):
-    btn = next((b for b in config["deck"] if b.get("id") == bid), None)
-    if not btn:
-        return False, "Button not found"
-    t, v = btn.get("type"), str(btn.get("value", ""))
+def run_action(t, v):
+    v = str(v)
     if t == "keys":
         press_keys(v)
     elif t == "url":
@@ -1084,9 +1102,41 @@ def run_deck(bid):
         if v not in VK:
             return False, "Unknown media action"
         media_cmd(v)
+    elif t == "steam":
+        if not v.isdigit():
+            return False, "Steam app id must be a number"
+        os.startfile(f"steam://rungameid/{v}")
+    elif t == "wait":
+        time.sleep(min(max(float(v or 0), 0), 120))
+    elif t == "volume":
+        lvl = min(max(float(v or 0), 0), 100) / 100
+        if audio_call(_audio_set, "__master__", lvl, None) is None:
+            return False, "Volume control unavailable"
     else:
-        return False, "Unknown button type"
-    return True, btn.get("label", "Done")
+        return False, "Unknown action"
+    return True, "Done"
+
+
+def run_deck(bid):
+    btn = next((b for b in config["deck"] if b.get("id") == bid), None)
+    if not btn:
+        return False, "Button not found"
+    if btn.get("type") == "macro":
+        steps = btn.get("steps") or []
+
+        def go():
+            for st in steps:
+                try:
+                    ok, msg = run_action(st.get("type"), st.get("value", ""))
+                    if not ok:
+                        print("macro step failed:", msg)
+                except Exception as e:
+                    print("macro step error:", e)
+                time.sleep(0.15)
+        threading.Thread(target=go, daemon=True).start()
+        return True, btn.get("label", "Macro")
+    ok, msg = run_action(btn.get("type"), btn.get("value", ""))
+    return ok, (btn.get("label", "Done") if ok else msg)
 
 
 def save_deck(items):
@@ -1097,10 +1147,22 @@ def save_deck(items):
             raise ValueError("bad type")
         if t == "keys":
             parse_keys(b.get("value", ""))  # validates
-        clean.append({"id": str(b.get("id") or f"b{int(time.time() * 1000)}{i}")[:40],
-                      "label": str(b.get("label", ""))[:40], "icon": str(b.get("icon", ""))[:8],
-                      "color": str(b.get("color", "#00e5ff"))[:20], "type": t,
-                      "value": str(b.get("value", ""))[:2000]})
+        item = {"id": str(b.get("id") or f"b{int(time.time() * 1000)}{i}")[:40],
+                "label": str(b.get("label", ""))[:40], "icon": str(b.get("icon", ""))[:8],
+                "color": str(b.get("color", "#00e5ff"))[:20], "type": t,
+                "value": str(b.get("value", ""))[:2000]}
+        if t == "macro":
+            steps = []
+            for st in (b.get("steps") or [])[:40]:
+                if st.get("type") not in STEP_TYPES:
+                    raise ValueError("bad step type")
+                if st["type"] == "keys":
+                    parse_keys(st.get("value", ""))
+                steps.append({"type": st["type"], "value": str(st.get("value", ""))[:2000]})
+            if not steps:
+                raise ValueError("A macro needs at least one step")
+            item["steps"] = steps
+        clean.append(item)
     config["deck"] = clean
     save_config(config)
 
@@ -1372,6 +1434,502 @@ def playtime_report():
     return {"today": rows(play["days"].get(today.isoformat(), {})), "week": rows(week), "days": days,
             "break_minutes": config.get("break_minutes", 0)}
 
+# =========================================================================== PIN lock
+
+def _hash_pin(pin, salt):
+    return hashlib.pbkdf2_hmac("sha256", pin.encode(), bytes.fromhex(salt), 120_000).hex()
+
+
+def pin_enabled():
+    return bool(config.get("pin"))
+
+
+def check_pin(pin):
+    p = config.get("pin")
+    return bool(p) and secrets.compare_digest(_hash_pin(str(pin), p["salt"]), p["hash"])
+
+
+def new_token():
+    tok = secrets.token_urlsafe(32)
+    config["tokens"] = (config["tokens"] + [hashlib.sha256(tok.encode()).hexdigest()])[-20:]
+    save_config(config)
+    return tok
+
+
+def token_ok(tok):
+    return bool(tok) and hashlib.sha256(tok.encode()).hexdigest() in config["tokens"]
+
+
+_fails = {}
+
+
+def rate_limited(ip):
+    n, t0 = _fails.get(ip, (0, 0))
+    return n >= 5 and time.time() - t0 < 60
+
+
+def note_fail(ip):
+    n, t0 = _fails.get(ip, (0, time.time()))
+    if time.time() - t0 > 60:
+        n, t0 = 0, time.time()
+    _fails[ip] = (n + 1, t0)
+
+# =========================================================================== Steam library
+
+def _vdf(text):
+    root, stack, key = {}, None, None
+    stack = [root]
+    for s_, br in re.findall(r'"((?:[^"\\]|\\.)*)"|([{}])', text):
+        if br == "{":
+            d = {}
+            stack[-1][key if key is not None else ""] = d
+            stack.append(d)
+            key = None
+        elif br == "}":
+            if len(stack) > 1:
+                stack.pop()
+            key = None
+        else:
+            s_ = s_.replace("\\\\", "\\")
+            if key is None:
+                key = s_
+            else:
+                stack[-1][key] = s_
+                key = None
+    return root
+
+
+STEAM_SKIP = {"228980", "1070560", "1391110", "1628350", "961940", "1493710", "2180100", "250820"}
+_steam_cache = {"t": 0, "games": []}
+
+
+def steam_path():
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as k:
+            return Path(winreg.QueryValueEx(k, "SteamPath")[0])
+    except Exception:
+        for c in (r"C:\Program Files (x86)\Steam", r"C:\Program Files\Steam"):
+            if Path(c).exists():
+                return Path(c)
+    return None
+
+
+def steam_games():
+    if time.time() - _steam_cache["t"] < 60:
+        return _steam_cache["games"]
+    games, root = [], steam_path()
+    if root:
+        libs = {root}
+        try:
+            lf = _vdf((root / "steamapps" / "libraryfolders.vdf").read_text(encoding="utf-8", errors="ignore"))
+            folders = lf.get("libraryfolders") or lf.get("LibraryFolders") or {}
+            for v in folders.values():
+                pth = v.get("path") if isinstance(v, dict) else v
+                if pth:
+                    libs.add(Path(pth))
+        except Exception:
+            pass
+        seen = set()
+        for lib in libs:
+            for acf in (lib / "steamapps").glob("appmanifest_*.acf"):
+                try:
+                    a = _vdf(acf.read_text(encoding="utf-8", errors="ignore")).get("AppState", {})
+                except Exception:
+                    continue
+                aid, name = a.get("appid", ""), a.get("name", "")
+                if not aid or aid in seen or aid in STEAM_SKIP or \
+                        re.search(r"redistributable|proton|steam linux runtime|steamworks", name, re.I):
+                    continue
+                seen.add(aid)
+                games.append({"appid": aid, "name": name, "last": int(a.get("LastPlayed", 0) or 0),
+                              "size_gb": round(int(a.get("SizeOnDisk", 0) or 0) / 1024 ** 3, 1)})
+    games.sort(key=lambda g: (-g["last"], g["name"].lower()))
+    _steam_cache.update(t=time.time(), games=games)
+    return games
+
+# =========================================================================== Discord voice (local RPC)
+
+class DiscordRPC:
+    """Talks to the Discord desktop app over its local IPC pipe (needs your own Discord app id + secret)."""
+
+    def __init__(self):
+        self.f = None
+        self.h = None
+        self.out = []
+        self.status = {"status": "setup", "message": "Add your Discord app id in Settings"}
+        self.me = {"mute": False, "deaf": False}
+        self.channel = None
+        self.members = {}
+        self.speaking = set()
+        self.pending = {}
+        self.lock = threading.Lock()
+
+    def snapshot(self):
+        with self.lock:
+            mem = []
+            for m in self.members.values():
+                mem.append(dict(m, speaking=m["id"] in self.speaking))
+            return dict(self.status, me=self.me, channel=self.channel,
+                        members=sorted(mem, key=lambda m: m["name"].lower()))
+
+    # --- framing ---
+    def _send(self, op, payload):
+        data = json.dumps(payload).encode()
+        self.f.write(struct.pack("<II", op, len(data)) + data)
+        self.f.flush()
+
+    def _avail(self):
+        n = W.DWORD()
+        if not kernel32.PeekNamedPipe(self.h, None, 0, None, ctypes.byref(n), None):
+            raise OSError("pipe closed")
+        return n.value
+
+    def _read(self, timeout=10.0):
+        end = time.time() + timeout
+        while time.time() < end:
+            if self._avail() >= 8:
+                op, ln = struct.unpack("<II", self.f.read(8))
+                body = self.f.read(ln)
+                return op, json.loads(body.decode("utf-8"))
+            time.sleep(0.03)
+        return None, None
+
+    def cmd(self, cmd, args=None, evt=None, wait=False, timeout=10.0):
+        nonce = str(uuid.uuid4())
+        msg = {"cmd": cmd, "args": args or {}, "nonce": nonce}
+        if evt:
+            msg["evt"] = evt
+        self._send(1, msg)
+        if not wait:
+            return None
+        end = time.time() + timeout
+        while time.time() < end:
+            op, m = self._read(end - time.time())
+            if m is None:
+                break
+            if m.get("nonce") == nonce:
+                if m.get("evt") == "ERROR":
+                    raise RuntimeError(m.get("data", {}).get("message", "Discord error"))
+                return m.get("data")
+            self._event(m)
+        raise TimeoutError(cmd + " timed out")
+
+    # --- oauth ---
+    def _token_request(self, fields):
+        cfg = config["discord"]
+        base = {"client_id": cfg["client_id"], "client_secret": cfg.get("client_secret", "")}
+        base.update(fields)
+        req = urllib.request.Request("https://discord.com/api/oauth2/token",
+                                     data=urllib.parse.urlencode(base).encode(),
+                                     headers={"Content-Type": "application/x-www-form-urlencoded",
+                                              "User-Agent": "pc-control-panel"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            tok = json.load(r)
+        cfg.update(access_token=tok["access_token"], refresh_token=tok.get("refresh_token", ""),
+                   expires_at=time.time() + int(tok.get("expires_in", 604800)) - 60)
+        save_config(config)
+
+    def _login(self):
+        cfg = config["discord"]
+        if cfg.get("access_token") and cfg.get("expires_at", 0) > time.time():
+            try:
+                self.cmd("AUTHENTICATE", {"access_token": cfg["access_token"]}, wait=True)
+                return
+            except Exception:
+                pass
+        if cfg.get("refresh_token"):
+            try:
+                self._token_request({"grant_type": "refresh_token", "refresh_token": cfg["refresh_token"]})
+                self.cmd("AUTHENTICATE", {"access_token": cfg["access_token"]}, wait=True)
+                return
+            except Exception:
+                pass
+        with self.lock:
+            self.status = {"status": "authorize", "message": "Click Authorize in the Discord popup on your PC"}
+        data = self.cmd("AUTHORIZE", {"client_id": cfg["client_id"],
+                                      "scopes": ["rpc", "rpc.voice.read", "rpc.voice.write", "identify"]},
+                        wait=True, timeout=120)
+        code = data["code"]
+        try:
+            self._token_request({"grant_type": "authorization_code", "code": code,
+                                 "redirect_uri": cfg.get("redirect_uri") or "http://localhost"})
+        except Exception:
+            self._token_request({"grant_type": "authorization_code", "code": code})
+        self.cmd("AUTHENTICATE", {"access_token": cfg["access_token"]}, wait=True)
+
+    # --- voice state ---
+    def _member(self, vs):
+        u = vs.get("user", {})
+        v = vs.get("voice_state", {})
+        av = u.get("avatar")
+        return {"id": u.get("id"), "name": vs.get("nick") or u.get("global_name") or u.get("username", "?"),
+                "avatar": f"https://cdn.discordapp.com/avatars/{u.get('id')}/{av}.png?size=64" if av else None,
+                "self_mute": bool(v.get("self_mute")), "self_deaf": bool(v.get("self_deaf")),
+                "server_mute": bool(v.get("mute") or v.get("suppress")), "local_mute": bool(vs.get("mute")),
+                "volume": vs.get("volume", 100)}
+
+    def _load_channel(self):
+        old = self.channel
+        if old:
+            for e in ("VOICE_STATE_CREATE", "VOICE_STATE_UPDATE", "VOICE_STATE_DELETE", "SPEAKING_START", "SPEAKING_STOP"):
+                try:
+                    self.cmd("UNSUBSCRIBE", {"channel_id": old["id"]}, evt=e)
+                except Exception:
+                    pass
+        ch = self.cmd("GET_SELECTED_VOICE_CHANNEL", wait=True)
+        with self.lock:
+            self.speaking.clear()
+            if not ch:
+                self.channel, self.members = None, {}
+                return
+            self.channel = {"id": ch["id"], "name": ch.get("name", "Voice")}
+            self.members = {m["id"]: m for m in (self._member(vs) for vs in ch.get("voice_states", []))}
+        for e in ("VOICE_STATE_CREATE", "VOICE_STATE_UPDATE", "VOICE_STATE_DELETE", "SPEAKING_START", "SPEAKING_STOP"):
+            self.cmd("SUBSCRIBE", {"channel_id": ch["id"]}, evt=e)
+
+    def _event(self, m):
+        evt, d = m.get("evt"), m.get("data") or {}
+        with self.lock:
+            if evt in ("VOICE_STATE_CREATE", "VOICE_STATE_UPDATE"):
+                mm = self._member(d)
+                self.members[mm["id"]] = mm
+            elif evt == "VOICE_STATE_DELETE":
+                self.members.pop(d.get("user", {}).get("id"), None)
+            elif evt == "SPEAKING_START":
+                self.speaking.add(d.get("user_id"))
+            elif evt == "SPEAKING_STOP":
+                self.speaking.discard(d.get("user_id"))
+            elif evt == "VOICE_SETTINGS_UPDATE":
+                self.me = {"mute": bool(d.get("mute")), "deaf": bool(d.get("deaf"))}
+        if evt == "VOICE_CHANNEL_SELECT":
+            self.pending["reload"] = True
+
+    # --- main loop ---
+    def run(self):
+        while True:
+            cfg = config["discord"]
+            if not cfg.get("client_id"):
+                with self.lock:
+                    self.status = {"status": "setup", "message": "Add your Discord app id in Settings"}
+                time.sleep(3)
+                continue
+            try:
+                self._connect()
+                self._send(0, {"v": 1, "client_id": cfg["client_id"]})
+                op, ready = self._read(10)
+                if not ready or ready.get("evt") != "READY":
+                    raise OSError((ready or {}).get("message") or "Discord didn't answer")
+                self._login()
+                vs = self.cmd("GET_VOICE_SETTINGS", wait=True) or {}
+                with self.lock:
+                    self.me = {"mute": bool(vs.get("mute")), "deaf": bool(vs.get("deaf"))}
+                self.cmd("SUBSCRIBE", evt="VOICE_SETTINGS_UPDATE")
+                self.cmd("SUBSCRIBE", evt="VOICE_CHANNEL_SELECT")
+                self._load_channel()
+                with self.lock:
+                    self.status = {"status": "ok", "message": ""}
+                while config["discord"].get("client_id") == cfg["client_id"]:
+                    while self.out:
+                        c, a = self.out.pop(0)
+                        self.cmd(c, a)
+                    if self.pending.pop("reload", None):
+                        self._load_channel()
+                    if self._avail() >= 8:
+                        op, m = self._read(2)
+                        if op == 2:
+                            raise OSError("Discord closed the connection")
+                        if m:
+                            self._event(m)
+                    else:
+                        time.sleep(0.05)
+            except FileNotFoundError:
+                with self.lock:
+                    self.status = {"status": "closed", "message": "Discord isn't running on the PC"}
+            except Exception as e:
+                with self.lock:
+                    self.status = {"status": "error", "message": str(e)[:200]}
+                print("discord:", e)
+            self._close()
+            time.sleep(5)
+
+    def _connect(self):
+        import msvcrt
+        last = None
+        for i in range(10):
+            try:
+                self.f = open(rf"\\?\pipe\discord-ipc-{i}", "r+b", buffering=0)
+                self.h = msvcrt.get_osfhandle(self.f.fileno())
+                return
+            except OSError as e:
+                last = e
+        raise FileNotFoundError(str(last))
+
+    def _close(self):
+        try:
+            if self.f:
+                self.f.close()
+        except Exception:
+            pass
+        self.f = self.h = None
+        with self.lock:
+            self.channel, self.members = None, {}
+
+    def action(self, what, user_id=None, value=None):
+        if what == "mute":
+            self.out.append(("SET_VOICE_SETTINGS", {"mute": not self.me["mute"]}))
+        elif what == "deaf":
+            self.out.append(("SET_VOICE_SETTINGS", {"deaf": not self.me["deaf"]}))
+        elif what == "user_mute" and user_id:
+            m = self.members.get(user_id, {})
+            self.out.append(("SET_USER_VOICE_SETTINGS", {"user_id": user_id, "mute": not m.get("local_mute")}))
+        elif what == "user_volume" and user_id:
+            self.out.append(("SET_USER_VOICE_SETTINGS", {"user_id": user_id, "volume": int(min(max(float(value), 0), 200))}))
+        else:
+            return False
+        return True
+
+
+discord = DiscordRPC()
+
+# =========================================================================== timers & alarms
+
+alerts = []  # fired timers/alarms waiting for the tablet to show them
+
+
+def _popup(text):
+    def go():
+        try:
+            import winsound
+            winsound.MessageBeep(0x40)
+        except Exception:
+            pass
+        user32.MessageBoxW(None, text, "PC Control Panel", 0x40 | 0x40000 | 0x10000)
+    threading.Thread(target=go, daemon=True).start()
+
+
+def fire_alert(label, popup):
+    alerts.append({"id": uuid.uuid4().hex[:10], "label": label, "at": time.time()})
+    del alerts[:-10]
+    if popup and IS_WIN:
+        _popup(f"⏰ {label}")
+
+
+def timers_loop():
+    while True:
+        time.sleep(1)
+        try:
+            now, changed = time.time(), False
+            for t in list(config["timers"]):
+                if t["ends_at"] <= now:
+                    config["timers"].remove(t)
+                    fire_alert(t.get("label") or "Timer done", t.get("popup", True))
+                    changed = True
+            lt = dt.datetime.now()
+            hm, today = lt.strftime("%H:%M"), lt.date().isoformat()
+            for a in config["alarms"]:
+                if a.get("on") and a.get("time") == hm and a.get("last") != today and \
+                        (not a.get("days") or lt.weekday() in a["days"]):
+                    a["last"] = today
+                    fire_alert(a.get("label") or f"Alarm {hm}", a.get("popup", True))
+                    changed = True
+            if changed:
+                save_config(config)
+        except Exception as e:
+            print("timer error:", e)
+
+# =========================================================================== network & ping
+
+net_hist = {"down": [], "up": [], "ping": {}}
+_dns = {}
+
+
+def _resolve(host):
+    ip, t = _dns.get(host, (None, 0))
+    if not ip or time.time() - t > 300:
+        ip = socket.gethostbyname(host)
+        _dns[host] = (ip, time.time())
+    return ip
+
+
+def tcp_ping(host, port):
+    try:
+        ip = _resolve(host)
+        t0 = time.perf_counter()
+        with socket.create_connection((ip, int(port)), timeout=2):
+            pass
+        return round((time.perf_counter() - t0) * 1000, 1)
+    except Exception:
+        return None
+
+
+def net_loop():
+    last = psutil.net_io_counters()
+    lt = time.time()
+    tick = 0
+    while True:
+        time.sleep(1)
+        try:
+            cur, now = psutil.net_io_counters(), time.time()
+            dt_ = max(now - lt, 0.001)
+            down = (cur.bytes_recv - last.bytes_recv) / dt_
+            up = (cur.bytes_sent - last.bytes_sent) / dt_
+            last, lt = cur, now
+            for k, v in (("down", down), ("up", up)):
+                net_hist[k] = (net_hist[k] + [round(v)])[-60:]
+            if tick % 2 == 0:
+                for name, host, port in config["ping_targets"][:8]:
+                    ms = tcp_ping(host, port)
+                    net_hist["ping"][name] = (net_hist["ping"].get(name, []) + [ms])[-30:]
+                for k in list(net_hist["ping"]):
+                    if k not in [t[0] for t in config["ping_targets"]]:
+                        del net_hist["ping"][k]
+            tick += 1
+            pings = {k: v[-1] for k, v in net_hist["ping"].items() if v}
+            ok = [v for v in pings.values() if v is not None]
+            with lock:
+                state["net"] = {"down": round(down), "up": round(up), "ping": min(ok) if ok else None}
+        except Exception as e:
+            print("net error:", e)
+
+# =========================================================================== auto-start
+
+RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
+RUN_NAME = "PCControlPanel"
+
+
+def autostart_get():
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as k:
+            winreg.QueryValueEx(k, RUN_NAME)
+            return True
+    except Exception:
+        return False
+
+
+def autostart_set(on):
+    import winreg
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as k:
+        if on:
+            exe = Path(sys.executable)
+            pyw = exe.with_name("pythonw.exe")
+            exe = pyw if pyw.exists() else exe
+            winreg.SetValueEx(k, RUN_NAME, 0, winreg.REG_SZ, f'"{exe}" "{Path(__file__).resolve()}"')
+        else:
+            try:
+                winreg.DeleteValue(k, RUN_NAME)
+            except FileNotFoundError:
+                pass
+
+
+def public_settings():
+    return {"weather": config.get("weather"), "theme": config.get("theme", "rgb"),
+            "clock24": config.get("clock24", True), "rgb_anim": config.get("rgb_anim", True),
+            "pin": pin_enabled(), "autostart": autostart_get() if IS_WIN else False,
+            "discord_app": bool(config["discord"].get("client_id")),
+            "ping_targets": config["ping_targets"]}
+
 # =========================================================================== web server
 
 class Handler(BaseHTTPRequestHandler):
@@ -1451,10 +2009,22 @@ class Handler(BaseHTTPRequestHandler):
         with open(f, "rb") as fh:
             shutil.copyfileobj(fh, self.wfile, 1024 * 256)
 
-    def _send(self, code, body, ctype="application/json", cache=False):
+    def _token(self):
+        for part in (self.headers.get("Cookie") or "").split(";"):
+            k, _, v = part.strip().partition("=")
+            if k == "pcp_token":
+                return v
+        return ""
+
+    def _authed(self):
+        return not pin_enabled() or token_ok(self._token())
+
+    def _send(self, code, body, ctype="application/json", cache=False, cookie=None):
         if isinstance(body, (dict, list)):
             body = json.dumps(body).encode()
         self.send_response(code)
+        if cookie:
+            self.send_header("Set-Cookie", f"pcp_token={cookie}; Max-Age=31536000; Path=/; HttpOnly; SameSite=Strict")
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "max-age=86400" if cache else "no-store")
@@ -1476,12 +2046,19 @@ class Handler(BaseHTTPRequestHandler):
         p = u.path
         try:
             if p in ("/", "/index.html"):
-                self._send(200, (HERE / "dashboard.html").read_bytes(), "text/html; charset=utf-8")
-            elif p == "/api/state":
+                return self._send(200, (HERE / "dashboard.html").read_bytes(), "text/html; charset=utf-8")
+            if p == "/api/auth":
+                return self._send(200, {"pin": pin_enabled(), "authed": self._authed()})
+            if not self._authed():
+                return self._send(401, {"auth": "required"})
+            if p == "/api/state":
                 with lock:
                     s = dict(state)
                 s["power"] = power_state()
                 s["features"] = {"audio": HAVE_AUDIO}
+                s["alerts"] = alerts[-5:]
+                s["discord"] = discord.snapshot()
+                s["timers"] = [dict(t, left=max(0, round(t["ends_at"] - time.time()))) for t in config["timers"]]
                 self._send(200, s)
             elif p == "/api/apps":
                 self._send(200, scan_apps())
@@ -1516,7 +2093,14 @@ class Handler(BaseHTTPRequestHandler):
             elif p == "/api/playtime":
                 self._send(200, playtime_report())
             elif p == "/api/settings":
-                self._send(200, {"weather": config.get("weather")})
+                self._send(200, public_settings())
+            elif p == "/api/steam":
+                self._send(200, steam_games() if IS_WIN else [])
+            elif p == "/api/alarms":
+                self._send(200, {"alarms": config["alarms"], "timers": config["timers"]})
+            elif p == "/api/net":
+                self._send(200, {"down": net_hist["down"], "up": net_hist["up"], "ping": net_hist["ping"],
+                                 "targets": config["ping_targets"]})
             elif p == "/api/screenshot.png":
                 if last_shot["png"]:
                     self._send(200, last_shot["png"], "image/png")
@@ -1531,6 +2115,21 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         u = urlparse(self.path)
         p = u.path
+        ip = self.client_address[0]
+        if p == "/api/auth":
+            body = self._json()
+            if not pin_enabled():
+                return self._send(200, {"ok": True})
+            if rate_limited(ip):
+                return self._send(429, {"ok": False, "message": "Too many tries - wait a minute"})
+            if check_pin(str(body.get("pin", ""))):
+                _fails.pop(ip, None)
+                return self._send(200, {"ok": True}, cookie=new_token())
+            note_fail(ip)
+            return self._send(403, {"ok": False, "message": "Wrong PIN"})
+        if not self._authed():
+            self.close_connection = True
+            return self._send(401, {"auth": "required"})
         if p == "/api/upload":
             return self._upload(parse_qs(u.query))
         body = self._json()
@@ -1583,14 +2182,91 @@ class Handler(BaseHTTPRequestHandler):
                 save_config(config)
                 self._send(200, {"ok": True})
             elif p == "/api/settings":
-                w = body.get("weather")
-                if w is None or (isinstance(w, dict) and {"name", "lat", "lon"} <= set(w)):
+                if "weather" in body:
+                    w = body["weather"]
+                    if not (w is None or (isinstance(w, dict) and {"name", "lat", "lon"} <= set(w))):
+                        return self._send(400, {"ok": False})
                     config["weather"] = None if w is None else {"name": str(w["name"])[:80],
                                                                 "lat": float(w["lat"]), "lon": float(w["lon"])}
+                if body.get("theme") in ("rgb", "red", "blue", "purple", "green", "gold", "mono"):
+                    config["theme"] = body["theme"]
+                for k in ("clock24", "rgb_anim"):
+                    if k in body:
+                        config[k] = bool(body[k])
+                if "ping_targets" in body:
+                    tg = []
+                    for t in body["ping_targets"][:8]:
+                        name, host, port = str(t[0])[:30], str(t[1]).strip()[:120], int(t[2] if len(t) > 2 else 443)
+                        if name and re.match(r"^[A-Za-z0-9.\-]+$", host) and 0 < port < 65536:
+                            tg.append([name, host, port])
+                    config["ping_targets"] = tg
+                save_config(config)
+                self._send(200, {"ok": True})
+            elif p == "/api/pin":
+                old, new = str(body.get("old", "")), str(body.get("new", ""))
+                if pin_enabled() and not check_pin(old):
+                    note_fail(ip)
+                    return self._send(403, {"ok": False, "message": "Current PIN is wrong"})
+                if new and not re.fullmatch(r"\d{4,8}", new):
+                    return self._send(400, {"ok": False, "message": "PIN must be 4-8 digits"})
+                if new:
+                    salt = secrets.token_hex(16)
+                    config["pin"] = {"salt": salt, "hash": _hash_pin(new, salt)}
+                    config["tokens"] = []
                     save_config(config)
-                    self._send(200, {"ok": True})
-                else:
-                    self._send(400, {"ok": False})
+                    return self._send(200, {"ok": True}, cookie=new_token())
+                config["pin"], config["tokens"] = None, []
+                save_config(config)
+                self._send(200, {"ok": True})
+            elif p == "/api/autostart":
+                autostart_set(bool(body.get("on")))
+                self._send(200, {"ok": True, "on": autostart_get()})
+            elif p == "/api/quit":
+                self._send(200, {"ok": True})
+                threading.Timer(0.5, lambda: os._exit(0)).start()
+            elif p == "/api/steam/launch":
+                aid = str(body.get("appid", ""))
+                if not aid.isdigit():
+                    return self._send(400, {"ok": False})
+                os.startfile(f"steam://rungameid/{aid}")
+                self._send(200, {"ok": True})
+            elif p == "/api/timer":
+                secs = max(1, min(int(body.get("seconds", 60)), 24 * 3600))
+                config["timers"].append({"id": uuid.uuid4().hex[:8], "label": str(body.get("label", ""))[:60],
+                                         "ends_at": time.time() + secs, "total": secs,
+                                         "popup": bool(body.get("popup", True))})
+                save_config(config)
+                self._send(200, {"ok": True})
+            elif p == "/api/timer/cancel":
+                config["timers"] = [t for t in config["timers"] if t["id"] != body.get("id")]
+                save_config(config)
+                self._send(200, {"ok": True})
+            elif p == "/api/alarms":
+                al = []
+                for a in (body.get("alarms") or [])[:30]:
+                    if not re.fullmatch(r"\d\d:\d\d", str(a.get("time", ""))):
+                        continue
+                    al.append({"id": str(a.get("id") or uuid.uuid4().hex[:8])[:20], "time": a["time"],
+                               "label": str(a.get("label", ""))[:60], "on": bool(a.get("on", True)),
+                               "popup": bool(a.get("popup", True)), "last": a.get("last"),
+                               "days": [int(d) for d in (a.get("days") or []) if 0 <= int(d) <= 6]})
+                config["alarms"] = al
+                save_config(config)
+                self._send(200, {"ok": True})
+            elif p == "/api/alerts/dismiss":
+                alerts[:] = [a for a in alerts if a["id"] != body.get("id")]
+                self._send(200, {"ok": True})
+            elif p == "/api/discord":
+                if "client_id" in body:
+                    cid = str(body.get("client_id", "")).strip()
+                    if cid and not cid.isdigit():
+                        return self._send(400, {"ok": False, "message": "The app id is a long number"})
+                    config["discord"] = {"client_id": cid, "client_secret": str(body.get("client_secret", "")).strip(),
+                                         "redirect_uri": "http://localhost"} if cid else {}
+                    save_config(config)
+                    return self._send(200, {"ok": True})
+                ok = discord.action(body.get("action"), body.get("user_id"), body.get("value"))
+                self._send(200, {"ok": ok})
             elif p == "/api/input":
                 handle_input(body)
                 self._send(200, {"ok": True})
@@ -1672,19 +2348,25 @@ def main():
     if IS_WIN:
         threading.Thread(target=media_loop, daemon=True).start()
         threading.Thread(target=playtime_loop, daemon=True).start()
+        threading.Thread(target=timers_loop, daemon=True).start()
+        threading.Thread(target=discord.run, daemon=True).start()
+    threading.Thread(target=net_loop, daemon=True).start()
     try:
         server = Server(("0.0.0.0", PORT), Handler)
     except OSError:
         print("Desk Companion is ALREADY RUNNING in another window.")
         print("Close the other black window first, then start this again.")
-        input("Press Enter to close...")
+        if sys.stdin:
+            input("Press Enter to close...")
         return
     print("=" * 56)
-    print("  PC CONTROL PANEL v4 is running")
+    print("  PC CONTROL PANEL v5 is running")
     print(f"  On your tablet, open:  http://{lan_ip()}:{PORT}")
     print("  Keep this window open. Close it to stop.")
     print("  Share folder: " + str(share_dir()))
     print("=" * 56)
+    if not pin_enabled():
+        print("TIP: set a PIN on the tablet (Settings) so nobody else on your Wi-Fi can use this.")
     if not HAVE_NVSMI:
         print("No NVIDIA tool found - for GPU stats run LibreHardwareMonitor (see README).")
     try:
@@ -1699,4 +2381,5 @@ if __name__ == "__main__":
     except Exception:
         import traceback
         traceback.print_exc()
-        input("\nSomething went wrong (see above). Press Enter to close...")
+        if sys.stdin:
+            input("\nSomething went wrong (see above). Press Enter to close...")
