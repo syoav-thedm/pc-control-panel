@@ -385,6 +385,8 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
 .prow canvas{width:9vh;height:3.4vh}
 /* settings sheet */
 #settings .box{gap:1.2vh}
+.sheet .box>*{flex:none}
+#pinmsg{white-space:normal;max-width:min(80vw,60vh);text-align:center;line-height:1.5}
 .sheet input[type=checkbox]{width:2.4vh;height:2.4vh;flex:none;padding:0}
 .sheet .live{flex-direction:row;color:var(--dim)}
 #settings .label{margin-top:1vh}
@@ -428,7 +430,9 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
   #p-share>.card{flex:none}
   #filelist{overflow:visible}
   #weather{flex-wrap:wrap;justify-content:center}
-  #p-play.on,#p-voice.on,#p-timer.on{display:flex;flex-direction:column}
+  #p-play.on,#p-voice.on,#p-timer.on,#p-home.on{display:flex;flex-direction:column}
+  #p-home>.card{flex:none}
+  #stats{min-height:52vh}
   #p-voice>.card,#p-timer>.card{flex:none}
   .netgrid{grid-template-columns:1fr 1fr}
   #nchart{grid-column:1/-1}
@@ -565,7 +569,7 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
   <section class="page" id="p-live">
     <div class="livebar">
       <div id="monbtns" class="seg"></div>
-      <div class="seg" id="qualseg"><button data-q="smooth" class="on">Smooth</button><button data-q="sharp">Sharp</button></div>
+      <div class="seg" id="qualseg"><button data-q="saver">Data saver</button><button data-q="smooth" class="on">Smooth</button><button data-q="sharp">Sharp</button></div>
       <div class="hintline livehint">Tap = click · Double-tap = double-click · Hold = right-click</div>
       <button class="btn" id="livefull">Fullscreen</button>
     </div>
@@ -716,6 +720,8 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
   <div class="hintline wrap" id="pinstate"></div>
   <div class="frow"><input id="pinold" type="password" inputmode="numeric" placeholder="Current PIN"><input id="pinnew" type="password" inputmode="numeric" placeholder="New PIN (4-8 digits)"></div>
   <div class="kbrow"><button class="btn primary" id="pinsave">Save PIN</button><button class="btn danger" id="pinremove">Remove PIN</button></div>
+  <div class="label">Away from home</div>
+  <div id="awaybox" class="hintline wrap"></div>
   <div class="label">Start with Windows</div>
   <div class="kbrow"><label class="live"><input type="checkbox" id="setauto"> Start PC Control Panel hidden when Windows starts</label></div>
   <div class="label">Discord voice panel</div>
@@ -1211,7 +1217,7 @@ $("dmleft").onclick=moveBtn(-1); $("dmright").onclick=moveBtn(1);
 
 /* ---------- LIVE SCREEN ---------- */
 let liveMon=0, liveQ="smooth", liveOn=false;
-const QUAL={smooth:{w:1100,q:50,fps:12},sharp:{w:1800,q:75,fps:6}};
+const QUAL={saver:{w:800,q:40,fps:4},smooth:{w:1100,q:50,fps:12},sharp:{w:1800,q:75,fps:6}};
 async function loadMonitors(){
   let mons=[]; try{ mons=await api("/api/monitors"); }catch(e){}
   const box=$("monbtns"); box.replaceChildren();
@@ -1299,7 +1305,13 @@ function drawPin(){ const d=$("pindots"); d.replaceChildren(); for(let i=0;i<Mat
     else if(pinBuf.length<8) pinBuf+=k;
     drawPin(); };
   pp.append(b); }); })();
-fetch("/api/auth",{cache:"no-store"}).then(r=>r.json()).then(a=>{ if(a.pin&&!a.authed) showLock(); }).catch(()=>{});
+let isRemote=false;
+fetch("/api/auth",{cache:"no-store"}).then(r=>r.json()).then(a=>{
+  isRemote=!!a.remote; if(isRemote){ liveQ="saver"; $("qualseg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.q==="saver")); }
+  if(a.needs_pin_setup){ showLock(); $("pinpad").style.display="none"; $("pindots").style.display="none";
+    document.querySelector("#lock .q").textContent="Set a PIN at home first";
+    $("pinmsg").textContent="For your safety, PC Control Panel only works away from home once a PIN is set. Open it on your home Wi-Fi → ⚙ Settings → PIN lock."; return; }
+  if(a.pin&&!a.authed) showLock(); }).catch(()=>{});
 
 /* ---------- SETTINGS + THEMES ---------- */
 const THEMES={rgb:["#00e5ff","#ff2bd6"],red:["#ff5a3c","#ff1f4f"],blue:["#3cc8ff","#4f6bff"],purple:["#b47cff","#ff4fd8"],green:["#3cff9e","#00c2a8"],gold:["#ffd166","#ff8c42"],mono:["#ffffff","#9aa3c7"]};
@@ -1321,6 +1333,16 @@ function renderSettings(){
   $("pinstate").textContent=settings.pin?"PIN is ON — the tablet asks for it once, then remembers.":"No PIN yet — anyone on your Wi-Fi can use this. Set one below.";
   $("pinold").style.display=$("pinremove").style.display=settings.pin?"":"none";
   $("dcclear").style.display=settings.discord_app?"":"none";
+  const ts=settings.tailscale||{}, ab=$("awaybox"); ab.replaceChildren();
+  if(ts.running&&ts.url){
+    ab.append("✅ Tailscale is on. Away from home, open this on your phone or tablet (with Tailscale running on it): ");
+    const a=el("b","",ts.url); a.style.userSelect="text"; ab.append(a);
+    if(!settings.pin) ab.append(el("div","","⚠️ Away access stays blocked until you set a PIN below."));
+  } else if(ts.installed){
+    ab.textContent="Tailscale is installed but not signed in. Open Tailscale on the PC and log in, then reopen Settings.";
+  } else {
+    ab.textContent="To use this away from home: install Tailscale (free, tailscale.com/download) on this PC and on your phone/tablet, sign in to the same account on both, then reopen Settings to see your away address.";
+  }
 }
 $("gearbtn").onclick=()=>{ loadSettings(); $("settings").classList.add("show"); };
 $("setclose").onclick=()=>$("settings").classList.remove("show");

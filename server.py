@@ -39,6 +39,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
 import importlib.util
+import ipaddress
 import sys
 
 
@@ -1474,6 +1475,59 @@ def note_fail(ip):
         n, t0 = 0, time.time()
     _fails[ip] = (n + 1, t0)
 
+# =========================================================================== away from home (Tailscale)
+
+TS_V4 = ipaddress.ip_network("100.64.0.0/10")
+TS_V6 = ipaddress.ip_network("fd7a:115c:a1e0::/48")
+
+
+def is_remote(ip):
+    """True for anything that isn't this PC or the home network (e.g. a phone over Tailscale)."""
+    try:
+        a = ipaddress.ip_address(str(ip).split("%")[0])
+    except ValueError:
+        return True
+    if getattr(a, "ipv4_mapped", None):
+        a = a.ipv4_mapped
+    if a.is_loopback:
+        return False
+    if a in (TS_V6 if a.version == 6 else TS_V4):
+        return True
+    return not a.is_private
+
+
+_ts_cache = {"t": 0, "info": None}
+
+
+def tailscale_info():
+    if time.time() - _ts_cache["t"] < 30 and _ts_cache["info"]:
+        return _ts_cache["info"]
+    ip = None
+    for addrs in psutil.net_if_addrs().values():
+        for ad in addrs:
+            try:
+                if ad.family == socket.AF_INET and ipaddress.ip_address(ad.address) in TS_V4:
+                    ip = ad.address
+            except ValueError:
+                pass
+    exe = shutil.which("tailscale") or r"C:\Program Files\Tailscale\tailscale.exe"
+    installed = os.path.exists(exe) or bool(ip)
+    name = None
+    if os.path.exists(exe):
+        try:
+            out = subprocess.run([exe, "status", "--json"], capture_output=True, text=True, timeout=4,
+                                 creationflags=CREATE_NO_WINDOW if IS_WIN else 0)
+            st = json.loads(out.stdout or "{}")
+            name = ((st.get("Self") or {}).get("DNSName") or "").rstrip(".") or None
+            if not ip:
+                ip = next((x for x in (st.get("Self") or {}).get("TailscaleIPs", []) if "." in x), None)
+        except Exception:
+            pass
+    info = {"installed": installed, "running": bool(ip), "ip": ip, "name": name,
+            "url": f"http://{name or ip}:{PORT}" if ip else None}
+    _ts_cache.update(t=time.time(), info=info)
+    return info
+
 # =========================================================================== Steam library
 
 def _vdf(text):
@@ -1928,6 +1982,7 @@ def public_settings():
             "clock24": config.get("clock24", True), "rgb_anim": config.get("rgb_anim", True),
             "pin": pin_enabled(), "autostart": autostart_get() if IS_WIN else False,
             "discord_app": bool(config["discord"].get("client_id")),
+            "tailscale": tailscale_info() if IS_WIN else {"installed": False, "running": False},
             "ping_targets": config["ping_targets"]}
 
 # =========================================================================== web server
@@ -2016,7 +2071,12 @@ class Handler(BaseHTTPRequestHandler):
                 return v
         return ""
 
+    def _remote(self):
+        return is_remote(self.client_address[0])
+
     def _authed(self):
+        if self._remote() and not pin_enabled():
+            return False  # never allow control from outside home without a PIN
         return not pin_enabled() or token_ok(self._token())
 
     def _send(self, code, body, ctype="application/json", cache=False, cookie=None):
@@ -2048,7 +2108,9 @@ class Handler(BaseHTTPRequestHandler):
             if p in ("/", "/index.html"):
                 return self._send(200, (HERE / "dashboard.html").read_bytes(), "text/html; charset=utf-8")
             if p == "/api/auth":
-                return self._send(200, {"pin": pin_enabled(), "authed": self._authed()})
+                remote = self._remote()
+                return self._send(200, {"pin": pin_enabled(), "authed": self._authed(), "remote": remote,
+                                        "needs_pin_setup": remote and not pin_enabled()})
             if not self._authed():
                 return self._send(401, {"auth": "required"})
             if p == "/api/state":
@@ -2119,6 +2181,8 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/auth":
             body = self._json()
             if not pin_enabled():
+                if is_remote(ip):
+                    return self._send(403, {"ok": False, "message": "Set a PIN at home first"})
                 return self._send(200, {"ok": True})
             if rate_limited(ip):
                 return self._send(429, {"ok": False, "message": "Too many tries - wait a minute"})
@@ -2365,8 +2429,13 @@ def main():
     print("  Keep this window open. Close it to stop.")
     print("  Share folder: " + str(share_dir()))
     print("=" * 56)
+    ts = tailscale_info() if IS_WIN else {}
+    if ts.get("url"):
+        print(f"  Away from home (Tailscale): {ts['url']}")
     if not pin_enabled():
         print("TIP: set a PIN on the tablet (Settings) so nobody else on your Wi-Fi can use this.")
+        if ts.get("url"):
+            print("     Away-from-home access stays blocked until you set a PIN.")
     if not HAVE_NVSMI:
         print("No NVIDIA tool found - for GPU stats run LibreHardwareMonitor (see README).")
     try:
