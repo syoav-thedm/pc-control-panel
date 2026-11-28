@@ -720,8 +720,6 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
   <div class="hintline wrap" id="pinstate"></div>
   <div class="frow"><input id="pinold" type="password" inputmode="numeric" placeholder="Current PIN"><input id="pinnew" type="password" inputmode="numeric" placeholder="New PIN (4-8 digits)"></div>
   <div class="kbrow"><button class="btn primary" id="pinsave">Save PIN</button><button class="btn danger" id="pinremove">Remove PIN</button></div>
-  <div class="label">Away from home</div>
-  <div id="awaybox" class="hintline wrap"></div>
   <div class="label">Start with Windows</div>
   <div class="kbrow"><label class="live"><input type="checkbox" id="setauto"> Start PC Control Panel hidden when Windows starts</label></div>
   <div class="label">Discord voice panel</div>
@@ -1310,7 +1308,7 @@ fetch("/api/auth",{cache:"no-store"}).then(r=>r.json()).then(a=>{
   isRemote=!!a.remote; if(isRemote){ liveQ="saver"; $("qualseg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.q==="saver")); }
   if(a.needs_pin_setup){ showLock(); $("pinpad").style.display="none"; $("pindots").style.display="none";
     document.querySelector("#lock .q").textContent="Set a PIN at home first";
-    $("pinmsg").textContent="For your safety, PC Control Panel only works away from home once a PIN is set. Open it on your home Wi-Fi → ⚙ Settings → PIN lock."; return; }
+    $("pinmsg").textContent="For your safety, PC Control Panel only works outside your home network once a PIN is set. Open it on your home Wi-Fi → ⚙ Settings → PIN lock."; return; }
   if(a.pin&&!a.authed) showLock(); }).catch(()=>{});
 
 /* ---------- SETTINGS + THEMES ---------- */
@@ -1333,17 +1331,6 @@ function renderSettings(){
   $("pinstate").textContent=settings.pin?"PIN is ON — the tablet asks for it once, then remembers.":"No PIN yet — anyone on your Wi-Fi can use this. Set one below.";
   $("pinold").style.display=$("pinremove").style.display=settings.pin?"":"none";
   $("dcclear").style.display=settings.discord_app?"":"none";
-  const ts=settings.tailscale||{}, ab=$("awaybox"); ab.replaceChildren();
-  if(ts.running&&ts.url){
-    ab.append("✅ Tailscale is on. Away from home, open this on your phone or tablet (with Tailscale running on it): ");
-    const a=el("b","",ts.url); a.style.userSelect="text"; ab.append(a);
-    if(ts.name_url){ ab.append(" — or "); const n=el("b","",ts.name_url); n.style.userSelect="text"; ab.append(n); }
-    if(!settings.pin) ab.append(el("div","","⚠️ Away access stays blocked until you set a PIN below."));
-  } else if(ts.installed){
-    ab.textContent="Tailscale is installed but not signed in. Open Tailscale on the PC and log in, then reopen Settings.";
-  } else {
-    ab.textContent="To use this away from home: install Tailscale (free, tailscale.com/download) on this PC and on your phone/tablet, sign in to the same account on both, then reopen Settings to see your away address.";
-  }
 }
 $("gearbtn").onclick=()=>{ loadSettings(); $("settings").classList.add("show"); };
 $("setclose").onclick=()=>$("settings").classList.remove("show");

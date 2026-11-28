@@ -1,6 +1,6 @@
 # PC Control Panel
 
-Turn an Android tablet (or any phone/tablet with a browser) into a gaming **desk companion and remote control for your Windows PC**. Clock, weather, live GPU/CPU/FPS stats, Spotify controls, a game + Steam launcher, a Stream Deck–style button grid with macros, a Discord voice panel, a live view of your screen, a touchpad and keyboard, file sharing, timers and alarms, network/ping stats, and a play-time tracker. All of it runs over your home Wi-Fi, or from anywhere through Tailscale, with an optional PIN.
+Turn an Android tablet (or any phone/tablet with a browser) into a gaming **desk companion and remote control for your Windows PC**. Clock, weather, live GPU/CPU/FPS stats, Spotify controls, a game + Steam launcher, a Stream Deck–style button grid with macros, a Discord voice panel, a live view of your screen, a touchpad and keyboard, file sharing, timers and alarms, network/ping stats, and a play-time tracker. All of it runs over your home Wi-Fi, with an optional PIN.
 
 ![Home](docs/home.jpg)
 
@@ -43,14 +43,6 @@ Turn an Android tablet (or any phone/tablet with a browser) into a gaming **desk
 6. Open **⚙ Settings** on the tablet and **set a PIN**. You can also turn on *Start with Windows* there, so it runs hidden in the background from then on.
 
 If double-clicking opens an editor instead, open a terminal in the folder and run `py server.py`.
-
-### Use it away from home (Tailscale)
-1. Install [Tailscale](https://tailscale.com/download) (free) on the PC and sign in.
-2. Install the Tailscale app on your phone/tablet and sign in to the **same account**.
-3. Restart `server.py`. It prints an *Away from home* address like `http://my-pc.tailxxxx.ts.net:8765`, which also shows in ⚙ Settings.
-4. Open that address on your phone or tablet, wherever you are, with Tailscale switched on.
-
-Nothing is exposed to the public internet: only devices signed in to your Tailscale account can reach the PC. As an extra safeguard, **away-from-home access is refused until a PIN is set**, and the Live view defaults to a *Data saver* mode for mobile data. The PC has to be on and awake. If Windows Firewall blocks it, allow Python on *Public* networks too, because Windows often treats the Tailscale connection as public.
 
 ### Optional extras
 - **FPS counter:** run [MSI Afterburner](https://www.msi.com/Landing/afterburner) (it includes RivaTuner, which provides the FPS number).

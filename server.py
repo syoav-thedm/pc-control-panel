@@ -1475,14 +1475,13 @@ def note_fail(ip):
         n, t0 = 0, time.time()
     _fails[ip] = (n + 1, t0)
 
-# =========================================================================== away from home (Tailscale)
+# =========================================================================== home-network guard
 
-TS_V4 = ipaddress.ip_network("100.64.0.0/10")
-TS_V6 = ipaddress.ip_network("fd7a:115c:a1e0::/48")
+CGNAT = ipaddress.ip_network("100.64.0.0/10")
 
 
 def is_remote(ip):
-    """True for anything that isn't this PC or the home network (e.g. a phone over Tailscale)."""
+    """True for anything that isn't this PC or the home network."""
     try:
         a = ipaddress.ip_address(str(ip).split("%")[0])
     except ValueError:
@@ -1491,78 +1490,11 @@ def is_remote(ip):
         a = a.ipv4_mapped
     if a.is_loopback:
         return False
-    if a in (TS_V6 if a.version == 6 else TS_V4):
+    if a.version == 4 and a in CGNAT:
         return True
     return not a.is_private
 
 
-_ts_cache = {"t": 0, "info": None}
-
-
-def _tailscale_exe():
-    cands = [shutil.which("tailscale"), r"C:\Program Files\Tailscale\tailscale.exe",
-             r"C:\Program Files (x86)\Tailscale\tailscale.exe",
-             os.path.join(os.environ.get("LOCALAPPDATA", ""), "Tailscale", "tailscale.exe")]
-    return next((c for c in cands if c and os.path.exists(c)), None)
-
-
-def _ts_run(exe, *args):
-    out = subprocess.run([exe, *args], capture_output=True, timeout=6,
-                         creationflags=CREATE_NO_WINDOW if IS_WIN else 0)
-    return out.stdout.decode("utf-8", "ignore")
-
-
-def tailscale_info():
-    if time.time() - _ts_cache["t"] < 20 and _ts_cache["info"]:
-        return _ts_cache["info"]
-    ip = name = None
-    exe = _tailscale_exe()
-    if exe:
-        try:  # same as typing "tailscale ip -4"
-            for line in _ts_run(exe, "ip", "-4").split():
-                try:
-                    if ipaddress.ip_address(line.strip()) in TS_V4:
-                        ip = line.strip()
-                        break
-                except ValueError:
-                    pass
-        except Exception as e:
-            print("tailscale ip error:", e)
-        try:
-            st = json.loads(_ts_run(exe, "status", "--json") or "{}")
-            name = ((st.get("Self") or {}).get("DNSName") or "").rstrip(".") or None
-            if not ip:
-                ip = next((x for x in (st.get("Self") or {}).get("TailscaleIPs", []) if "." in x), None)
-        except Exception:
-            pass
-    if not ip:  # fallback: look at the network adapters
-        try:
-            for addrs in psutil.net_if_addrs().values():
-                for ad in addrs:
-                    try:
-                        if ad.family == socket.AF_INET and ipaddress.ip_address(ad.address) in TS_V4:
-                            ip = ad.address
-                    except ValueError:
-                        pass
-        except Exception:
-            pass
-    info = {"installed": bool(exe or ip), "running": bool(ip), "ip": ip, "name": name,
-            "url": f"http://{ip}:{PORT}" if ip else None,
-            "name_url": f"http://{name}:{PORT}" if (ip and name) else None}
-    _ts_cache.update(t=time.time(), info=info)
-    return info
-
-
-def tailscale_announce():
-    """Print the away address as soon as Tailscale is up (it may connect after we start)."""
-    for _ in range(120):
-        info = tailscale_info()
-        if info.get("url"):
-            print(f"  Away from home (Tailscale):  {info['url']}")
-            if not pin_enabled():
-                print("  (Away access stays blocked until you set a PIN in Settings.)")
-            return
-        time.sleep(30)
 
 # =========================================================================== Steam library
 
@@ -2018,7 +1950,6 @@ def public_settings():
             "clock24": config.get("clock24", True), "rgb_anim": config.get("rgb_anim", True),
             "pin": pin_enabled(), "autostart": autostart_get() if IS_WIN else False,
             "discord_app": bool(config["discord"].get("client_id")),
-            "tailscale": tailscale_info() if IS_WIN else {"installed": False, "running": False},
             "ping_targets": config["ping_targets"]}
 
 # =========================================================================== web server
@@ -2467,8 +2398,6 @@ def main():
     print("=" * 56)
     if not pin_enabled():
         print("TIP: set a PIN on the tablet (Settings) so nobody else on your Wi-Fi can use this.")
-    if IS_WIN:
-        threading.Thread(target=tailscale_announce, daemon=True).start()
     if not HAVE_NVSMI:
         print("No NVIDIA tool found - for GPU stats run LibreHardwareMonitor (see README).")
     try:
