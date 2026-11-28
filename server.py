@@ -1499,34 +1499,70 @@ def is_remote(ip):
 _ts_cache = {"t": 0, "info": None}
 
 
+def _tailscale_exe():
+    cands = [shutil.which("tailscale"), r"C:\Program Files\Tailscale\tailscale.exe",
+             r"C:\Program Files (x86)\Tailscale\tailscale.exe",
+             os.path.join(os.environ.get("LOCALAPPDATA", ""), "Tailscale", "tailscale.exe")]
+    return next((c for c in cands if c and os.path.exists(c)), None)
+
+
+def _ts_run(exe, *args):
+    out = subprocess.run([exe, *args], capture_output=True, timeout=6,
+                         creationflags=CREATE_NO_WINDOW if IS_WIN else 0)
+    return out.stdout.decode("utf-8", "ignore")
+
+
 def tailscale_info():
-    if time.time() - _ts_cache["t"] < 30 and _ts_cache["info"]:
+    if time.time() - _ts_cache["t"] < 20 and _ts_cache["info"]:
         return _ts_cache["info"]
-    ip = None
-    for addrs in psutil.net_if_addrs().values():
-        for ad in addrs:
-            try:
-                if ad.family == socket.AF_INET and ipaddress.ip_address(ad.address) in TS_V4:
-                    ip = ad.address
-            except ValueError:
-                pass
-    exe = shutil.which("tailscale") or r"C:\Program Files\Tailscale\tailscale.exe"
-    installed = os.path.exists(exe) or bool(ip)
-    name = None
-    if os.path.exists(exe):
+    ip = name = None
+    exe = _tailscale_exe()
+    if exe:
+        try:  # same as typing "tailscale ip -4"
+            for line in _ts_run(exe, "ip", "-4").split():
+                try:
+                    if ipaddress.ip_address(line.strip()) in TS_V4:
+                        ip = line.strip()
+                        break
+                except ValueError:
+                    pass
+        except Exception as e:
+            print("tailscale ip error:", e)
         try:
-            out = subprocess.run([exe, "status", "--json"], capture_output=True, text=True, timeout=4,
-                                 creationflags=CREATE_NO_WINDOW if IS_WIN else 0)
-            st = json.loads(out.stdout or "{}")
+            st = json.loads(_ts_run(exe, "status", "--json") or "{}")
             name = ((st.get("Self") or {}).get("DNSName") or "").rstrip(".") or None
             if not ip:
                 ip = next((x for x in (st.get("Self") or {}).get("TailscaleIPs", []) if "." in x), None)
         except Exception:
             pass
-    info = {"installed": installed, "running": bool(ip), "ip": ip, "name": name,
-            "url": f"http://{name or ip}:{PORT}" if ip else None}
+    if not ip:  # fallback: look at the network adapters
+        try:
+            for addrs in psutil.net_if_addrs().values():
+                for ad in addrs:
+                    try:
+                        if ad.family == socket.AF_INET and ipaddress.ip_address(ad.address) in TS_V4:
+                            ip = ad.address
+                    except ValueError:
+                        pass
+        except Exception:
+            pass
+    info = {"installed": bool(exe or ip), "running": bool(ip), "ip": ip, "name": name,
+            "url": f"http://{ip}:{PORT}" if ip else None,
+            "name_url": f"http://{name}:{PORT}" if (ip and name) else None}
     _ts_cache.update(t=time.time(), info=info)
     return info
+
+
+def tailscale_announce():
+    """Print the away address as soon as Tailscale is up (it may connect after we start)."""
+    for _ in range(120):
+        info = tailscale_info()
+        if info.get("url"):
+            print(f"  Away from home (Tailscale):  {info['url']}")
+            if not pin_enabled():
+                print("  (Away access stays blocked until you set a PIN in Settings.)")
+            return
+        time.sleep(30)
 
 # =========================================================================== Steam library
 
@@ -2429,13 +2465,10 @@ def main():
     print("  Keep this window open. Close it to stop.")
     print("  Share folder: " + str(share_dir()))
     print("=" * 56)
-    ts = tailscale_info() if IS_WIN else {}
-    if ts.get("url"):
-        print(f"  Away from home (Tailscale): {ts['url']}")
     if not pin_enabled():
         print("TIP: set a PIN on the tablet (Settings) so nobody else on your Wi-Fi can use this.")
-        if ts.get("url"):
-            print("     Away-from-home access stays blocked until you set a PIN.")
+    if IS_WIN:
+        threading.Thread(target=tailscale_announce, daemon=True).start()
     if not HAVE_NVSMI:
         print("No NVIDIA tool found - for GPU stats run LibreHardwareMonitor (see README).")
     try:

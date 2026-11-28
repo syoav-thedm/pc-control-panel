@@ -1337,6 +1337,7 @@ function renderSettings(){
   if(ts.running&&ts.url){
     ab.append("✅ Tailscale is on. Away from home, open this on your phone or tablet (with Tailscale running on it): ");
     const a=el("b","",ts.url); a.style.userSelect="text"; ab.append(a);
+    if(ts.name_url){ ab.append(" — or "); const n=el("b","",ts.name_url); n.style.userSelect="text"; ab.append(n); }
     if(!settings.pin) ab.append(el("div","","⚠️ Away access stays blocked until you set a PIN below."));
   } else if(ts.installed){
     ab.textContent="Tailscale is installed but not signed in. Open Tailscale on the PC and log in, then reopen Settings.";
