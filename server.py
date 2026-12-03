@@ -32,6 +32,9 @@ import time
 import urllib.parse
 import urllib.request
 import zlib
+import collections
+import math
+import wave
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -217,6 +220,8 @@ if IS_WIN:
                         H, ctypes.c_int, ctypes.c_int, W.DWORD], W.BOOL)
     _sig(ole32.CreateStreamOnHGlobal, [H, W.BOOL, ctypes.POINTER(ctypes.c_void_p)], ctypes.c_long)
     _sig(kernel32.GlobalSize, [H], ctypes.c_size_t)
+    _sig(gdi32.CreateDCW, [W.LPCWSTR, W.LPCWSTR, W.LPCWSTR, ctypes.c_void_p], H)
+    _sig(gdi32.SetDeviceGammaRamp, [H, ctypes.c_void_p], W.BOOL)
     _sig(kernel32.PeekNamedPipe, [H, ctypes.c_void_p, W.DWORD, ctypes.c_void_p, ctypes.POINTER(W.DWORD),
                                   ctypes.c_void_p], W.BOOL)
     _sig(user32.MessageBoxW, [H, W.LPCWSTR, W.LPCWSTR, ctypes.c_uint], ctypes.c_int)
@@ -419,6 +424,10 @@ config.pop("tokens", None)
 config.setdefault("timers", [])
 config.setdefault("alarms", [])
 config.setdefault("discord", {})
+config.setdefault("sound_volume", {})       # per-sound volume 0-100
+config.setdefault("gamemode_close", [])     # process names to close when game mode turns on
+config.setdefault("gamemode", {"on": False})
+config.setdefault("warm", 0)                # warm-screen filter 0-100
 config.setdefault("ping_targets", [["Cloudflare", "1.1.1.1", 443], ["Google", "8.8.8.8", 443],
                                    ["Discord", "gateway.discord.gg", 443], ["Steam", "store.steampowered.com", 443],
                                    ["Epic Games", "www.epicgames.com", 443]])
@@ -541,6 +550,10 @@ def rtss_fps():
         kernel32.CloseHandle(h)
 
 
+HISTORY = collections.deque(maxlen=720)  # one sample every 5 s = last hour
+_hist_tick = [0]
+
+
 def stats_loop():
     psutil.cpu_percent(None)
     while True:
@@ -556,6 +569,10 @@ def stats_loop():
             r = read_ram()
             with lock:
                 state["gpu"], state["ram"], state["cpu"], state["fps"] = g, r, cpu, fps
+            _hist_tick[0] += 1
+            if _hist_tick[0] % 5 == 0:
+                HISTORY.append([int(time.time()), (g or {}).get("load"), (g or {}).get("temp"), cpu["load"],
+                                cpu["temp"], (fps or {}).get("fps"), r["percent"]])
         except Exception as e:
             print("stats error:", e)
         time.sleep(1)
@@ -1077,8 +1094,8 @@ def unique_path(name):
 
 # =========================================================================== deck (custom buttons)
 
-DECK_TYPES = {"keys", "url", "app", "text", "media", "steam", "macro"}
-STEP_TYPES = {"keys", "url", "app", "text", "media", "steam", "wait", "volume"}
+DECK_TYPES = {"keys", "url", "app", "text", "media", "steam", "macro", "sound"}
+STEP_TYPES = {"keys", "url", "app", "text", "media", "steam", "wait", "volume", "sound"}
 
 
 def run_action(t, v):
@@ -1108,6 +1125,10 @@ def run_action(t, v):
         os.startfile(f"steam://rungameid/{v}")
     elif t == "wait":
         time.sleep(min(max(float(v or 0), 0), 120))
+    elif t == "sound":
+        if not sound_file(v):
+            return False, f"No sound called '{v}'"
+        play_sound(v)
     elif t == "volume":
         lvl = min(max(float(v or 0), 0), 100) / 100
         if audio_call(_audio_set, "__master__", lvl, None) is None:
@@ -1911,6 +1932,353 @@ def public_settings():
             "discord_app": bool(config["discord"].get("client_id")),
             "ping_targets": config["ping_targets"]}
 
+# =========================================================================== soundboard
+
+SOUND_DIR = HERE / "sounds"
+SOUND_EXT = {".mp3", ".wav", ".wma", ".m4a"}
+
+
+def _write_wav(path, samples, rate=22050):
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(b"".join(struct.pack("<h", int(max(-1, min(1, x)) * 30000)) for x in samples))
+
+
+def _tone(freqs, dur, rate=22050, shape="sine", vol=0.5, slide=0.0, decay=0.0):
+    out = []
+    n = int(dur * rate)
+    ph = [0.0] * len(freqs)
+    for i in range(n):
+        t = i / rate
+        env = min(1, i / (rate * 0.01)) * min(1, (n - i) / (rate * 0.03)) * (math.exp(-decay * t) if decay else 1)
+        v = 0.0
+        for k, f in enumerate(freqs):
+            ph[k] += (f * (1 + slide * t / dur)) / rate
+            x = ph[k] % 1.0
+            v += (math.sin(2 * math.pi * x) if shape == "sine" else (2 * x - 1) if shape == "saw" else (1 if x < .5 else -1))
+        out.append(vol * env * v / len(freqs))
+    return out
+
+
+def make_starter_sounds():
+    """Create a few fun sounds the first time, so the soundboard isn't empty."""
+    if SOUND_DIR.exists() and any(SOUND_DIR.iterdir()):
+        return
+    SOUND_DIR.mkdir(exist_ok=True)
+    import random
+    rnd = random.Random(7)
+    _write_wav(SOUND_DIR / "Airhorn.wav", _tone([466, 587, 698], 0.35, shape="saw", vol=.6) + [0.0] * 1500 +
+               _tone([466, 587, 698], 0.9, shape="saw", vol=.6))
+    _write_wav(SOUND_DIR / "Sad trombone.wav", sum((_tone([f], d, shape="saw", vol=.4, slide=-.04)
+                                                    for f, d in ((294, .45), (277, .45), (262, .45), (247, 1.3))), []))
+    roll = [rnd.uniform(-1, 1) * .5 * (0.4 + 0.6 * ((i // 900) % 2)) for i in range(int(22050 * 1.6))]
+    _write_wav(SOUND_DIR / "Drumroll.wav", roll + _tone([110], .5, vol=.8, decay=6))
+    _write_wav(SOUND_DIR / "Ding.wav", _tone([1318, 2637], 1.2, vol=.5, decay=4))
+    _write_wav(SOUND_DIR / "Laser.wav", _tone([1800], .35, shape="square", vol=.3, slide=-.85))
+    _write_wav(SOUND_DIR / "Victory.wav", sum((_tone([f, f * 1.25], d, shape="square", vol=.25)
+                                               for f, d in ((523, .14), (523, .14), (523, .14), (523, .45), (415, .45),
+                                                            (466, .45), (523, .25), (466, .12), (523, 1.0))), []))
+
+
+def list_sounds():
+    if not SOUND_DIR.exists():
+        return []
+    out = []
+    for f in sorted(SOUND_DIR.iterdir(), key=lambda f: f.name.lower()):
+        if f.is_file() and f.suffix.lower() in SOUND_EXT:
+            out.append({"name": f.stem, "file": f.name, "volume": config["sound_volume"].get(f.name, 80)})
+    return out
+
+
+def sound_file(name):
+    for f in (SOUND_DIR.iterdir() if SOUND_DIR.exists() else []):
+        if f.suffix.lower() in SOUND_EXT and (f.name == name or f.stem == name):
+            return f
+    return None
+
+
+_snd_q = collections.deque()
+_snd_ev = threading.Event()
+
+
+def _mci(cmd):
+    buf = ctypes.create_unicode_buffer(256)
+    ctypes.windll.winmm.mciSendStringW(cmd, buf, 255, None)
+    return buf.value
+
+
+def sound_loop():
+    """All MCI calls happen on this one thread."""
+    playing = {}
+    n = 0
+    while True:
+        _snd_ev.wait(0.5)
+        _snd_ev.clear()
+        while _snd_q:
+            what, arg = _snd_q.popleft()
+            try:
+                if what == "play":
+                    f, vol = arg
+                    n += 1
+                    alias = f"pcp{n}"
+                    _mci(f'open "{f}" type mpegvideo alias {alias}')
+                    _mci(f"setaudio {alias} volume to {int(vol * 10)}")
+                    _mci(f"play {alias}")
+                    playing[alias] = time.time()
+                elif what == "stop":
+                    for a in list(playing):
+                        _mci(f"close {a}")
+                    playing.clear()
+            except Exception as e:
+                print("sound error:", e)
+        for a in list(playing):
+            if time.time() - playing[a] > 1 and _mci(f"status {a} mode") != "playing":
+                _mci(f"close {a}")
+                playing.pop(a, None)
+
+
+def play_sound(name):
+    f = sound_file(name)
+    if not f:
+        return False
+    _snd_q.append(("play", (str(f), config["sound_volume"].get(f.name, 80))))
+    _snd_ev.set()
+    return True
+
+
+def stop_sounds():
+    _snd_q.append(("stop", None))
+    _snd_ev.set()
+
+# =========================================================================== monitor brightness + warm screen
+
+if IS_WIN:
+    class PHYSICAL_MONITOR(ctypes.Structure):
+        _fields_ = [("hPhysicalMonitor", H), ("szPhysicalMonitorDescription", W.WCHAR * 128)]
+
+    class MONITORINFOEXW(ctypes.Structure):
+        _fields_ = [("cbSize", W.DWORD), ("rcMonitor", RECT), ("rcWork", RECT), ("dwFlags", W.DWORD),
+                    ("szDevice", W.WCHAR * 32)]
+
+disp_pool = ThreadPoolExecutor(max_workers=1)
+
+
+def _hmonitors():
+    out = []
+
+    def cb(hmon, _hdc, _rect, _lp):
+        mi = MONITORINFOEXW()
+        mi.cbSize = ctypes.sizeof(MONITORINFOEXW)
+        user32.GetMonitorInfoW(hmon, ctypes.cast(ctypes.byref(mi), ctypes.POINTER(MONITORINFO)))
+        out.append((hmon, mi.szDevice, bool(mi.dwFlags & 1), mi.rcMonitor.left))
+        return True
+
+    user32.EnumDisplayMonitors(None, None, MonitorEnumProc(cb), 0)
+    out.sort(key=lambda m: (not m[2], m[3]))
+    return out
+
+
+def _with_physical(hmon, fn):
+    dx = ctypes.WinDLL("dxva2")
+    n = W.DWORD()
+    if not dx.GetNumberOfPhysicalMonitorsFromHMONITOR(H(hmon), ctypes.byref(n)) or not n.value:
+        return None
+    arr = (PHYSICAL_MONITOR * n.value)()
+    if not dx.GetPhysicalMonitorsFromHMONITOR(H(hmon), n.value, arr):
+        return None
+    try:
+        return fn(dx, arr[0])
+    finally:
+        dx.DestroyPhysicalMonitors(n.value, arr)
+
+
+def _displays_read():
+    res = []
+    for i, (hmon, dev, primary, _x) in enumerate(_hmonitors()):
+        def rd(dx, pm):
+            mn, cur, mx = W.DWORD(), W.DWORD(), W.DWORD()
+            ok = dx.GetMonitorBrightness(H(pm.hPhysicalMonitor), ctypes.byref(mn), ctypes.byref(cur), ctypes.byref(mx))
+            return {"name": pm.szPhysicalMonitorDescription or f"Screen {i + 1}",
+                    "brightness": round(100 * (cur.value - mn.value) / max(mx.value - mn.value, 1)) if ok else None}
+        info = None
+        try:
+            info = _with_physical(hmon, rd)
+        except Exception:
+            pass
+        info = info or {"name": f"Screen {i + 1}", "brightness": None}
+        info.update(i=i, primary=primary)
+        res.append(info)
+    return res
+
+
+def _display_set(i, level):
+    mons = _hmonitors()
+    hmon = mons[min(max(int(i), 0), len(mons) - 1)][0]
+
+    def wr(dx, pm):
+        mn, cur, mx = W.DWORD(), W.DWORD(), W.DWORD()
+        dx.GetMonitorBrightness(H(pm.hPhysicalMonitor), ctypes.byref(mn), ctypes.byref(cur), ctypes.byref(mx))
+        val = mn.value + round((mx.value - mn.value) * min(max(float(level), 0), 100) / 100)
+        return bool(dx.SetMonitorBrightness(H(pm.hPhysicalMonitor), val))
+    return bool(_with_physical(hmon, wr))
+
+
+def set_warm(level):
+    """Warm-screen filter (like night light) using each screen's gamma ramp. 0 = off."""
+    k = min(max(float(level), 0), 100) / 100
+    gains = (1.0, 1 - 0.22 * k, 1 - 0.5 * k)  # red, green, blue
+    ramp = (W.WORD * 768)()
+    for c, gmul in enumerate(gains):
+        for i in range(256):
+            ramp[c * 256 + i] = min(65535, int(i * 257 * gmul))
+    ok = False
+    for _hmon, dev, _p, _x in _hmonitors():
+        hdc = gdi32.CreateDCW(None, dev, None, None)
+        if hdc:
+            ok = bool(gdi32.SetDeviceGammaRamp(H(hdc), ctypes.byref(ramp))) or ok
+            gdi32.DeleteDC(H(hdc))
+    return ok
+
+# =========================================================================== game mode
+
+def _active_scheme():
+    out = subprocess.run(["powercfg", "/getactivescheme"], capture_output=True, text=True,
+                         creationflags=CREATE_NO_WINDOW)
+    m = re.search(r"[0-9a-fA-F-]{36}", out.stdout)
+    return m.group(0) if m else None
+
+
+def _system_sounds_mute(on):
+    def go():
+        for sess in AudioUtilities.GetAllSessions():
+            try:
+                if sess.Process is None:  # the "System sounds" session
+                    sess.SimpleAudioVolume.SetMute(1 if on else 0, None)
+            except Exception:
+                pass
+        return True
+    return bool(audio_call(go))
+
+
+def game_mode(on):
+    gm, report = config["gamemode"], []
+    if on and not gm.get("on"):
+        gm["prev_scheme"] = _active_scheme()
+        r = subprocess.run(["powercfg", "/setactive", "SCHEME_MIN"], capture_output=True,
+                           creationflags=CREATE_NO_WINDOW)
+        report.append("High performance power plan" if r.returncode == 0 else "Power plan unchanged (not available)")
+        closed = 0
+        targets = {n.lower() for n in config["gamemode_close"]}
+        for w in list_windows():
+            if w["process"].lower() in targets:
+                user32.PostMessageW(H(w["hwnd"]), 0x0010, 0, 0)
+                closed += 1
+        report.append(f"Closed {closed} app window{'s' if closed != 1 else ''}")
+        report.append("Notification sounds muted" if _system_sounds_mute(True) else "Couldn't mute notification sounds")
+        gm.update(on=True, since=time.time(), report=report)
+    elif not on and gm.get("on"):
+        if gm.get("prev_scheme"):
+            subprocess.run(["powercfg", "/setactive", gm["prev_scheme"]], capture_output=True,
+                           creationflags=CREATE_NO_WINDOW)
+        _system_sounds_mute(False)
+        gm.update(on=False, report=["Power plan and sounds restored"])
+    save_config(config)
+    return gm
+
+# =========================================================================== notes & to-do
+
+NOTES_FILE = HERE / "notes.json"
+
+
+def load_notes():
+    try:
+        return json.loads(NOTES_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return {"notes": [{"id": "n1", "title": "Quick note", "text": "", "t": time.time()}], "todo": []}
+
+
+def save_notes(data):
+    notes = [{"id": str(n.get("id"))[:20], "title": str(n.get("title", ""))[:120], "text": str(n.get("text", ""))[:50000],
+              "t": float(n.get("t") or time.time())} for n in (data.get("notes") or [])[:100]]
+    todo = [{"id": str(x.get("id"))[:20], "text": str(x.get("text", ""))[:300], "done": bool(x.get("done"))}
+            for x in (data.get("todo") or [])[:300]]
+    NOTES_FILE.write_text(json.dumps({"notes": notes, "todo": todo}, ensure_ascii=False, indent=1), encoding="utf-8")
+
+# =========================================================================== free games & deals
+
+_deals_cache = {}
+
+
+def _get_json(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 pc-control-panel"})
+    with urllib.request.urlopen(req, timeout=12) as r:
+        return json.load(r)
+
+
+def _epic_img(el):
+    imgs = {i.get("type"): i.get("url") for i in el.get("keyImages") or []}
+    return imgs.get("OfferImageWide") or imgs.get("DieselStoreFrontWide") or imgs.get("Thumbnail") or next(iter(imgs.values()), None)
+
+
+def epic_free(cc):
+    data = _get_json(f"https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions?locale=en-US&country={cc}&allowCountries={cc}")
+    now, upcoming = [], []
+    for el in data["data"]["Catalog"]["searchStore"]["elements"]:
+        promos = el.get("promotions") or {}
+        slug = el.get("productSlug") or next((m.get("pageSlug") for m in (el.get("catalogNs") or {}).get("mappings") or []), None) \
+            or next((m.get("pageSlug") for m in el.get("offerMappings") or []), None)
+        url = f"https://store.epicgames.com/p/{slug}" if slug else "https://store.epicgames.com/free-games"
+        item = {"title": el.get("title"), "img": _epic_img(el), "url": url, "store": "Epic"}
+        cur = [o for grp in promos.get("promotionalOffers") or [] for o in grp.get("promotionalOffers") or []]
+        nxt = [o for grp in promos.get("upcomingPromotionalOffers") or [] for o in grp.get("promotionalOffers") or []]
+        price = ((el.get("price") or {}).get("totalPrice") or {}).get("discountPrice", 1)
+        if cur and price == 0:
+            now.append(dict(item, until=cur[0].get("endDate")))
+        elif nxt and any((o.get("discountSetting") or {}).get("discountPercentage") == 0 for o in nxt):
+            upcoming.append(dict(item, starts=nxt[0].get("startDate")))
+    return now, upcoming
+
+
+def giveaways():
+    data = _get_json("https://www.gamerpower.com/api/filter?platform=steam.epic-games-store.gog&type=game&sort-by=popularity")
+    out = []
+    for g in data[:12] if isinstance(data, list) else []:
+        out.append({"title": g.get("title"), "img": g.get("thumbnail"), "url": g.get("open_giveaway_url") or g.get("gamerpower_url"),
+                    "store": g.get("platforms", ""), "worth": g.get("worth"), "until": g.get("end_date")})
+    return out
+
+
+def steam_deals(cc):
+    data = _get_json(f"https://store.steampowered.com/api/featuredcategories?cc={cc}&l=english")
+    out = []
+    for it in ((data.get("specials") or {}).get("items") or [])[:16]:
+        out.append({"title": it.get("name"), "img": it.get("header_image") or it.get("large_capsule_image"),
+                    "url": f"https://store.steampowered.com/app/{it.get('id')}", "store": "Steam",
+                    "discount": it.get("discount_percent"), "price": it.get("final_price"),
+                    "orig": it.get("original_price"), "currency": it.get("currency")})
+    return out
+
+
+def deals(cc):
+    cc = re.sub(r"[^A-Z]", "", str(cc).upper())[:2] or "US"
+    hit = _deals_cache.get(cc)
+    if hit and time.time() - hit["t"] < 3600:
+        return hit["data"]
+    res = {"epic_now": [], "epic_next": [], "giveaways": [], "steam": [], "errors": []}
+    for key, fn in (("epic", lambda: epic_free(cc)), ("giveaways", giveaways), ("steam", lambda: steam_deals(cc))):
+        try:
+            v = fn()
+            if key == "epic":
+                res["epic_now"], res["epic_next"] = v
+            else:
+                res[key] = v
+        except Exception as e:
+            res["errors"].append(f"{key}: {e}")
+    _deals_cache[cc] = {"t": time.time(), "data": res}
+    return res
+
 # =========================================================================== web server
 
 class Handler(BaseHTTPRequestHandler):
@@ -2071,6 +2439,21 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, playtime_report())
             elif p == "/api/settings":
                 self._send(200, public_settings())
+            elif p == "/api/sounds":
+                self._send(200, list_sounds())
+            elif p == "/api/displays":
+                self._send(200, {"displays": disp_pool.submit(_displays_read).result(timeout=15) if IS_WIN else [],
+                                 "warm": config.get("warm", 0)})
+            elif p == "/api/gamemode":
+                self._send(200, {"gamemode": config["gamemode"], "close": config["gamemode_close"],
+                                 "running": sorted({w["process"] for w in list_windows() if not w["protected"]},
+                                                   key=str.lower) if IS_WIN else []})
+            elif p == "/api/notes":
+                self._send(200, load_notes())
+            elif p == "/api/history":
+                self._send(200, list(HISTORY))
+            elif p == "/api/deals":
+                self._send(200, deals((q.get("cc") or ["US"])[0]))
             elif p == "/api/steam":
                 self._send(200, steam_games() if IS_WIN else [])
             elif p == "/api/alarms":
@@ -2096,6 +2479,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         if p == "/api/upload":
             return self._upload(parse_qs(u.query))
+        if p == "/api/sounds/upload":
+            return self._upload(parse_qs(u.query), to_sounds=True)
         body = self._json()
         try:
             if p.startswith("/api/media/"):
@@ -2165,6 +2550,38 @@ class Handler(BaseHTTPRequestHandler):
                             tg.append([name, host, port])
                     config["ping_targets"] = tg
                 save_config(config)
+                self._send(200, {"ok": True})
+            elif p == "/api/sounds/play":
+                self._send(200, {"ok": play_sound(str(body.get("name", "")))})
+            elif p == "/api/sounds/stop":
+                stop_sounds()
+                self._send(200, {"ok": True})
+            elif p == "/api/sounds/volume":
+                f = sound_file(str(body.get("name", "")))
+                if f:
+                    config["sound_volume"][f.name] = int(min(max(float(body.get("volume", 80)), 0), 100))
+                    save_config(config)
+                self._send(200, {"ok": bool(f)})
+            elif p == "/api/sounds/delete":
+                f = sound_file(str(body.get("name", "")))
+                if f:
+                    f.unlink()
+                self._send(200, {"ok": bool(f)})
+            elif p == "/api/displays/brightness":
+                ok = disp_pool.submit(_display_set, body.get("i", 0), body.get("level", 50)).result(timeout=15)
+                self._send(200, {"ok": ok})
+            elif p == "/api/displays/warm":
+                config["warm"] = int(min(max(float(body.get("level", 0)), 0), 100))
+                save_config(config)
+                self._send(200, {"ok": disp_pool.submit(set_warm, config["warm"]).result(timeout=15)})
+            elif p == "/api/gamemode":
+                if "close" in body:
+                    config["gamemode_close"] = [str(x)[:80] for x in body["close"]][:40]
+                    save_config(config)
+                gm = game_mode(bool(body["on"])) if "on" in body else config["gamemode"]
+                self._send(200, {"ok": True, "gamemode": gm})
+            elif p == "/api/notes":
+                save_notes(body)
                 self._send(200, {"ok": True})
             elif p == "/api/autostart":
                 autostart_set(bool(body.get("on")))
@@ -2252,12 +2669,20 @@ class Server(ThreadingHTTPServer):
         super().server_bind()
 
 
-def _upload(self, q):
+def _upload(self, q, to_sounds=False):
     n = int(self.headers.get("Content-Length") or 0)
     if n <= 0 or n > 4 * 1024 ** 3:
         self.close_connection = True
         return self._send(400, {"ok": False, "message": "Bad size"})
     f = unique_path(unquote((q.get("name") or ["upload"])[0]))
+    if to_sounds:
+        if f.suffix.lower() not in SOUND_EXT:
+            self.close_connection = True
+            return self._send(400, {"ok": False, "message": "Use an MP3 or WAV file"})
+        SOUND_DIR.mkdir(exist_ok=True)
+        f = SOUND_DIR / f.name
+        if f.exists():
+            f = SOUND_DIR / f"{f.stem} {int(time.time())}{f.suffix}"
     left = n
     try:
         with open(f, "wb") as out:
@@ -2297,8 +2722,15 @@ def main():
         threading.Thread(target=media_loop, daemon=True).start()
         threading.Thread(target=playtime_loop, daemon=True).start()
         threading.Thread(target=timers_loop, daemon=True).start()
+        threading.Thread(target=sound_loop, daemon=True).start()
+        if config.get("warm"):
+            disp_pool.submit(set_warm, config["warm"])
         threading.Thread(target=discord.run, daemon=True).start()
     threading.Thread(target=net_loop, daemon=True).start()
+    try:
+        make_starter_sounds()
+    except Exception as e:
+        print("couldn't create starter sounds:", e)
     try:
         server = Server(("0.0.0.0", PORT), Handler)
     except OSError:
@@ -2308,7 +2740,7 @@ def main():
             input("Press Enter to close...")
         return
     print("=" * 56)
-    print("  PC CONTROL PANEL v5 is running")
+    print("  PC CONTROL PANEL v6 is running")
     print(f"  On your tablet, open:  http://{lan_ip()}:{PORT}")
     print("  Keep this window open. Close it to stop.")
     print("  Share folder: " + str(share_dir()))

@@ -1,6 +1,6 @@
 # PC Control Panel
 
-Turn an Android tablet (or any phone/tablet with a browser) into a gaming **desk companion and remote control for your Windows PC**. Clock, weather, live GPU/CPU/FPS stats, Spotify controls, a game + Steam launcher, a Stream Deck–style button grid with macros, a Discord voice panel, a live view of your screen, a touchpad and keyboard, file sharing, timers and alarms, network/ping stats, and a play-time tracker. All of it runs over your home Wi-Fi.
+Turn an Android tablet (or any phone/tablet with a browser) into a gaming **desk companion and remote control for your Windows PC**. Clock, weather, live GPU/CPU/FPS stats, Spotify controls, a game + Steam launcher, a Stream Deck–style button grid with macros, a soundboard, a Discord voice panel, a live view of your screen, a touchpad and keyboard, file sharing, notes and to-dos, free-game alerts, timers and alarms, game mode, screen brightness, stats history, network/ping stats, and a play-time tracker. All of it runs over your home Wi-Fi.
 
 ![Home](docs/home.jpg)
 
@@ -11,19 +11,24 @@ Turn an Android tablet (or any phone/tablet with a browser) into a gaming **desk
 | **Home** | Big clock, weather for your city, GPU load + temp, CPU load, live game FPS, RAM, Spotify song with play/pause/skip/volume |
 | **Apps** | Every shortcut on your Desktop with its real icon, plus your whole **Steam library** with cover art. Tap to launch |
 | **Deck** | Your own hotkey buttons: Discord mute/deafen, Game Bar, OBS, any key combo, links, apps, Steam games, typed text, and **macros** that run several steps in a row |
+| **Sounds** | Soundboard: tap to play sounds on the PC speakers. Comes with 6 starter sounds; add your own MP3/WAV from the tablet, set each one's volume |
 | **Voice** | Discord voice panel: who's in your channel, who's talking, mute/deafen yourself, per-person volume and mute |
 | **Live** | Watch your PC screen live on the tablet. Tap = click, double-tap = double-click, hold = right-click |
 | **Touchpad** | Use the tablet as a touchpad (tap, 2-finger right-click, 2-finger scroll, drag) plus a keyboard (Hebrew and other languages work) |
 | **Share** | Send text/links/photos/files to the PC, open links on the PC, pull the PC's clipboard and files to the tablet |
+| **Notes** | Quick notes and a to-do list, saved on the PC so every device sees the same thing |
+| **Free games** | This week's free Epic games (and next week's), Steam/Epic/GOG giveaways, and top Steam deals, opened on the tablet or the PC |
 | **Play** | How long you played each game today and this week, with an optional break reminder |
 | **Timer** | Countdown timers, a stopwatch, and alarms. They can also pop up on the PC |
-| **Controls** | Lock / sleep / restart / shut down (with cancel), PC screenshot, per-app volume mixer |
-| **System** | Live download/upload speed, ping to game services (editable), and open windows you can close or force-close |
+| **Controls** | Lock / sleep / restart / shut down (with cancel), **game mode** (max performance power plan, closes the apps you pick, mutes notification sounds), **screen brightness** per monitor and a warm-screen filter, PC screenshot, per-app volume mixer |
+| **System** | Stats history charts (GPU/CPU load and temp, FPS, RAM over the last hour), live download/upload speed, ping to game services (editable), and open windows you can close or force-close |
 | **⚙ Settings** | Themes, 12/24h clock, start with Windows, Discord setup, stop the server |
 
 | | |
 |---|---|
-| ![Deck](docs/deck.jpg) | ![Voice](docs/voice.jpg) |
+| ![Deck](docs/deck.jpg) | ![Sounds](docs/sounds.jpg) |
+| ![Free games](docs/deals.jpg) | ![Notes](docs/notes.jpg) |
+| ![Voice](docs/voice.jpg) | ![Apps](docs/apps.jpg) |
 | ![Timer](docs/timer.jpg) | ![System](docs/run.jpg) |
 | ![Live](docs/live.jpg) | ![Play](docs/play.jpg) |
 | ![Controls](docs/ctrl.jpg) | ![Settings](docs/settings.jpg) |
@@ -35,7 +40,7 @@ Turn an Android tablet (or any phone/tablet with a browser) into a gaming **desk
 2. Download this repo (green **Code** button → *Download ZIP*) and unzip it.
 3. Double-click **`server.py`**. The first run installs three small packages (`psutil`, `pycaw`, `comtypes`), then shows something like:
    ```
-   PC CONTROL PANEL v5 is running
+   PC CONTROL PANEL v6 is running
    On your tablet, open:  http://192.168.1.23:8765
    ```
 4. On your tablet (same Wi-Fi), open that address in Chrome, then use **⋮ → Add to Home screen** so it opens like an app.
@@ -52,10 +57,13 @@ If double-clicking opens an editor instead, open a terminal in the folder and ru
 
 ## Good to know
 - Works with **Windows Smart App Control** on: it only uses Python's built-in modules plus pure-Python packages.
-- Your settings (pinned apps, deck buttons, weather city, alarms, Discord login) live in `config.json`, and play time in `playtime.json`. Both stay on your PC and are not uploaded anywhere.
+- Your settings (pinned apps, deck buttons, weather city, alarms, Discord login) live in `config.json`, play time in `playtime.json`, and notes in `notes.json`. Both stay on your PC and are not uploaded anywhere.
 - Files you send land in **Desktop\Desk Companion Share**, and PC screenshots in **Pictures\Desk Companion**.
 - The touchpad, keyboard and Live clicks can't control apps running as Administrator, and some anti-cheat games ignore simulated input.
 - Fullscreen-exclusive games may show black in Live view and screenshots.
+- Brightness control needs **DDC/CI** turned on in your monitor's own menu (most monitors have it on). Laptop screens aren't supported.
+- The warm-screen filter uses the screen's colour ramp. If Windows Night light is on, the two can fight, so use one or the other.
+- Soundboard sounds live in the `sounds` folder next to `server.py`. You can drop MP3/WAV files there too.
 
 ## Security
 There's no password: **anyone on your home Wi-Fi who opens the address can control your PC**, including typing, clicking, shutting it down and reading the clipboard. Connections from outside your home network are always refused. Only run it on a home network you trust, and stop it (⚙ Settings → Stop, or close the window) when you don't need it.

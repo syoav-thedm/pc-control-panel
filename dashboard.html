@@ -146,7 +146,7 @@ main{position:relative;overflow:hidden}
 
 /* ---------- CONTROLS ---------- */
 #p-ctrl{grid-template-columns:1fr 1.15fr;grid-template-rows:auto 1fr}
-#powercard{grid-row:1}
+#powercard{}
 .powergrid{display:grid;grid-template-columns:1fr 1fr;gap:1.6vh 1.2vw;margin-top:2vh}
 .pbtn{background:var(--panel2);border:1px solid #1b2236;border-radius:18px;padding:2.2vh 1vw;display:flex;flex-direction:column;align-items:center;gap:1vh;font-size:2.1vh;font-weight:600;transition:transform .12s}
 .pbtn:active{transform:scale(.94)}
@@ -155,11 +155,11 @@ main{position:relative;overflow:hidden}
 #countdown{display:none;margin-top:2vh;padding:1.6vh 1.4vw;border-radius:16px;background:rgba(255,59,92,.12);align-items:center;gap:1vw;font-size:2.1vh}
 #countdown.show{display:flex}
 #countdown span{flex:1}
-#shotcard{grid-row:2;display:flex;flex-direction:column;gap:1.6vh;min-height:0}
+#shotcard{display:flex;flex-direction:column;gap:1.6vh}
 #shotprev{flex:1;min-height:0;border-radius:14px;background:var(--panel2) center/contain no-repeat;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:1.9vh;cursor:pointer;border:1px solid #1b2236}
 #shotprev.has{color:transparent}
 #shotfile{font-size:1.5vh;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mixcard{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;gap:1.6vh;min-height:0}
+#mixcard{display:flex;flex-direction:column;gap:1.6vh;min-height:0}
 #mixlist{flex:1;overflow:auto;display:flex;flex-direction:column;gap:1.2vh;padding-right:.4vw}
 .mix{display:flex;align-items:center;gap:1.2vw;background:var(--panel2);border-radius:16px;padding:1.3vh 1.2vw;border:1px solid #171d2f}
 .mix.master{background:linear-gradient(135deg,rgba(0,229,255,.1),rgba(255,43,214,.1));border-color:rgba(255,255,255,.08)}
@@ -381,6 +381,75 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
 .theme{width:7vh;height:7vh;border-radius:16px;border:3px solid transparent}
 .theme.on{border-color:#fff}
 
+/* ---------- v6 ---------- */
+/* sounds */
+#p-sounds{grid-template-rows:auto 1fr;align-content:start}
+#sndgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(19vh,1fr));gap:1.6vh 1.2vw;align-content:start;padding-bottom:2vh}
+.snd{position:relative;border-radius:20px;padding:2.4vh 1vw 2vh;display:flex;flex-direction:column;align-items:center;gap:1vh;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--c) 32%,#0b0e17),#0b0e17 80%);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);transition:transform .1s}
+.snd:active{transform:scale(.93)}
+.snd .em{font-size:5.4vh;line-height:1}
+.snd .nm{font-size:1.9vh;font-weight:700;text-align:center;word-break:break-word}
+.snd.hit{animation:fire .45s ease}
+.snd .edit{display:none;width:100%;flex-direction:column;gap:.8vh;margin-top:.6vh}
+#p-sounds.editing .snd .edit{display:flex}
+.snd .edit input[type=range]{height:1vh}
+.snd .edit .btn{padding:.8vh 0;font-size:1.6vh}
+/* notes */
+#p-notes{grid-template-columns:1.6fr 1fr}
+#notescard,#todocard{display:flex;flex-direction:column;gap:1.2vh;min-height:0}
+.notesplit{flex:1;display:grid;grid-template-columns:28vh 1fr;gap:1.2vw;min-height:0}
+#notelist .nbtn{text-align:left;background:var(--panel2);border:1px solid #1f2740;border-radius:12px;padding:1.1vh 1vw}
+#notelist .nbtn.on{border-color:var(--cyan)}
+#notelist .nbtn b{display:block;font-size:1.9vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#notelist .nbtn span{font-size:1.5vh;color:var(--dim)}
+.noteed{display:flex;flex-direction:column;gap:1vh;min-height:0}
+.noteed input,#todocard input,.selbox{background:var(--panel2);border:1px solid #1f2740;border-radius:12px;color:var(--text);font:inherit;font-size:2.1vh;padding:1.1vh 1vw;outline:none;user-select:text;-webkit-user-select:text}
+#notetitle{font-weight:700;font-size:2.4vh}
+#notetext{flex:1;resize:none}
+#todocard .frow input{flex:1}
+.todo{display:flex;align-items:center;gap:1vw;background:var(--panel2);border-radius:12px;padding:1vh 1vw}
+.todo .ck{width:3.6vh;height:3.6vh;border-radius:10px;border:2px solid #34405f;flex:none;display:flex;align-items:center;justify-content:center;font-size:2.2vh;color:#05060a}
+.todo.done .ck{background:linear-gradient(135deg,var(--cyan),var(--pink));border-color:transparent}
+.todo .tx{flex:1;font-size:2vh;word-break:break-word}
+.todo.done .tx{text-decoration:line-through;color:var(--dim)}
+.todo .x{color:var(--dim);font-size:2.2vh;padding:0 .6vw}
+/* deals */
+#p-deals{grid-template-rows:auto 1fr;align-content:start}
+.selbox{font-size:1.9vh;padding:1vh .8vw}
+.dsec{margin:1.4vh 0 1vh}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(30vh,1fr));gap:1.4vh 1.2vw}
+.deal{background:var(--panel);border:1px solid #161c2e;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.deal.free{border-color:rgba(124,255,79,.45);box-shadow:0 0 24px -10px #7cff4f}
+.deal .img{aspect-ratio:16/8;background:#141a2b center/cover}
+.deal .bd{padding:1.2vh 1vw;display:flex;flex-direction:column;gap:.5vh;flex:1}
+.deal .t{font-size:2vh;font-weight:700}
+.deal .p{font-size:1.6vh;color:var(--dim)}
+.deal .tag{display:inline-block;padding:.3vh .7vw;border-radius:8px;font-size:1.5vh;font-weight:800;background:#7cff4f;color:#05060a;margin-right:.5vw}
+.deal .tag.off{background:var(--pink);color:#fff}
+.deal .acts{display:flex;gap:.6vw;margin-top:auto;padding-top:.8vh}
+.deal .acts .btn{flex:1;padding:1vh .4vw;font-size:1.7vh;text-align:center;text-decoration:none;color:var(--text)}
+/* controls additions */
+#p-ctrl{grid-template-rows:auto;align-items:start}
+.ctrlcol{display:flex;flex-direction:column;gap:2.2vh;padding-bottom:2vh}
+.ctrlcol>.card{flex:none}
+#shotcard{min-height:38vh}
+#p-ctrl #mixcard{grid-column:2;grid-row:1;max-height:calc(100vh - 4.8vh);position:sticky;top:0}
+#gmreport{margin-top:.6vh}
+.gmstate{font-size:3vh;font-weight:800;margin-top:.4vh}
+.gmstate.on{background:linear-gradient(90deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+#gmapps .chip.on{background:linear-gradient(135deg,var(--cyan),var(--pink));color:#05060a;font-weight:700}
+#displist{display:flex;flex-direction:column;gap:1vh;margin:1vh 0}
+#dispcard .mix .ico{font-size:3vh}
+/* history */
+#p-run{grid-template-rows:auto auto auto auto 1fr}
+#histchart{width:100%;height:22vh;margin-top:1vh}
+.histstats{display:flex;flex-wrap:wrap;gap:.8vh 1.6vw;font-size:1.6vh;color:var(--dim);margin-top:.6vh}
+.histstats b{color:var(--text)}
+#histchips .chip{display:flex;align-items:center;gap:.5vw;opacity:.45}
+#histchips .chip.on{opacity:1}
+#histchips .chip i{width:1.4vh;height:1.4vh;border-radius:50%;display:inline-block}
+
 /* ---------- overlays ---------- */
 #toast{position:fixed;left:50%;bottom:4vh;transform:translate(-50%,300%);opacity:0;background:#151b2d;border:1px solid rgba(255,255,255,.1);
   padding:1.6vh 2.4vw;border-radius:99px;font-size:2.1vh;font-weight:600;transition:transform .3s ease;z-index:20;box-shadow:0 10px 40px rgba(0,0,0,.6)}
@@ -418,7 +487,10 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
   #p-share>.card{flex:none}
   #filelist{overflow:visible}
   #weather{flex-wrap:wrap;justify-content:center}
-  #p-play.on,#p-voice.on,#p-timer.on,#p-home.on{display:flex;flex-direction:column}
+  #p-play.on,#p-voice.on,#p-timer.on,#p-home.on,#p-notes.on,#p-ctrl.on{display:flex;flex-direction:column}
+  #p-notes>.card{flex:none}
+  .notesplit{grid-template-columns:1fr;grid-template-rows:auto 40vh}
+  #notelist{flex-direction:row;overflow-x:auto}
   #p-home>.card{flex:none}
   #stats{min-height:52vh}
   #p-voice>.card,#p-timer>.card{flex:none}
@@ -439,11 +511,14 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
   <button class="tab on" data-page="home"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg>Home</button>
   <button class="tab" data-page="apps"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg>Apps</button>
   <button class="tab" data-page="deck"><svg viewBox="0 0 24 24"><path d="M3 3h5v5H3zm6.5 0h5v5h-5zM16 3h5v5h-5zM3 9.5h5v5H3zm6.5 0h5v5h-5zm6.5 0h5v5h-5zM3 16h5v5H3zm6.5 0h5v5h-5zm6.5 0h5v5h-5z"/></svg>Deck</button>
+  <button class="tab" data-page="sounds"><svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6zM4 9h2v6H4zm-3 1.5h2v3H1z"/></svg>Sounds</button>
   <button class="tab" data-page="voice"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5.3-3a5.3 5.3 0 0 1-10.6 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-1.7z"/></svg>Voice</button>
   <button class="tab" data-page="live"><svg viewBox="0 0 24 24"><path d="M21 3H3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5v2h8v-2h5a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 14H3V5h18v12zM10 8v6l5-3z"/></svg>Live</button>
   <button class="tab" data-page="pad"><svg viewBox="0 0 24 24"><path d="M20 3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H4V5h16v14zM6 15h5v2H6zm7 0h5v2h-5z"/></svg>Touchpad</button>
   <button class="tab" data-page="share"><svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0 0 21 5a3 3 0 1 0-5.91.7L8.04 9.81A3 3 0 1 0 6 15a2.99 2.99 0 0 0 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08z"/></svg>Share</button>
+  <button class="tab" data-page="notes"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-9 14-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>Notes</button>
   <button class="tab" data-page="play"><svg viewBox="0 0 24 24"><path d="M21.58 16.09 20.21 6.54A3 3 0 0 0 17.24 4H6.76a3 3 0 0 0-2.97 2.54l-1.37 9.55A2.5 2.5 0 0 0 4.89 19c.66 0 1.29-.26 1.76-.73L9 16h6l2.34 2.27c.47.47 1.11.73 1.77.73a2.5 2.5 0 0 0 2.47-2.91zM11 11H9v2H8v-2H6v-1h2V8h1v2h2v1zm4-1a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm2 3a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>Play</button>
+  <button class="tab" data-page="deals"><svg viewBox="0 0 24 24"><path d="M21.41 11.58 12.41 2.58A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.59-1.42zM5.5 7A1.5 1.5 0 1 1 7 5.5 1.5 1.5 0 0 1 5.5 7z"/></svg>Free games</button>
   <button class="tab" data-page="timer"><svg viewBox="0 0 24 24"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.96 8.96 0 0 0 12 4a9 9 0 1 0 9 9c0-2.12-.74-4.07-1.97-5.61zM12 20a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg>Timer</button>
   <button class="tab" data-page="ctrl"><svg viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>Controls</button>
   <button class="tab" data-page="run"><svg viewBox="0 0 24 24"><path d="M3 5v14h18V5H3zm16 12H5V9h14v8zM6 6.5h2v1H6zm3 0h2v1H9z"/></svg>System</button>
@@ -508,6 +583,7 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
 
   <!-- CONTROLS -->
   <section class="page" id="p-ctrl">
+    <div class="ctrlcol">
     <div class="card" id="powercard">
       <div class="label">Power</div>
       <div class="powergrid">
@@ -518,10 +594,22 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
       </div>
       <div id="countdown"><span id="cdtext"></span><button class="btn primary" id="cdcancel">Cancel</button></div>
     </div>
+    <div class="card" id="gmcard">
+      <div class="pagehead"><div style="flex:1"><div class="label">Game mode</div><div id="gmstate" class="gmstate">Off</div></div><button class="switch" id="gmswitch"></button></div>
+      <div id="gmreport" class="hintline wrap"></div>
+      <div class="label" style="margin-top:1vh">Close these apps when it turns on</div>
+      <div id="gmapps" class="chips"></div>
+    </div>
+    <div class="card" id="dispcard">
+      <div class="label">Display</div>
+      <div id="displist"></div>
+      <div class="mix"><div class="ico">🌙</div><div class="mid"><div class="nm"><span>Warm screen (easier on the eyes)</span><b id="warmpct">0%</b></div><input type="range" id="warm" min="0" max="100" value="0"></div></div>
+    </div>
     <div class="card" id="shotcard">
       <div class="pagehead"><div class="label" style="flex:1">Screenshot</div><button class="btn primary" id="shotbtn">Take screenshot</button></div>
       <div id="shotprev">No screenshot yet</div>
       <div id="shotfile"></div>
+    </div>
     </div>
     <div class="card" id="mixcard">
       <div class="label">Volume mixer</div>
@@ -536,6 +624,17 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
       <button class="btn" id="deckedit">Edit</button>
     </div>
     <div id="deckgrid"></div>
+  </section>
+
+  <!-- SOUNDS -->
+  <section class="page" id="p-sounds">
+    <div class="pagehead">
+      <div class="h1">Sound<span class="grad">board</span></div>
+      <label class="btn" id="sndupl"><input type="file" id="sndfile" accept=".mp3,.wav,.wma,.m4a,audio/*" multiple hidden>＋ Add sounds</label>
+      <button class="btn" id="sndedit">Edit</button>
+      <button class="btn danger" id="sndstop">■ Stop all</button>
+    </div>
+    <div id="sndgrid"></div>
   </section>
 
   <!-- VOICE -->
@@ -608,6 +707,37 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
     </div>
   </section>
 
+  <!-- NOTES -->
+  <section class="page" id="p-notes">
+    <div class="card" id="notescard">
+      <div class="pagehead"><div class="label" style="flex:1">Notes</div><button class="btn" id="notenew">＋ New note</button></div>
+      <div class="notesplit">
+        <div id="notelist" class="glist"></div>
+        <div class="noteed">
+          <input id="notetitle" placeholder="Title">
+          <textarea id="notetext" placeholder="Write anything… it saves by itself"></textarea>
+          <div class="kbrow"><span id="notesaved" class="hintline" style="flex:1;margin:0"></span><button class="btn danger" id="notedel">Delete note</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="todocard">
+      <div class="label">To-do</div>
+      <div class="frow"><input id="todoin" placeholder="Add a task…"><button class="btn primary" id="todoadd">Add</button></div>
+      <div id="todolist" class="glist"></div>
+      <div class="kbrow"><span id="todocount" class="hintline" style="flex:1;margin:0"></span><button class="btn" id="todoclear">Clear done</button></div>
+    </div>
+  </section>
+
+  <!-- FREE GAMES -->
+  <section class="page" id="p-deals">
+    <div class="pagehead">
+      <div class="h1">Free <span class="grad">games</span> & deals</div>
+      <select id="dealcc" class="selbox"><option>US</option><option>IL</option><option>GB</option><option>DE</option><option>FR</option><option>CA</option><option>AU</option></select>
+      <button class="btn" id="dealrefresh">Refresh</button>
+    </div>
+    <div id="dealbody"><div class="empty">Loading deals…</div></div>
+  </section>
+
   <!-- PLAY TIME -->
   <section class="page" id="p-play">
     <div class="card" id="nowplay">
@@ -647,6 +777,13 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
 
   <!-- RUNNING -->
   <section class="page" id="p-run">
+    <div class="card" id="histcard">
+      <div class="pagehead"><div class="label" style="flex:1">Stats history</div>
+        <div class="seg" id="histrange"><button data-m="10">10 min</button><button data-m="30">30 min</button><button data-m="60" class="on">1 hour</button></div></div>
+      <div id="histchips" class="chips"></div>
+      <canvas id="histchart"></canvas>
+      <div id="histstats" class="histstats"></div>
+    </div>
     <div class="card" id="netcard">
       <div class="netgrid">
         <div><div class="label">Download</div><div class="nbig" id="ndown">--</div></div>
@@ -674,13 +811,13 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
   <div class="frow"><label>Action<select id="dmtype">
     <option value="keys">Press keys</option><option value="url">Open a link</option><option value="app">Launch a Desktop app</option>
     <option value="text">Type text</option><option value="media">Music control</option><option value="steam">Launch a Steam game</option>
-    <option value="macro">Macro (several steps)</option></select></label></div>
+    <option value="sound">Play a sound</option><option value="macro">Macro (several steps)</option></select></label></div>
   <div class="frow" id="dmvrow"><label id="dmvlabel">Keys<input id="dmvalue"></label></div>
   <div id="macrobox" style="display:none">
     <div id="msteps" class="glist"></div>
     <div class="frow"><select id="mstype"><option value="app">Launch Desktop app</option><option value="steam">Launch Steam game (id)</option>
       <option value="keys">Press keys</option><option value="url">Open link</option><option value="text">Type text</option>
-      <option value="media">Music control</option><option value="volume">Set volume %</option><option value="wait">Wait (seconds)</option></select>
+      <option value="media">Music control</option><option value="volume">Set volume %</option><option value="sound">Play sound</option><option value="wait">Wait (seconds)</option></select>
       <input id="msvalue" placeholder="Value"><button class="btn" id="msadd">Add step</button></div>
   </div>
   <div id="dmhelp" class="hintline wrap"></div>
@@ -751,7 +888,11 @@ document.querySelectorAll(".tab[data-page]").forEach(b => b.addEventListener("cl
   if (page === "deck") loadDeck();
   if (page === "play") loadPlay();
   if (page === "timer") loadAlarms();
-  if (page === "run") loadNet();
+  if (page === "run") { loadNet(); loadHistory(); }
+  if (page === "sounds") loadSounds();
+  if (page === "notes") loadNotes();
+  if (page === "deals") loadDeals();
+  if (page === "ctrl") { loadGameMode(); loadDisplays(); }
   setLive(page === "live");
 }));
 
@@ -1118,6 +1259,7 @@ const TYPE_INFO={keys:["Keys","e.g. ctrl+shift+m · win+g · alt+f4 · f12 · ct
   text:["Text","This text gets typed on the PC — handy for messages you send a lot",[]],
   media:["Action","play_pause · next · prev · vol_up · vol_down · mute",["play_pause","next","prev","vol_up","vol_down","mute"]],
   steam:["Steam game","Start typing a game name and pick it from the list (it stores the game's id)",[]],
+  sound:["Sound","Pick a sound from your Soundboard",[]],
   macro:["Steps","Runs the steps in order — e.g. open Discord, wait 5s, open Spotify, launch Fortnite, set volume 40%",[]]};
 let deck=[], deckEditing=false, editIdx=-1, editColor=SWATCHES[0];
 async function loadDeck(){ try{ deck=await api("/api/deck"); }catch(e){ return; } renderDeck(); }
@@ -1139,7 +1281,7 @@ $("deckedit").onclick=()=>{ deckEditing=!deckEditing; $("p-deck").classList.togg
 function setTypeUI(){
   const ty=$("dmtype").value, isMacro=ty==="macro";
   $("dmvrow").style.display=isMacro?"none":""; $("macrobox").style.display=isMacro?"":"none";
-  $("dmvalue").setAttribute("list",ty==="steam"?"steamdl":ty==="app"?"appdl":"");
+  $("dmvalue").setAttribute("list",ty==="steam"?"steamdl":ty==="app"?"appdl":ty==="sound"?"sounddl":"");
   if(isMacro){ renderSteps(); $("mstype").onchange(); }
   const [lab,help,chips]=TYPE_INFO[ty];
   $("dmvlabel").firstChild.textContent=lab; $("dmhelp").textContent=help;
@@ -1150,7 +1292,7 @@ function setTypeUI(){
 }
 $("dmtype").onchange=()=>{ $("dmvalue").value=""; setTypeUI(); };
 let editSteps=[];
-const STEP_NAMES={app:"Open",steam:"Play",keys:"Press",url:"Open link",text:"Type",media:"Music:",volume:"Set volume to",wait:"Wait"};
+const STEP_NAMES={sound:"Play sound",app:"Open",steam:"Play",keys:"Press",url:"Open link",text:"Type",media:"Music:",volume:"Set volume to",wait:"Wait"};
 const STEP_SUFFIX={volume:"%",wait:" seconds"};
 function renderSteps(){
   const box=$("msteps"); box.replaceChildren();
@@ -1165,7 +1307,7 @@ function renderSteps(){
 }
 $("msadd").onclick=()=>{ const t=$("mstype").value; let v=$("msvalue").value.trim(); if(!v) return toast("Fill in a value for the step");
   if(t==="steam"&&!/^\d+$/.test(v)){ const g=steamList.find(g=>g.name.toLowerCase()===v.toLowerCase()); if(!g) return toast("Pick the game from the list"); v=g.appid; } editSteps.push({type:t,value:v}); $("msvalue").value=""; renderSteps(); };
-$("mstype").onchange=()=>{ const t=$("mstype").value; $("msvalue").setAttribute("list",t==="steam"?"steamdl":t==="app"?"appdl":""); $("msvalue").placeholder={wait:"e.g. 5",volume:"0-100",keys:"e.g. ctrl+shift+m",media:"play_pause / next / prev",steam:"Pick a game",app:"Desktop shortcut name",url:"https://…",text:"Text to type"}[t]; };
+$("mstype").onchange=()=>{ const t=$("mstype").value; $("msvalue").setAttribute("list",t==="steam"?"steamdl":t==="app"?"appdl":t==="sound"?"sounddl":""); $("msvalue").placeholder={wait:"e.g. 5",volume:"0-100",keys:"e.g. ctrl+shift+m",media:"play_pause / next / prev",steam:"Pick a game",app:"Desktop shortcut name",url:"https://…",text:"Text to type"}[t]; };
 function openDeckEditor(i){
   editIdx=i; const b=i>=0?deck[i]:{label:"",icon:"⭐",color:SWATCHES[0],type:"keys",value:""};
   $("dmtitle").textContent=i>=0?"Edit button":"New button";
@@ -1442,6 +1584,161 @@ $("pingedit").onclick=async()=>{
   const tg=v.split(",").map(x=>x.trim()).filter(Boolean).map(x=>{ const [n,h]=x.split("="); return [(n||"").trim(),(h||n||"").trim(),443]; });
   const r=await api("/api/settings",{ping_targets:tg}); toast(r.ok?"Saved":"Couldn't save"); setTimeout(loadNet,2500);
 };
+
+/* ================= v6 ================= */
+/* ---------- SOUNDBOARD ---------- */
+const SND_EMOJI=[["horn","📯"],["air","📯"],["trombone","🎺"],["sad","😢"],["drum","🥁"],["ding","🔔"],["bell","🔔"],["laser","🔫"],["win","🏆"],["victory","🏆"],["laugh","😂"],["clap","👏"],["boom","💥"],["bruh","😐"],["wow","😮"],["fail","💀"]];
+const sndEmoji=n=>{ const l=n.toLowerCase(); const m=SND_EMOJI.find(([k])=>l.includes(k)); return m?m[1]:"🔊"; };
+let sounds=[];
+async function loadSounds(){
+  try{ sounds=await api("/api/sounds"); }catch(e){ return; }
+  const d=dl("sounddl"); d.replaceChildren(); sounds.forEach(x=>{ const o=document.createElement("option"); o.value=x.name; d.append(o); });
+  const g=$("sndgrid"); if(!g) return; g.replaceChildren();
+  if(!sounds.length){ g.append(el("div","empty","No sounds yet — tap ＋ Add sounds to upload MP3 or WAV files.")); return; }
+  sounds.forEach((x,i)=>{
+    const b=el("div","snd"); b.style.setProperty("--c",COLORS[i%COLORS.length]);
+    b.append(el("div","em",sndEmoji(x.name)), el("div","nm",x.name));
+    const ed=el("div","edit"), sl=el("input"); sl.type="range"; sl.min=0; sl.max=100; sl.value=x.volume; sl.style.setProperty("--p",x.volume+"%");
+    sl.oninput=()=>sl.style.setProperty("--p",sl.value+"%"); sl.onchange=()=>api("/api/sounds/volume",{name:x.file,volume:+sl.value});
+    sl.onclick=e=>e.stopPropagation();
+    const del=el("button","btn danger","Delete"); del.onclick=async e=>{ e.stopPropagation(); if(await confirmBox("Delete "+x.name+"?","The sound file is removed from the PC.","Delete")){ await api("/api/sounds/delete",{name:x.file}); loadSounds(); } };
+    ed.append(el("div","p","Volume"),sl,del); b.append(ed);
+    b.onclick=async()=>{ if($("p-sounds").classList.contains("editing")) return; b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit");
+      try{ const r=await api("/api/sounds/play",{name:x.file}); if(!r.ok) toast("Couldn't play it"); }catch(e){ toast("PC not reachable"); } };
+    g.append(b);
+  });
+}
+$("sndstop").onclick=()=>api("/api/sounds/stop",{}).catch(()=>{});
+$("sndedit").onclick=()=>{ const on=$("p-sounds").classList.toggle("editing"); $("sndedit").textContent=on?"Done":"Edit"; };
+$("sndfile").onchange=async()=>{
+  const files=[...$("sndfile").files]; let ok=0;
+  for(const f of files){ toast("Uploading "+f.name+"…");
+    const r=await fetch("/api/sounds/upload?name="+encodeURIComponent(f.name),{method:"POST",body:f}).then(r=>r.json()).catch(()=>({}));
+    if(r.ok) ok++; else toast(r.message||("Couldn't add "+f.name)); }
+  $("sndfile").value=""; if(ok) toast(`Added ${ok} sound${ok>1?"s":""}`); loadSounds();
+};
+loadSounds();
+
+/* ---------- NOTES & TO-DO ---------- */
+let notesData={notes:[],todo:[]}, curNote=null, notesT=null;
+async function loadNotes(){ try{ notesData=await api("/api/notes"); }catch(e){ return; } if(!notesData.notes.length) newNote(false); curNote=curNote&&notesData.notes.find(n=>n.id===curNote.id)||notesData.notes[0]; renderNotes(); renderTodo(); }
+function saveNotes(){ clearTimeout(notesT); $("notesaved").textContent="Saving…"; notesT=setTimeout(async()=>{ try{ await api("/api/notes",notesData); $("notesaved").textContent="Saved ✓"; }catch(e){ $("notesaved").textContent="Not saved — PC unreachable"; } },600); }
+function newNote(focus=true){ const n={id:"n"+Date.now(),title:"",text:"",t:Date.now()/1000}; notesData.notes.unshift(n); curNote=n; renderNotes(); if(focus){ $("notetitle").focus(); saveNotes(); } }
+function renderNotes(){
+  const l=$("notelist"); l.replaceChildren();
+  for(const n of notesData.notes){ const b=el("button","nbtn"+(n===curNote?" on":"")); b.append(el("b","",n.title||"Untitled"),el("span","",(n.text||"").slice(0,40)||"Empty"));
+    b.onclick=()=>{ curNote=n; renderNotes(); }; l.append(b); }
+  $("notetitle").value=curNote?curNote.title:""; $("notetext").value=curNote?curNote.text:"";
+}
+$("notetitle").oninput=()=>{ if(!curNote) return; curNote.title=$("notetitle").value; curNote.t=Date.now()/1000; const b=$("notelist").querySelector(".nbtn.on b"); if(b) b.textContent=curNote.title||"Untitled"; saveNotes(); };
+$("notetext").oninput=()=>{ if(!curNote) return; curNote.text=$("notetext").value; curNote.t=Date.now()/1000; const sp=$("notelist").querySelector(".nbtn.on span"); if(sp) sp.textContent=curNote.text.slice(0,40)||"Empty"; saveNotes(); };
+$("notenew").onclick=()=>newNote(true);
+$("notedel").onclick=async()=>{ if(!curNote) return; if(!(await confirmBox("Delete this note?",curNote.title||"Untitled","Delete"))) return;
+  notesData.notes=notesData.notes.filter(n=>n!==curNote); if(!notesData.notes.length) newNote(false); curNote=notesData.notes[0]; renderNotes(); saveNotes(); };
+function renderTodo(){
+  const l=$("todolist"); l.replaceChildren();
+  if(!notesData.todo.length) l.append(el("div","empty","Nothing to do 🎉"));
+  notesData.todo.forEach((t,i)=>{ const r=el("div","todo"+(t.done?" done":"")), ck=el("button","ck",t.done?"✓":""), x=el("button","x","✕");
+    ck.onclick=()=>{ t.done=!t.done; renderTodo(); saveNotes(); }; x.onclick=()=>{ notesData.todo.splice(i,1); renderTodo(); saveNotes(); };
+    r.append(ck,el("div","tx",t.text),x); l.append(r); });
+  const left=notesData.todo.filter(t=>!t.done).length; $("todocount").textContent=notesData.todo.length?`${left} left of ${notesData.todo.length}`:"";
+}
+function addTodo(){ const v=$("todoin").value.trim(); if(!v) return; notesData.todo.push({id:"t"+Date.now(),text:v,done:false}); $("todoin").value=""; renderTodo(); saveNotes(); }
+$("todoadd").onclick=addTodo; $("todoin").addEventListener("keydown",e=>{ if(e.key==="Enter") addTodo(); });
+$("todoclear").onclick=()=>{ notesData.todo=notesData.todo.filter(t=>!t.done); renderTodo(); saveNotes(); };
+
+/* ---------- FREE GAMES & DEALS ---------- */
+(function(){ let cc=null; try{ cc=localStorage.getItem("pcp-cc"); }catch(e){}
+  if(!cc){ const m=(navigator.language||"").match(/-([A-Z]{2})$/i); cc=m?m[1].toUpperCase():"US"; }
+  const sel=$("dealcc"); if(![...sel.options].some(o=>o.value===cc)){ const o=document.createElement("option"); o.textContent=cc; sel.append(o); } sel.value=cc; })();
+$("dealcc").onchange=()=>{ try{ localStorage.setItem("pcp-cc",$("dealcc").value); }catch(e){} loadDeals(); };
+$("dealrefresh").onclick=()=>loadDeals();
+const fmtDate=s=>{ try{ return new Date(s.replace(" ","T")).toLocaleDateString("en-GB",{day:"numeric",month:"short"}); }catch(e){ return ""; } };
+function dealCard(d,kind){
+  const c=el("div","deal"+(kind==="free"?" free":"")), im=el("div","img"); if(d.img) im.style.backgroundImage=`url("${d.img}")`;
+  const bd=el("div","bd"); bd.append(el("div","t",d.title||""));
+  const p=el("div","p");
+  if(kind==="free"){ const tg=el("span","tag","FREE"); p.append(tg, (d.store||"")+(d.until?" · until "+fmtDate(d.until):"")+(d.worth&&d.worth!=="N/A"?" · worth "+d.worth:"")); }
+  else if(kind==="next"){ p.append((d.store||"")+" · free from "+fmtDate(d.starts)); }
+  else { const tg=el("span","tag off","-"+d.discount+"%"); let price="";
+    try{ price=(d.price/100).toLocaleString(undefined,{style:"currency",currency:d.currency||"USD"}); }catch(e){ price=(d.price/100).toFixed(2); }
+    p.append(tg, price); }
+  bd.append(p);
+  const acts=el("div","acts"), here=el("a","btn","Open"); here.href=d.url; here.target="_blank"; here.rel="noopener";
+  const pc=el("button","btn","Open on PC"); pc.onclick=async()=>{ const r=await api("/api/open-url",{url:d.url}); toast(r.ok?"Opened on the PC":"Couldn't open it"); };
+  acts.append(here,pc); bd.append(acts); c.append(im,bd); return c;
+}
+async function loadDeals(){
+  const body=$("dealbody"); body.replaceChildren(el("div","empty","Loading deals…"));
+  let d; try{ d=await api("/api/deals?cc="+$("dealcc").value); }catch(e){ body.replaceChildren(el("div","empty","PC not reachable")); return; }
+  body.replaceChildren();
+  const sec=(title,items,kind)=>{ if(!items||!items.length) return; body.append(el("div","label dsec",title)); const g=el("div","dgrid"); items.forEach(x=>g.append(dealCard(x,kind))); body.append(g); };
+  sec("Free on Epic right now",d.epic_now,"free"); sec("Free on Epic next",d.epic_next,"next");
+  sec("Giveaways (Steam · Epic · GOG)",d.giveaways,"free"); sec("Steam deals",d.steam,"deal");
+  if(!body.children.length) body.append(el("div","empty","Couldn't load deals right now — is the PC online?"));
+}
+
+/* ---------- GAME MODE ---------- */
+let gmClose=[];
+async function loadGameMode(){
+  let d; try{ d=await api("/api/gamemode"); }catch(e){ return; }
+  gmClose=d.close||[]; renderGM(d.gamemode);
+  const box=$("gmapps"); box.replaceChildren();
+  const names=[...new Set([...gmClose,...(d.running||[])])];
+  if(!names.length) box.append(el("div","hintline","Open the apps you'd want closed (e.g. Chrome, OneDrive), then come back."));
+  names.forEach(n=>{ const b=el("button","chip"+(gmClose.includes(n)?" on":""),n.replace(/\.exe$/i,""));
+    b.onclick=async()=>{ gmClose=gmClose.includes(n)?gmClose.filter(x=>x!==n):[...gmClose,n]; b.classList.toggle("on"); await api("/api/gamemode",{close:gmClose}); }; box.append(b); });
+}
+function renderGM(gm){ const on=!!(gm&&gm.on); $("gmswitch").classList.toggle("on",on); $("gmstate").textContent=on?"ON 🎮":"Off"; $("gmstate").classList.toggle("on",on);
+  $("gmreport").textContent=(gm&&gm.report||[]).join(" · "); }
+$("gmswitch").onclick=async()=>{ const on=!$("gmswitch").classList.contains("on"); $("gmstate").textContent=on?"Turning on…":"Turning off…";
+  try{ const r=await api("/api/gamemode",{on}); renderGM(r.gamemode); toast(on?"Game mode on — good luck!":"Game mode off"); }catch(e){ toast("Couldn't change game mode"); } };
+
+/* ---------- DISPLAY ---------- */
+async function loadDisplays(){
+  const box=$("displist"); let d; try{ d=await api("/api/displays"); }catch(e){ return; }
+  box.replaceChildren();
+  for(const m of d.displays){
+    const row=el("div","mix"), mid=el("div","mid"), nm=el("div","nm"), pct=el("b","",m.brightness==null?"":m.brightness+"%");
+    nm.append(el("span","",m.name+(m.primary?" ★":"")),pct); mid.append(nm);
+    if(m.brightness==null){ mid.append(el("div","hintline wrap","This screen doesn't allow brightness control from the PC (turn on DDC/CI in the monitor's own menu)."));
+      row.style.opacity=".7"; }
+    else { const sl=el("input"); sl.type="range"; sl.min=0; sl.max=100; sl.value=m.brightness; sl.style.setProperty("--p",m.brightness+"%");
+      sl.oninput=()=>{ sl.style.setProperty("--p",sl.value+"%"); pct.textContent=sl.value+"%"; };
+      sl.onchange=async()=>{ const r=await api("/api/displays/brightness",{i:m.i,level:+sl.value}); if(!r.ok) toast("The screen didn't accept that"); };
+      mid.append(sl); }
+    const ic=el("div","ico","☀️"); row.append(ic,mid); box.append(row);
+  }
+  $("warm").value=d.warm; $("warm").style.setProperty("--p",d.warm+"%"); $("warmpct").textContent=d.warm+"%";
+}
+$("warm").oninput=()=>{ $("warm").style.setProperty("--p",$("warm").value+"%"); $("warmpct").textContent=$("warm").value+"%"; };
+$("warm").onchange=async()=>{ const r=await api("/api/displays/warm",{level:+$("warm").value}); if(!r.ok&&+$("warm").value>0) toast("Your graphics driver blocked the warm filter"); };
+
+/* ---------- STATS HISTORY ---------- */
+const HSER=[["GPU %",1,"#00e5ff",100],["GPU °C",2,"#ffb020",100],["CPU %",3,"#a98bff",100],["CPU °C",4,"#ff6b6b",100],["FPS",5,"#7cff4f",null],["RAM %",6,"#ff2bd6",100]];
+let histOn=new Set([0,1,4]), histMin=60, histData=[];
+(function(){ const box=$("histchips"); HSER.forEach(([n,,c],i)=>{ const b=el("button","chip"+(histOn.has(i)?" on":"")); const dot=el("i"); dot.style.background=c; b.append(dot,n);
+  b.onclick=()=>{ histOn.has(i)?histOn.delete(i):histOn.add(i); b.classList.toggle("on"); drawHistory(); }; box.append(b); }); })();
+$("histrange").querySelectorAll("button").forEach(b=>b.onclick=()=>{ histMin=+b.dataset.m; $("histrange").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); drawHistory(); });
+async function loadHistory(){ try{ histData=await api("/api/history"); }catch(e){ return; } drawHistory(); }
+function drawHistory(){
+  const cv=$("histchart"), r=window.devicePixelRatio||1, w=cv.clientWidth, h=cv.clientHeight; if(!w) return;
+  cv.width=w*r; cv.height=h*r; const c=cv.getContext("2d"); c.scale(r,r); c.clearRect(0,0,w,h);
+  const now=Date.now()/1000, t0=now-histMin*60, pts=histData.filter(p=>p[0]>=t0);
+  c.strokeStyle="rgba(255,255,255,.07)"; c.lineWidth=1; c.font="11px system-ui"; c.fillStyle="rgba(124,134,171,.8)";
+  for(const v of [25,50,75]){ const y=h-(v/100)*(h-6)-3; c.beginPath(); c.moveTo(0,y); c.lineTo(w,y); c.stroke(); c.fillText(v,2,y-2); }
+  const stats=$("histstats"); stats.replaceChildren();
+  if(pts.length<2){ c.fillText("Collecting data… (a point every 5 seconds)",w/2-110,h/2); return; }
+  for(const i of histOn){ const [name,idx,col,fixedMax]=HSER[i]; const vals=pts.map(p=>p[idx]).filter(v=>v!=null);
+    if(!vals.length){ stats.append(el("span","",name+": no data")); continue; }
+    const mx=fixedMax||Math.max(...vals)*1.1||1;
+    c.beginPath(); c.strokeStyle=col; c.lineWidth=2; let started=false;
+    pts.forEach(p=>{ const v=p[idx]; if(v==null){ started=false; return; } const x=(p[0]-t0)/(histMin*60)*w, y=h-3-(v/mx)*(h-6); if(!started){ c.moveTo(x,y); started=true; } else c.lineTo(x,y); });
+    c.stroke();
+    const avg=vals.reduce((a,b)=>a+b,0)/vals.length, sp=el("span"); sp.innerHTML=`<i style="display:inline-block;width:1.2vh;height:1.2vh;border-radius:50%;background:${col}"></i> ${name}${fixedMax?"":" (scaled)"}: min <b>${Math.round(Math.min(...vals))}</b> · avg <b>${Math.round(avg)}</b> · max <b>${Math.round(Math.max(...vals))}</b>`;
+    stats.append(sp); }
+}
+setInterval(()=>{ if(page==="run") loadHistory(); },5000);
 </script>
 </body>
 </html>
