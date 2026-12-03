@@ -635,6 +635,76 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
   .win{flex-wrap:wrap}
 }
 
+
+/* ---------- v8 home ---------- */
+#p-home{grid-template-columns:1.12fr 1fr .98fr;grid-template-rows:1fr auto auto;gap:1.6vh 1.4vw;padding-top:2vh;padding-bottom:1.6vh}
+#p-home .card{padding:2vh 1.6vw}
+#p-home #clock{grid-column:1;grid-row:1;justify-content:center}
+#p-home #stats{grid-column:2;grid-row:1;gap:.8vh}
+#homeside{grid-column:3;grid-row:1/3;display:flex;flex-direction:column;gap:1.6vh;min-height:0}
+#p-home #media{grid-column:1/3;grid-row:2;padding:1.3vh 1.6vw;gap:1.4vw}
+#shortcuts{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);gap:.8vw}
+#p-home #hm{font-size:min(14vh,8vw)}
+#p-home #sec{font-size:min(4.4vh,2.6vw);margin-top:1.4vh}
+#p-home #date{font-size:2.3vh;margin-top:1vh}
+#p-home #weather{margin-top:1.2vh;font-size:1.9vh;padding:.4vh .8vw}
+#p-home #wicon,#p-home #wtemp{font-size:3.6vh}
+#p-home #wdays{margin-top:.8vh;gap:.8vw}
+#p-home .wday{padding:.6vh .8vw;font-size:1.45vh;min-width:7vh}
+#p-home .wday div:nth-child(2){font-size:2.2vh;margin:.2vh 0}
+#p-home #hint{display:none}
+#p-home .ring{height:min(17vh,8.4vw)}
+#p-home #media .label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#p-home .ring .num{font-size:min(4.2vh,2.4vw)}
+#p-home .ring .unit{font-size:1.2vh}
+#p-home .bar-row .big{font-size:2.3vh}
+#p-home #gpuname{font-size:1.8vh}
+#p-home #artwrap{height:8vh}
+#p-home #title{font-size:2.5vh}
+#p-home #artist{font-size:1.8vh}
+#p-home .round{width:5.8vh;height:5.8vh}
+#p-home .round.main{width:7.4vh;height:7.4vh}
+#p-home .sep{height:4.5vh}
+#hchips{display:flex;flex-wrap:wrap;justify-content:center;gap:.6vh .5vw;margin-top:1.4vh;max-width:100%}
+.hchip{display:flex;align-items:center;gap:.4vw;background:var(--panel2);border:1px solid #1b2236;border-radius:99px;padding:.6vh .9vw;font-size:1.55vh;color:#c9cfe6;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.hchip b{color:var(--text)}
+.hchip.hot{border-color:rgba(0,229,255,.45);box-shadow:0 0 14px -6px var(--cyan)}
+.hchip.bad{border-color:rgba(255,59,92,.55);color:#ff8aa0}
+#qacard,#peekcard{display:flex;flex-direction:column;gap:1vh}
+#qacard{flex:none}
+#qagrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8vh .6vw}
+.qa{display:flex;flex-direction:column;align-items:center;gap:.2vh;padding:1.1vh .3vw;border-radius:14px;background:var(--panel2);border:1px solid #1b2236;transition:transform .12s;min-width:0}
+.qa:active{transform:scale(.93)}
+.qa .qi{font-size:2.8vh;line-height:1.1}
+.qa .qn{font-size:1.55vh;font-weight:700;white-space:nowrap}
+.qa .qs{font-size:1.25vh;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.qa.on{border-color:rgba(0,229,255,.55);background:linear-gradient(135deg,rgba(0,229,255,.16),rgba(255,43,214,.16))}
+.qa.on .qs{color:var(--cyan)}
+.qa.bad{border-color:rgba(255,59,92,.6);background:rgba(255,59,92,.14)}
+.qa.bad .qs{color:#ff8aa0}
+#peekcard{flex:1;min-height:0}
+#peeks{display:flex;flex-direction:column;gap:.8vh;flex:1;min-height:0;justify-content:space-between}
+.peek{display:flex;align-items:center;gap:.8vw;text-align:left;padding:.7vh .6vw;border-radius:12px;background:var(--panel2);border:1px solid #1b2236;min-height:0;flex:1}
+.peek:active{transform:scale(.97)}
+.peek .pimg{width:8.5vh;height:6vh;flex:none;border-radius:9px;background:#141a2b center/cover}
+.peek .ptx{min-width:0;flex:1}
+.peek .ptag{font-size:1.2vh;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.peek .pt{font-size:1.6vh;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:.2vh}
+.sc{display:flex;flex-direction:column;align-items:center;gap:.4vh;padding:1vh 0 .9vh;border-radius:14px;background:var(--panel);border:1px solid #161c2e;font-size:1.4vh;color:#c9cfe6;transition:transform .12s;min-width:0}
+.sc:active{transform:scale(.92)}
+.sc svg{width:2.8vh;height:2.8vh;fill:url(#g)}
+.sc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media (orientation:portrait){
+  #p-home #hm{font-size:19vw}#p-home #sec{font-size:5.5vw}
+  #homeside{flex:none}
+  #peekcard{flex:none}
+  .peek{flex:none}
+  #shortcuts{grid-template-columns:repeat(4,1fr);gap:1vh 2vw;padding-bottom:2vh}
+  #p-home .ring{height:min(22vw,14vh)}
+  #p-home .ring .num{font-size:min(5.5vw,3.6vh)}
+  #qagrid{grid-template-columns:repeat(3,1fr)}
+}
+
 /* ---------- overlays ---------- */
 #toast{position:fixed;left:50%;bottom:4vh;transform:translate(-50%,300%);opacity:0;background:#151b2d;border:1px solid rgba(255,255,255,.1);
   padding:1.6vh 2.4vw;border-radius:99px;font-size:2.1vh;font-weight:600;transition:transform .3s ease;z-index:20;box-shadow:0 10px 40px rgba(0,0,0,.6)}
@@ -727,6 +797,7 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
       <div id="date"></div>
       <div id="weather"><span id="wicon">📍</span><span id="wtemp"></span><span id="wdesc">Tap to set your city for weather</span></div>
       <div id="wdays"></div>
+      <div id="hchips"></div>
       <div id="hint">Tap the clock for fullscreen</div>
     </div>
     <div class="card" id="stats">
@@ -741,6 +812,27 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
         <div class="bar-row"><span class="label">RAM</span><span class="big" id="ramtxt">-- <small>/ -- GB</small></span></div>
         <div class="bar"><div id="rambar"></div></div>
         <div id="vram"></div>
+      </div>
+    </div>
+    <div id="homeside">
+      <div class="card" id="qacard">
+        <div class="label">Quick actions</div>
+        <div id="qagrid">
+          <button class="qa" id="qa-mic"><span class="qi">🎙️</span><span class="qn">Mic</span><span class="qs">on</span></button>
+          <button class="qa" id="qa-gm"><span class="qi">🎮</span><span class="qn">Game mode</span><span class="qs">off</span></button>
+          <button class="qa" id="qa-shot"><span class="qi">📸</span><span class="qn">Screenshot</span><span class="qs">save on PC</span></button>
+          <button class="qa" id="qa-lock"><span class="qi">🔒</span><span class="qn">Lock PC</span><span class="qs">Win+L</span></button>
+          <button class="qa" id="qa-out"><span class="qi">🎧</span><span class="qn">Sound out</span><span class="qs">…</span></button>
+          <button class="qa" id="qa-speed"><span class="qi">⚡</span><span class="qn">Speed test</span><span class="qs">tap to run</span></button>
+        </div>
+      </div>
+      <div class="card" id="peekcard">
+        <div class="label">Right now</div>
+        <div id="peeks">
+          <button class="peek" data-go="news"><div class="pimg"></div><div class="ptx"><div class="ptag">📰 Game news</div><div class="pt">Loading…</div></div></button>
+          <button class="peek" data-go="fn"><div class="pimg"></div><div class="ptx"><div class="ptag">🛒 Fortnite shop</div><div class="pt">Loading…</div></div></button>
+          <button class="peek" data-go="deals"><div class="pimg"></div><div class="ptx"><div class="ptag">🎁 Free on Epic</div><div class="pt">Loading…</div></div></button>
+        </div>
       </div>
     </div>
     <div class="card" id="media">
@@ -760,6 +852,7 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
         <button class="round" data-media="vol_up"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></button>
       </div>
     </div>
+    <div id="shortcuts"></div>
   </section>
 
   <!-- APPS -->
@@ -1232,6 +1325,7 @@ async function poll(){
     renderVoice(s.discord); renderTimers(s.timers||[]); handleAlerts(s.alerts||[]);
     if(s.net){ $("netdot").title=`PC connection · ping ${s.net.ping??"--"} ms`; }
     renderPower(s.power);
+    if(window.homeState) homeState(s);
   }catch(e){ if(++fails>=3) $("netdot").classList.add("off"); }
 }
 function renderMedia(){
@@ -2471,6 +2565,78 @@ function renderSpeed(d){
 async function loadSpeed(){ let d; try{ d=await api("/api/speedtest"); }catch(e){ return; } renderSpeed(d); if(d.running) watchSpeed(); }
 function watchSpeed(){ clearInterval(stT); stT=setInterval(async()=>{ let d; try{ d=await api("/api/speedtest"); }catch(e){ return; } renderSpeed(d); if(!d.running) clearInterval(stT); },400); }
 $("stbtn").onclick=async()=>{ const r=await api("/api/speedtest/start",{}); if(!r.ok) toast("A test is already running"); watchSpeed(); };
+
+/* ---------- v8 HOME: chips, quick actions, peeks, shortcuts ---------- */
+const goTab=name=>{ const t=document.querySelector(`.tab[data-page="${name}"]`); if(t) t.click(); };
+(function(){ const box=$("shortcuts");
+  ["wm","files","cam","news","fn","ai","deck","sounds","live","pad","notes","timer"].forEach(k=>{ const src=document.querySelector(`.tab[data-page="${k}"]`); if(!src) return;
+    const b=el("button","sc"); const svg=src.querySelector("svg").cloneNode(true); b.append(svg, el("span","",src.textContent.trim())); b.onclick=()=>goTab(k); box.append(b); }); })();
+let homeAlarms=[], homeAlarmT=0;
+async function homeAlarmsLoad(){ if(Date.now()-homeAlarmT<60000) return; homeAlarmT=Date.now(); try{ homeAlarms=(await api("/api/alarms")).alarms||[]; }catch(e){} }
+function nextAlarm(){
+  const now=new Date(); let best=null;
+  for(const a of homeAlarms){ if(!a.on) continue; const [h,m]=a.time.split(":").map(Number);
+    for(let d=0; d<8; d++){ const t=new Date(now); t.setDate(now.getDate()+d); t.setHours(h,m,0,0); if(t<=now) continue;
+      const wd=(t.getDay()+6)%7; if(a.days&&a.days.length&&!a.days.includes(wd)) continue; if(!best||t<best.t) best={t,a}; break; } }
+  return best;
+}
+let homeS={};
+function homeState(s){
+  homeS=s; homeAlarmsLoad();
+  const box=$("hchips"); box.replaceChildren();
+  const chip=(html,go,cls)=>{ const c=el("button","hchip"+(cls?" "+cls:"")); c.innerHTML=html; if(go) c.onclick=e=>{ e.stopPropagation(); goTab(go); }; box.append(c); };
+  const pl=s.play; if(pl) chip(pl.game?`🎮 <b>${esc(pl.game)}</b> ${fmtMin(pl.session_min)}`:`🎮 Played <b>${fmtMin(pl.today_min)}</b> today`,"play",pl.game?"hot":"");
+  if(s.net&&s.net.ping!=null) chip(`📶 <b>${Math.round(s.net.ping)}</b> ms`,"run",s.net.ping>100?"bad":"");
+  const t=(s.timers||[]).slice().sort((a,b)=>a.left-b.left)[0];
+  if(t) chip(`⏱ <b>${fmtClock(t.left)}</b> ${esc(t.label||"Timer")}`,"timer","hot");
+  else { const n=nextAlarm(); if(n) chip(`⏰ <b>${n.a.time}</b> ${esc(n.a.label||"Alarm")}`,"timer"); }
+  const v=s.discord; if(v&&v.channel) chip(`🔊 <b>${esc(v.channel.name)}</b> · ${(v.members||[]).length}`,"voice","hot");
+  if(s.mic&&s.mic.has) chip(s.mic.muted?"🎙️ <b>Mic muted</b>":"🎙️ Mic on","ctrl",s.mic.muted?"bad":"");
+  // quick action states
+  if(s.mic){ const q=$("qa-mic"); q.classList.toggle("bad",!!s.mic.muted); q.querySelector(".qs").textContent=!s.mic.has?"no mic":s.mic.muted?"MUTED":"on"; }
+}
+$("qa-mic").onclick=async()=>{ const want=!(homeS.mic&&homeS.mic.muted);
+  try{ const r=await api("/api/mic",{muted:want}); toast(r.ok?(want?"Mic muted":"Mic on"):"Couldn't change the mic"); if(r.mic){ homeS.mic=r.mic; homeState(homeS); renderMic&&renderMic(r.mic); } }catch(e){ toast("PC not reachable"); } };
+async function qaGameMode(){ try{ const d=await api("/api/gamemode"); const on=!!(d.gamemode&&d.gamemode.on); $("qa-gm").classList.toggle("on",on); $("qa-gm").querySelector(".qs").textContent=on?"ON":"off"; }catch(e){} }
+$("qa-gm").onclick=async()=>{ const on=!$("qa-gm").classList.contains("on"); $("qa-gm").querySelector(".qs").textContent="…";
+  try{ const r=await api("/api/gamemode",{on}); toast(on?"Game mode on — good luck!":"Game mode off"); renderGM&&renderGM(r.gamemode); }catch(e){ toast("Couldn't change game mode"); } qaGameMode(); };
+$("qa-shot").onclick=async()=>{ $("qa-shot").querySelector(".qs").textContent="capturing…";
+  try{ const r=await api("/api/screenshot",{}); if(r.ok){ const url="/api/screenshot.png?t="+Date.now(); $("viewimg").src=url; $("viewer").classList.add("show"); toast("Screenshot saved on the PC"); } else toast(r.message||"Screenshot failed"); }
+  catch(e){ toast("PC not reachable"); } $("qa-shot").querySelector(".qs").textContent="save on PC"; };
+$("qa-lock").onclick=async()=>{ try{ const r=await api("/api/power/lock",{}); toast(r.ok?"PC locked":"That didn't work"); }catch(e){ toast("PC not reachable"); } };
+let qaOuts=[];
+const shortDev=n=>(n||"").replace(/\s*\(.*$/,"").trim()||n;
+async function qaOutLoad(){ try{ const d=await api("/api/audio/devices"); if(d.unavailable){ $("qa-out").querySelector(".qs").textContent="n/a"; return; }
+  qaOuts=d.outputs||[]; const cur=qaOuts.find(o=>o.default); $("qa-out").querySelector(".qs").textContent=cur?shortDev(cur.name):"none";
+  $("qa-out").querySelector(".qi").textContent=cur&&/head|earphone|airpods|buds|arctis|hyperx|cloud|kraken/i.test(cur.name)?"🎧":"🔊"; }catch(e){} }
+$("qa-out").onclick=async()=>{ if(qaOuts.length<2) return toast(qaOuts.length?"Only one sound device found":"No sound devices found");
+  const i=qaOuts.findIndex(o=>o.default), nx=qaOuts[(i+1)%qaOuts.length];
+  const r=await api("/api/audio/default",{id:nx.id}); toast(r.ok?"Sound now plays on "+shortDev(nx.name):"Windows didn't allow that"); qaOutLoad(); };
+let qaSpeedT=null;
+$("qa-speed").onclick=async()=>{ const r=await api("/api/speedtest/start",{}); if(!r.ok) toast("A test is already running"); else toast("Speed test started (about 20 s)");
+  clearInterval(qaSpeedT); qaSpeedT=setInterval(async()=>{ let d; try{ d=await api("/api/speedtest"); }catch(e){ return; }
+    const qs=$("qa-speed").querySelector(".qs");
+    if(d.running){ qs.textContent=d.phase==="ping"?"ping…":(d.phase==="down"?"↓ ":"↑ ")+(d.live??"…")+" Mbps"; $("qa-speed").classList.add("on"); }
+    else { clearInterval(qaSpeedT); $("qa-speed").classList.remove("on"); qs.textContent=d.down!=null?`↓${Math.round(d.down)} ↑${Math.round(d.up)}`:"tap to run";
+      if(d.down!=null) toast(`Download ${d.down} Mbps · Upload ${d.up} Mbps · Ping ${d.ping} ms`); if(d.error) toast(d.error); } },500); };
+(async()=>{ try{ const d=await api("/api/speedtest"); const h=(d.history||[])[0]; if(h) $("qa-speed").querySelector(".qs").textContent=`↓${Math.round(h.down)} ↑${Math.round(h.up)}`; }catch(e){} })();
+// peeks
+function setPeek(i,title,img,sub){ const p=$("peeks").children[i]; p.querySelector(".pt").textContent=title; const im=p.querySelector(".pimg");
+  if(img){ im.style.backgroundImage=`url("${String(img).replace(/"/g,"%22")}")`; im.style.display=""; } else im.style.display="none";
+  if(sub) p.querySelector(".ptag").textContent=sub; }
+document.querySelectorAll(".peek").forEach(p=>p.onclick=()=>goTab(p.dataset.go));
+async function loadPeeks(){
+  api("/api/news").then(d=>{ newsData=newsData||d; const n=d.items[0]; if(n) setPeek(0,n.title,n.image,"📰 "+n.game+" news"); else setPeek(0,"No news right now"); }).catch(()=>setPeek(0,"Couldn't load news"));
+  api("/api/fortnite").then(d=>{ fnData=fnData||d; const items=(d.items||[]).filter(i=>i.kind!=="Jam Track");
+    const pick=items.filter(i=>/Outfit|Bundle/.test(i.kind)).sort((a,b)=>(b.price||0)-(a.price||0))[0]||items[0];
+    if(pick) setPeek(1,pick.name+" · "+pick.price+" V-Bucks",pick.img,"🛒 Fortnite shop today"); else setPeek(1,"Shop not available"); }).catch(()=>setPeek(1,"Couldn't load the shop"));
+  api("/api/deals?cc="+encodeURIComponent($("dealcc").value||"US")).then(d=>{ const g=(d.epic_now||[])[0];
+    if(g) setPeek(2,g.title+(g.until?" · until "+fmtDate(g.until):""),g.img,"🎁 Free on Epic now"); else setPeek(2,"No free Epic game right now"); }).catch(()=>setPeek(2,"Couldn't load free games"));
+}
+function homeRefresh(){ qaGameMode(); qaOutLoad(); }
+loadPeeks(); homeRefresh();
+setInterval(()=>{ if(page==="home") homeRefresh(); },10000);
+setInterval(loadPeeks,30*60*1000);
 </script>
 </body>
 </html>

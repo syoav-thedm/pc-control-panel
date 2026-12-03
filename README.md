@@ -8,7 +8,7 @@ Turn an Android tablet (or any phone/tablet with a browser) into a gaming **desk
 
 | Tab | What it does |
 |---|---|
-| **Home** | Big clock, weather for your city, GPU load + temp, CPU load, live game FPS, RAM, Spotify song with play/pause/skip/volume |
+| **Home** | Clock, weather for your city, GPU load + temp, CPU load, live game FPS, RAM, Spotify controls, **live chips** (play time, ping, next timer/alarm, Discord channel, mic), **quick actions** (mic mute, game mode, screenshot, lock, switch sound output, speed test), a **Right now** card (latest game news, today's Fortnite shop pick, free Epic game) and shortcuts to every tab |
 | **Apps** | Every shortcut on your Desktop with its real icon, your whole **Steam library** with cover art, and **website shortcuts** (with site icons) that open on the PC |
 | **Windows** | Every open window: bring to front, minimize, maximize, close, or **move it to another monitor**. Switch to **Processes** to see what uses the most CPU and RAM and end it |
 | **Files** | Browse your PC's drives and folders, see sizes and dates, preview photos/videos/PDFs, open a file on the PC or **download it to the tablet** |
