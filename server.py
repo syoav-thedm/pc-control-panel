@@ -18,7 +18,6 @@ Only uses Python's built-in modules plus psutil, pycaw and comtypes
 import ctypes
 import datetime as dt
 import base64
-import secrets
 import uuid
 import hashlib
 import json
@@ -39,6 +38,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
 import importlib.util
+import ipaddress
 import sys
 
 
@@ -414,8 +414,8 @@ config.setdefault("break_minutes", 0)       # play-time break reminder, 0 = off
 config.setdefault("theme", "rgb")
 config.setdefault("clock24", True)
 config.setdefault("rgb_anim", True)
-config.setdefault("pin", None)              # {"salt": hex, "hash": hex} - set from the tablet
-config.setdefault("tokens", [])             # sha256 of logged-in tablet sessions
+config.pop("pin", None)                     # PIN lock was removed - clear old saved values
+config.pop("tokens", None)
 config.setdefault("timers", [])
 config.setdefault("alarms", [])
 config.setdefault("discord", {})
@@ -1434,45 +1434,26 @@ def playtime_report():
     return {"today": rows(play["days"].get(today.isoformat(), {})), "week": rows(week), "days": days,
             "break_minutes": config.get("break_minutes", 0)}
 
-# =========================================================================== PIN lock
+# =========================================================================== home-network guard
 
-def _hash_pin(pin, salt):
-    return hashlib.pbkdf2_hmac("sha256", pin.encode(), bytes.fromhex(salt), 120_000).hex()
-
-
-def pin_enabled():
-    return bool(config.get("pin"))
+CGNAT = ipaddress.ip_network("100.64.0.0/10")
 
 
-def check_pin(pin):
-    p = config.get("pin")
-    return bool(p) and secrets.compare_digest(_hash_pin(str(pin), p["salt"]), p["hash"])
+def is_remote(ip):
+    """True for anything that isn't this PC or the home network."""
+    try:
+        a = ipaddress.ip_address(str(ip).split("%")[0])
+    except ValueError:
+        return True
+    if getattr(a, "ipv4_mapped", None):
+        a = a.ipv4_mapped
+    if a.is_loopback:
+        return False
+    if a.version == 4 and a in CGNAT:
+        return True
+    return not a.is_private
 
 
-def new_token():
-    tok = secrets.token_urlsafe(32)
-    config["tokens"] = (config["tokens"] + [hashlib.sha256(tok.encode()).hexdigest()])[-20:]
-    save_config(config)
-    return tok
-
-
-def token_ok(tok):
-    return bool(tok) and hashlib.sha256(tok.encode()).hexdigest() in config["tokens"]
-
-
-_fails = {}
-
-
-def rate_limited(ip):
-    n, t0 = _fails.get(ip, (0, 0))
-    return n >= 5 and time.time() - t0 < 60
-
-
-def note_fail(ip):
-    n, t0 = _fails.get(ip, (0, time.time()))
-    if time.time() - t0 > 60:
-        n, t0 = 0, time.time()
-    _fails[ip] = (n + 1, t0)
 
 # =========================================================================== Steam library
 
@@ -1926,7 +1907,7 @@ def autostart_set(on):
 def public_settings():
     return {"weather": config.get("weather"), "theme": config.get("theme", "rgb"),
             "clock24": config.get("clock24", True), "rgb_anim": config.get("rgb_anim", True),
-            "pin": pin_enabled(), "autostart": autostart_get() if IS_WIN else False,
+            "autostart": autostart_get() if IS_WIN else False,
             "discord_app": bool(config["discord"].get("client_id")),
             "ping_targets": config["ping_targets"]}
 
@@ -2009,22 +1990,20 @@ class Handler(BaseHTTPRequestHandler):
         with open(f, "rb") as fh:
             shutil.copyfileobj(fh, self.wfile, 1024 * 256)
 
-    def _token(self):
-        for part in (self.headers.get("Cookie") or "").split(";"):
-            k, _, v = part.strip().partition("=")
-            if k == "pcp_token":
-                return v
-        return ""
+    def _remote(self):
+        return is_remote(self.client_address[0])
 
-    def _authed(self):
-        return not pin_enabled() or token_ok(self._token())
+    def _blocked(self):
+        if self._remote():  # only devices on the home network may use it
+            self.close_connection = True
+            self._send(403, b"PC Control Panel only works on your home network.", "text/plain; charset=utf-8")
+            return True
+        return False
 
-    def _send(self, code, body, ctype="application/json", cache=False, cookie=None):
+    def _send(self, code, body, ctype="application/json", cache=False):
         if isinstance(body, (dict, list)):
             body = json.dumps(body).encode()
         self.send_response(code)
-        if cookie:
-            self.send_header("Set-Cookie", f"pcp_token={cookie}; Max-Age=31536000; Path=/; HttpOnly; SameSite=Strict")
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "max-age=86400" if cache else "no-store")
@@ -2044,13 +2023,11 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         q = parse_qs(u.query)
         p = u.path
+        if self._blocked():
+            return
         try:
             if p in ("/", "/index.html"):
                 return self._send(200, (HERE / "dashboard.html").read_bytes(), "text/html; charset=utf-8")
-            if p == "/api/auth":
-                return self._send(200, {"pin": pin_enabled(), "authed": self._authed()})
-            if not self._authed():
-                return self._send(401, {"auth": "required"})
             if p == "/api/state":
                 with lock:
                     s = dict(state)
@@ -2115,21 +2092,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         u = urlparse(self.path)
         p = u.path
-        ip = self.client_address[0]
-        if p == "/api/auth":
-            body = self._json()
-            if not pin_enabled():
-                return self._send(200, {"ok": True})
-            if rate_limited(ip):
-                return self._send(429, {"ok": False, "message": "Too many tries - wait a minute"})
-            if check_pin(str(body.get("pin", ""))):
-                _fails.pop(ip, None)
-                return self._send(200, {"ok": True}, cookie=new_token())
-            note_fail(ip)
-            return self._send(403, {"ok": False, "message": "Wrong PIN"})
-        if not self._authed():
-            self.close_connection = True
-            return self._send(401, {"auth": "required"})
+        if self._blocked():
+            return
         if p == "/api/upload":
             return self._upload(parse_qs(u.query))
         body = self._json()
@@ -2200,22 +2164,6 @@ class Handler(BaseHTTPRequestHandler):
                         if name and re.match(r"^[A-Za-z0-9.\-]+$", host) and 0 < port < 65536:
                             tg.append([name, host, port])
                     config["ping_targets"] = tg
-                save_config(config)
-                self._send(200, {"ok": True})
-            elif p == "/api/pin":
-                old, new = str(body.get("old", "")), str(body.get("new", ""))
-                if pin_enabled() and not check_pin(old):
-                    note_fail(ip)
-                    return self._send(403, {"ok": False, "message": "Current PIN is wrong"})
-                if new and not re.fullmatch(r"\d{4,8}", new):
-                    return self._send(400, {"ok": False, "message": "PIN must be 4-8 digits"})
-                if new:
-                    salt = secrets.token_hex(16)
-                    config["pin"] = {"salt": salt, "hash": _hash_pin(new, salt)}
-                    config["tokens"] = []
-                    save_config(config)
-                    return self._send(200, {"ok": True}, cookie=new_token())
-                config["pin"], config["tokens"] = None, []
                 save_config(config)
                 self._send(200, {"ok": True})
             elif p == "/api/autostart":
@@ -2365,8 +2313,6 @@ def main():
     print("  Keep this window open. Close it to stop.")
     print("  Share folder: " + str(share_dir()))
     print("=" * 56)
-    if not pin_enabled():
-        print("TIP: set a PIN on the tablet (Settings) so nobody else on your Wi-Fi can use this.")
     if not HAVE_NVSMI:
         print("No NVIDIA tool found - for GPU stats run LibreHardwareMonitor (see README).")
     try:

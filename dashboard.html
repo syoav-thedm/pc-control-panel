@@ -301,17 +301,6 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
 
 /* ---------- v5 ---------- */
 .tab.gear{margin-top:.6vh}
-#lock{position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 30%,#121a2e,#05060a 70%);display:none;align-items:center;justify-content:center}
-#lock.show{display:flex}
-#lock .box{display:flex;flex-direction:column;align-items:center;gap:1.6vh}
-.lockico{font-size:7vh}
-#lock .q{font-size:3.4vh;font-weight:700}
-.pindots{display:flex;gap:1.4vh;height:2.4vh}
-.pindots span{width:2vh;height:2vh;border-radius:50%;background:var(--track)}
-.pindots span.f{background:linear-gradient(135deg,var(--cyan),var(--pink))}
-.pinpad{display:grid;grid-template-columns:repeat(3,10vh);gap:1.6vh;margin-top:1vh}
-.pinpad button{height:10vh;border-radius:50%;background:var(--panel2);font-size:4vh;font-weight:600;border:1px solid #1f2740}
-.pinpad button:active{background:#26314f;transform:scale(.94)}
 #alertover{position:fixed;inset:0;z-index:55;background:rgba(3,4,8,.88);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;text-align:center}
 #alertover.show{display:flex;animation:flash 1s ease-in-out infinite alternate}
 @keyframes flash{to{background:rgba(60,8,40,.88)}}
@@ -385,6 +374,7 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
 .prow canvas{width:9vh;height:3.4vh}
 /* settings sheet */
 #settings .box{gap:1.2vh}
+.sheet .box>*{flex:none}
 .sheet input[type=checkbox]{width:2.4vh;height:2.4vh;flex:none;padding:0}
 .sheet .live{flex-direction:row;color:var(--dim)}
 #settings .label{margin-top:1vh}
@@ -428,7 +418,9 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
   #p-share>.card{flex:none}
   #filelist{overflow:visible}
   #weather{flex-wrap:wrap;justify-content:center}
-  #p-play.on,#p-voice.on,#p-timer.on{display:flex;flex-direction:column}
+  #p-play.on,#p-voice.on,#p-timer.on,#p-home.on{display:flex;flex-direction:column}
+  #p-home>.card{flex:none}
+  #stats{min-height:52vh}
   #p-voice>.card,#p-timer>.card{flex:none}
   .netgrid{grid-template-columns:1fr 1fr}
   #nchart{grid-column:1/-1}
@@ -565,7 +557,7 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
   <section class="page" id="p-live">
     <div class="livebar">
       <div id="monbtns" class="seg"></div>
-      <div class="seg" id="qualseg"><button data-q="smooth" class="on">Smooth</button><button data-q="sharp">Sharp</button></div>
+      <div class="seg" id="qualseg"><button data-q="saver">Data saver</button><button data-q="smooth" class="on">Smooth</button><button data-q="sharp">Sharp</button></div>
       <div class="hintline livehint">Tap = click · Double-tap = double-click · Hold = right-click</div>
       <button class="btn" id="livefull">Fullscreen</button>
     </div>
@@ -703,19 +695,10 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
   <div class="row"><button class="btn danger" id="cityclear">Turn off weather</button><span style="flex:1"></span><button class="btn" id="cityclose">Close</button></div>
 </div></div>
 <div id="breakover"><div class="box"><div style="font-size:9vh">⏸️</div><div class="q">Time for a break!</div><div class="sub" id="breaktext"></div><button class="btn primary" id="breakok">OK</button></div></div>
-<div id="lock"><div class="box">
-  <div class="lockico">🔒</div><div class="q">Enter PIN</div>
-  <div id="pindots" class="pindots"></div><div id="pinmsg" class="hintline"></div>
-  <div class="pinpad" id="pinpad"></div>
-</div></div>
 <div id="settings" class="sheet"><div class="box">
   <div class="pagehead"><div class="q" style="flex:1">Settings</div><button class="btn" id="setclose">Done</button></div>
   <div class="label">Theme</div><div id="themes" class="swatches"></div>
   <div class="kbrow"><label class="live"><input type="checkbox" id="setclock"> 24-hour clock</label><label class="live"><input type="checkbox" id="setanim"> RGB border animation</label></div>
-  <div class="label">PIN lock</div>
-  <div class="hintline wrap" id="pinstate"></div>
-  <div class="frow"><input id="pinold" type="password" inputmode="numeric" placeholder="Current PIN"><input id="pinnew" type="password" inputmode="numeric" placeholder="New PIN (4-8 digits)"></div>
-  <div class="kbrow"><button class="btn primary" id="pinsave">Save PIN</button><button class="btn danger" id="pinremove">Remove PIN</button></div>
   <div class="label">Start with Windows</div>
   <div class="kbrow"><label class="live"><input type="checkbox" id="setauto"> Start PC Control Panel hidden when Windows starts</label></div>
   <div class="label">Discord voice panel</div>
@@ -745,7 +728,6 @@ function iconEl(iconId, name){
 async function api(path, body){
   const opt = body === undefined ? {cache:"no-store"} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)};
   const r = await fetch(path, opt);
-  if (r.status === 401) { showLock(); throw new Error("locked"); }
   return r.json();
 }
 let toastT;
@@ -795,7 +777,6 @@ async function poll(){
   try{
     const ctrl=new AbortController(); const t=setTimeout(()=>ctrl.abort(),2500);
     const resp=await fetch("/api/state",{signal:ctrl.signal,cache:"no-store"}); clearTimeout(t);
-    if(resp.status===401){ showLock(); return; }
     const s=await resp.json();
     fails=0; $("netdot").classList.remove("off");
     const g=s.gpu;
@@ -1211,7 +1192,7 @@ $("dmleft").onclick=moveBtn(-1); $("dmright").onclick=moveBtn(1);
 
 /* ---------- LIVE SCREEN ---------- */
 let liveMon=0, liveQ="smooth", liveOn=false;
-const QUAL={smooth:{w:1100,q:50,fps:12},sharp:{w:1800,q:75,fps:6}};
+const QUAL={saver:{w:800,q:40,fps:4},smooth:{w:1100,q:50,fps:12},sharp:{w:1800,q:75,fps:6}};
 async function loadMonitors(){
   let mons=[]; try{ mons=await api("/api/monitors"); }catch(e){}
   const box=$("monbtns"); box.replaceChildren();
@@ -1285,22 +1266,6 @@ function renderPlay(pl){
 $("breakok").onclick=()=>$("breakover").classList.remove("show");
 
 /* ================= v5 ================= */
-/* ---------- PIN LOCK ---------- */
-let pinBuf="";
-function showLock(){ if($("lock").classList.contains("show")) return; pinBuf=""; drawPin(); $("pinmsg").textContent=""; $("lock").classList.add("show"); }
-function drawPin(){ const d=$("pindots"); d.replaceChildren(); for(let i=0;i<Math.max(4,pinBuf.length);i++){ d.append(el("span",i<pinBuf.length?"f":"")); } }
-(function(){ const pp=$("pinpad"); ["1","2","3","4","5","6","7","8","9","⌫","0","✓"].forEach(k=>{ const b=el("button","",k);
-  b.onclick=async()=>{
-    if(k==="⌫") pinBuf=pinBuf.slice(0,-1);
-    else if(k==="✓"){ if(pinBuf.length<4) return;
-      const r=await fetch("/api/auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pin:pinBuf})});
-      const j=await r.json().catch(()=>({}));
-      if(j.ok){ location.reload(); return; } $("pinmsg").textContent=j.message||"Wrong PIN"; pinBuf=""; }
-    else if(pinBuf.length<8) pinBuf+=k;
-    drawPin(); };
-  pp.append(b); }); })();
-fetch("/api/auth",{cache:"no-store"}).then(r=>r.json()).then(a=>{ if(a.pin&&!a.authed) showLock(); }).catch(()=>{});
-
 /* ---------- SETTINGS + THEMES ---------- */
 const THEMES={rgb:["#00e5ff","#ff2bd6"],red:["#ff5a3c","#ff1f4f"],blue:["#3cc8ff","#4f6bff"],purple:["#b47cff","#ff4fd8"],green:["#3cff9e","#00c2a8"],gold:["#ffd166","#ff8c42"],mono:["#ffffff","#9aa3c7"]};
 let settings={};
@@ -1318,8 +1283,6 @@ function renderSettings(){
   for(const [k,[a,b]] of Object.entries(THEMES)){ const d=el("button","theme"+(k===(settings.theme||"rgb")?" on":"")); d.style.background=`linear-gradient(135deg,${a},${b})`; d.title=k;
     d.onclick=async()=>{ settings.theme=k; applyTheme(); renderSettings(); await api("/api/settings",{theme:k}); }; th.append(d); }
   $("setclock").checked=settings.clock24!==false; $("setanim").checked=settings.rgb_anim!==false; $("setauto").checked=!!settings.autostart;
-  $("pinstate").textContent=settings.pin?"PIN is ON — the tablet asks for it once, then remembers.":"No PIN yet — anyone on your Wi-Fi can use this. Set one below.";
-  $("pinold").style.display=$("pinremove").style.display=settings.pin?"":"none";
   $("dcclear").style.display=settings.discord_app?"":"none";
 }
 $("gearbtn").onclick=()=>{ loadSettings(); $("settings").classList.add("show"); };
@@ -1327,11 +1290,6 @@ $("setclose").onclick=()=>$("settings").classList.remove("show");
 $("setclock").onchange=async()=>{ settings.clock24=$("setclock").checked; applyTheme(); await api("/api/settings",{clock24:settings.clock24}); };
 $("setanim").onchange=async()=>{ settings.rgb_anim=$("setanim").checked; applyTheme(); await api("/api/settings",{rgb_anim:settings.rgb_anim}); };
 $("setauto").onchange=async()=>{ try{ const r=await api("/api/autostart",{on:$("setauto").checked}); toast(r.on?"Will start hidden with Windows":"Won't start with Windows"); $("setauto").checked=r.on; }catch(e){ toast("Couldn't change that"); } };
-$("pinsave").onclick=async()=>{ const r=await fetch("/api/pin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({old:$("pinold").value,new:$("pinnew").value})});
-  const j=await r.json().catch(()=>({})); if(j.ok){ toast("PIN saved — other devices will need it now"); $("pinold").value=$("pinnew").value=""; loadSettings(); } else toast(j.message||"Couldn't save the PIN"); };
-$("pinremove").onclick=async()=>{ if(!(await confirmBox("Remove the PIN?","Anyone on your Wi-Fi will be able to control the PC again.","Remove"))) return;
-  const r=await fetch("/api/pin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({old:$("pinold").value,new:""})});
-  const j=await r.json().catch(()=>({})); toast(j.ok?"PIN removed":(j.message||"Enter the current PIN first")); loadSettings(); };
 $("dcsave").onclick=async()=>{ const r=await api("/api/discord",{client_id:$("dcid").value.trim(),client_secret:$("dcsecret").value.trim()});
   toast(r.ok?"Connecting… click Authorize in Discord on the PC":(r.message||"Check the Client ID")); $("dcsecret").value=""; loadSettings(); };
 $("dcclear").onclick=async()=>{ await api("/api/discord",{client_id:""}); toast("Discord disconnected"); loadSettings(); };

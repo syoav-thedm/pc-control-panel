@@ -1,6 +1,6 @@
 # PC Control Panel
 
-Turn an Android tablet (or any phone/tablet with a browser) into a gaming **desk companion and remote control for your Windows PC**. Clock, weather, live GPU/CPU/FPS stats, Spotify controls, a game + Steam launcher, a Stream Deck–style button grid with macros, a Discord voice panel, a live view of your screen, a touchpad and keyboard, file sharing, timers and alarms, network/ping stats, and a play-time tracker. All of it runs over your home Wi-Fi, with an optional PIN.
+Turn an Android tablet (or any phone/tablet with a browser) into a gaming **desk companion and remote control for your Windows PC**. Clock, weather, live GPU/CPU/FPS stats, Spotify controls, a game + Steam launcher, a Stream Deck–style button grid with macros, a Discord voice panel, a live view of your screen, a touchpad and keyboard, file sharing, timers and alarms, network/ping stats, and a play-time tracker. All of it runs over your home Wi-Fi.
 
 ![Home](docs/home.jpg)
 
@@ -19,7 +19,7 @@ Turn an Android tablet (or any phone/tablet with a browser) into a gaming **desk
 | **Timer** | Countdown timers, a stopwatch, and alarms. They can also pop up on the PC |
 | **Controls** | Lock / sleep / restart / shut down (with cancel), PC screenshot, per-app volume mixer |
 | **System** | Live download/upload speed, ping to game services (editable), and open windows you can close or force-close |
-| **⚙ Settings** | Themes, 12/24h clock, PIN lock, start with Windows, Discord setup, stop the server |
+| **⚙ Settings** | Themes, 12/24h clock, start with Windows, Discord setup, stop the server |
 
 | | |
 |---|---|
@@ -40,7 +40,7 @@ Turn an Android tablet (or any phone/tablet with a browser) into a gaming **desk
    ```
 4. On your tablet (same Wi-Fi), open that address in Chrome, then use **⋮ → Add to Home screen** so it opens like an app.
 5. Allow Python through Windows Firewall (Private networks) if asked.
-6. Open **⚙ Settings** on the tablet and **set a PIN**. You can also turn on *Start with Windows* there, so it runs hidden in the background from then on.
+6. Optional: in **⚙ Settings** on the tablet, turn on *Start with Windows* so it runs hidden in the background from then on.
 
 If double-clicking opens an editor instead, open a terminal in the folder and run `py server.py`.
 
@@ -52,13 +52,13 @@ If double-clicking opens an editor instead, open a terminal in the folder and ru
 
 ## Good to know
 - Works with **Windows Smart App Control** on: it only uses Python's built-in modules plus pure-Python packages.
-- Your settings (pinned apps, deck buttons, weather city, PIN hash, alarms, Discord login) live in `config.json`, and play time in `playtime.json`. Both stay on your PC and are not uploaded anywhere.
+- Your settings (pinned apps, deck buttons, weather city, alarms, Discord login) live in `config.json`, and play time in `playtime.json`. Both stay on your PC and are not uploaded anywhere.
 - Files you send land in **Desktop\Desk Companion Share**, and PC screenshots in **Pictures\Desk Companion**.
 - The touchpad, keyboard and Live clicks can't control apps running as Administrator, and some anti-cheat games ignore simulated input.
 - Fullscreen-exclusive games may show black in Live view and screenshots.
 
 ## Security
-**Set a PIN** (⚙ Settings). Without one, anyone on your Wi-Fi who knows the address can control your PC, including typing, clicking, shutting it down and reading the clipboard. With a PIN, every device has to enter it once, and the device then stays logged in. Wrong guesses are rate-limited and the PIN is stored only as a salted hash. Traffic is plain HTTP on your local network, so only use it on a home network you trust.
+There's no password: **anyone on your home Wi-Fi who opens the address can control your PC**, including typing, clicking, shutting it down and reading the clipboard. Connections from outside your home network are always refused. Only run it on a home network you trust, and stop it (⚙ Settings → Stop, or close the window) when you don't need it.
 
 ## How it works
 `server.py` is a single-file Python web server (standard library + ctypes for Win32/GDI+/SendInput, `pycaw` for the volume mixer). `dashboard.html` is the whole tablet app: plain HTML/CSS/JS with no build step. The touchpad uses a small built-in WebSocket for low latency, and the Live view is an MJPEG stream encoded with Windows' GDI+. The Discord panel talks to the Discord desktop app over its local RPC pipe, the Steam library is read from Steam's own `.acf` files, and *Start with Windows* adds a `pythonw` entry under `HKCU\…\Run`.
