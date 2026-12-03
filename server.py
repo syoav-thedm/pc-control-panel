@@ -34,6 +34,13 @@ from urllib.parse import parse_qs, quote, unquote, urlparse
 import importlib.util
 import ipaddress
 import sys
+import faulthandler
+
+try:  # if Python ever crashes hard, the reason ends up in crash.log next to this file
+    _crash_log = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "crash.log"), "a")
+    faulthandler.enable(file=_crash_log)
+except Exception:
+    pass
 
 
 def _ensure_packages():
@@ -831,8 +838,7 @@ def _endpoint():
     dev = AudioUtilities.GetSpeakers()
     ev = getattr(dev, "EndpointVolume", None)
     if ev is None:
-        iface = dev.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
-        ev = ctypes.cast(iface, ctypes.POINTER(IAudioEndpointVolume))
+        ev = dev.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None).QueryInterface(IAudioEndpointVolume)
     return ev
 
 
@@ -2393,8 +2399,9 @@ def _dev_name(dev):
 
 
 def _vol_iface(dev):
-    iface = dev.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
-    return ctypes.cast(iface, ctypes.POINTER(IAudioEndpointVolume))
+    # QueryInterface takes its own reference. (ctypes.cast doesn't, so the object got released twice
+    # and Python crashed after a few seconds.)
+    return dev.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None).QueryInterface(IAudioEndpointVolume)
 
 
 def _audio_devices():
