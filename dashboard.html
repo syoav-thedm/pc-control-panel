@@ -450,6 +450,46 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
 #histchips .chip.on{opacity:1}
 #histchips .chip i{width:1.4vh;height:1.4vh;border-radius:50%;display:inline-block}
 
+/* ---------- v7 ---------- */
+/* clipboard history */
+#cliplist{max-height:30vh;overflow:auto}
+.crow{display:flex;align-items:center;gap:.8vw;background:var(--panel2);border:1px solid #171d2f;border-radius:12px;padding:.9vh 1vw}
+.crow .tx{flex:1;min-width:0;font-size:1.8vh;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;white-space:pre-wrap}
+.crow .tm{font-size:1.4vh;color:var(--dim);white-space:nowrap}
+.crow .btn{padding:.9vh .9vw;font-size:1.6vh}
+/* fortnite */
+#p-fn{grid-template-rows:auto auto 1fr;align-content:start;gap:1.4vh}
+#fnsearch{width:22vh}
+#fnfilters .chip.on{background:linear-gradient(135deg,var(--cyan),var(--pink));color:#05060a;font-weight:700}
+.fnsec{margin:1.6vh 0 1vh}
+.fngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(19vh,1fr));gap:1.2vh 1vw}
+.fni{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:3/4;background:linear-gradient(180deg,var(--c1,#2a3150),var(--c2,#10131f));border:1px solid rgba(255,255,255,.08)}
+.fni img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fni .info{position:absolute;inset:auto 0 0;padding:3vh .7vw .8vh;background:linear-gradient(transparent,rgba(0,0,0,.92))}
+.fni .nm{font-size:1.75vh;font-weight:800;line-height:1.15;text-shadow:0 1px 3px #000}
+.fni .kd{font-size:1.35vh;color:#c9cfe6;margin-top:.2vh}
+.fni .pr{display:flex;align-items:center;gap:.4vw;margin-top:.5vh;font-size:1.8vh;font-weight:800}
+.fni .pr img{position:static;width:2.2vh;height:2.2vh}
+.fni .pr s{color:#9aa3c7;font-weight:600;font-size:1.5vh}
+.fni .left{position:absolute;top:.8vh;right:.6vw;font-size:1.3vh;font-weight:700;background:rgba(0,0,0,.6);padding:.3vh .6vw;border-radius:8px}
+.fni .sale{position:absolute;top:.8vh;left:.6vw;font-size:1.3vh;font-weight:800;background:var(--pink);padding:.3vh .6vw;border-radius:8px}
+/* ai chat */
+#p-ai{grid-template-rows:auto 1fr auto;gap:1.4vh}
+#aimodel{max-width:30vh}
+#aimsgs{overflow:auto;display:flex;flex-direction:column;gap:1.2vh;padding-right:.5vw;min-height:0}
+.msg{max-width:78%;padding:1.3vh 1.2vw;border-radius:16px;font-size:2vh;line-height:1.5;word-break:break-word;user-select:text;-webkit-user-select:text}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,rgba(0,229,255,.22),rgba(255,43,214,.22));border:1px solid rgba(255,255,255,.08)}
+.msg.ai{align-self:flex-start;background:var(--panel);border:1px solid #1b2236}
+.msg pre{background:#05070d;border:1px solid #1b2236;border-radius:10px;padding:1vh 1vw;overflow:auto;font-size:1.7vh;margin:.8vh 0}
+.msg code{font-family:Consolas,monospace;background:#05070d;padding:.1vh .4vw;border-radius:6px;font-size:.92em}
+.msg pre code{background:none;padding:0}
+.msg .meta{font-size:1.4vh;color:var(--dim);margin-top:.6vh}
+.typing::after{content:"▍";animation:blink 1s steps(1) infinite;color:var(--cyan)}
+@keyframes blink{50%{opacity:0}}
+.aiin{display:flex;gap:1vw;align-items:flex-end}
+.aiin textarea{flex:1}
+.aiin .btn{padding:1.8vh 2vw}
+
 /* ---------- overlays ---------- */
 #toast{position:fixed;left:50%;bottom:4vh;transform:translate(-50%,300%);opacity:0;background:#151b2d;border:1px solid rgba(255,255,255,.1);
   padding:1.6vh 2.4vw;border-radius:99px;font-size:2.1vh;font-weight:600;transition:transform .3s ease;z-index:20;box-shadow:0 10px 40px rgba(0,0,0,.6)}
@@ -489,6 +529,7 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
   #weather{flex-wrap:wrap;justify-content:center}
   #p-play.on,#p-voice.on,#p-timer.on,#p-home.on,#p-notes.on,#p-ctrl.on{display:flex;flex-direction:column}
   #p-notes>.card{flex:none}
+  .msg{max-width:92%}
   .notesplit{grid-template-columns:1fr;grid-template-rows:auto 40vh}
   #notelist{flex-direction:row;overflow-x:auto}
   #p-home>.card{flex:none}
@@ -517,8 +558,10 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
   <button class="tab" data-page="pad"><svg viewBox="0 0 24 24"><path d="M20 3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H4V5h16v14zM6 15h5v2H6zm7 0h5v2h-5z"/></svg>Touchpad</button>
   <button class="tab" data-page="share"><svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0 0 21 5a3 3 0 1 0-5.91.7L8.04 9.81A3 3 0 1 0 6 15a2.99 2.99 0 0 0 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08z"/></svg>Share</button>
   <button class="tab" data-page="notes"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-9 14-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>Notes</button>
+  <button class="tab" data-page="ai"><svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73A2 2 0 0 1 12 2zM7.5 13a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>AI</button>
   <button class="tab" data-page="play"><svg viewBox="0 0 24 24"><path d="M21.58 16.09 20.21 6.54A3 3 0 0 0 17.24 4H6.76a3 3 0 0 0-2.97 2.54l-1.37 9.55A2.5 2.5 0 0 0 4.89 19c.66 0 1.29-.26 1.76-.73L9 16h6l2.34 2.27c.47.47 1.11.73 1.77.73a2.5 2.5 0 0 0 2.47-2.91zM11 11H9v2H8v-2H6v-1h2V8h1v2h2v1zm4-1a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm2 3a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>Play</button>
   <button class="tab" data-page="deals"><svg viewBox="0 0 24 24"><path d="M21.41 11.58 12.41 2.58A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.59-1.42zM5.5 7A1.5 1.5 0 1 1 7 5.5 1.5 1.5 0 0 1 5.5 7z"/></svg>Free games</button>
+  <button class="tab" data-page="fn"><svg viewBox="0 0 24 24"><path d="M5 2h11l-1 4H9.5l-.4 3H14l-1 4H8.6L7.5 22H3z"/></svg>Fortnite</button>
   <button class="tab" data-page="timer"><svg viewBox="0 0 24 24"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.96 8.96 0 0 0 12 4a9 9 0 1 0 9 9c0-2.12-.74-4.07-1.97-5.61zM12 20a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg>Timer</button>
   <button class="tab" data-page="ctrl"><svg viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>Controls</button>
   <button class="tab" data-page="run"><svg viewBox="0 0 24 24"><path d="M3 5v14h18V5H3zm16 12H5V9h14v8zM6 6.5h2v1H6zm3 0h2v1H9z"/></svg>System</button>
@@ -699,8 +742,8 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
       </label>
     </div>
     <div class="card" id="getcard">
-      <div class="pagehead"><div class="label" style="flex:1">From PC</div><button class="btn" id="getclip">Get PC clipboard</button></div>
-      <div id="clipbox" class="clipbox">Tap "Get PC clipboard" to see what's copied on the PC.</div>
+      <div class="pagehead"><div class="label" style="flex:1">PC clipboard history</div><button class="btn" id="clippause">Pause</button><button class="btn" id="clipclear">Clear</button></div>
+      <div id="cliplist" class="glist"><div class="empty">Copy something on the PC and it shows up here.</div></div>
       <div class="pagehead"><div class="label" style="flex:1">Share folder</div><button class="btn" id="openfolder">Open on PC</button></div>
       <div id="folderpath" class="hintline"></div>
       <div id="filelist"><div class="empty">Loading…</div></div>
@@ -726,6 +769,29 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
       <div id="todolist" class="glist"></div>
       <div class="kbrow"><span id="todocount" class="hintline" style="flex:1;margin:0"></span><button class="btn" id="todoclear">Clear done</button></div>
     </div>
+  </section>
+
+  <!-- AI CHAT -->
+  <section class="page" id="p-ai">
+    <div class="pagehead">
+      <div class="h1">AI <span class="grad">chat</span></div>
+      <select id="aimodel" class="selbox"></select>
+      <button class="btn" id="aisettings">⚙</button>
+      <button class="btn" id="ainew">New chat</button>
+    </div>
+    <div id="aimsgs"></div>
+    <div class="aiin"><textarea id="aitext" rows="2" placeholder="Ask anything… (runs on your PC with Ollama)"></textarea><button class="btn primary" id="aisend">Send</button></div>
+  </section>
+
+  <!-- FORTNITE -->
+  <section class="page" id="p-fn">
+    <div class="pagehead">
+      <div class="h1">Item <span class="grad">shop</span> <span id="fndate" class="hintline" style="font-size:1.8vh"></span></div>
+      <input id="fnsearch" class="selbox" placeholder="Search…">
+      <button class="btn" id="fnrefresh">Refresh</button>
+    </div>
+    <div id="fnfilters" class="chips"></div>
+    <div id="fnbody"><div class="empty">Loading today's shop…</div></div>
   </section>
 
   <!-- FREE GAMES -->
@@ -892,6 +958,9 @@ document.querySelectorAll(".tab[data-page]").forEach(b => b.addEventListener("cl
   if (page === "sounds") loadSounds();
   if (page === "notes") loadNotes();
   if (page === "deals") loadDeals();
+  if (page === "fn") loadFortnite();
+  if (page === "ai") loadModels();
+  if (page === "share") loadClipHist();
   if (page === "ctrl") { loadGameMode(); loadDisplays(); }
   setLive(page === "live");
 }));
@@ -1201,15 +1270,6 @@ $("fileinput").onchange=async()=>{
   bar.style.width="100%"; $("droptext").textContent=`Sent ${files.length} file${files.length>1?"s":""} to the PC ✓`; toast("Saved in the Share folder on the PC");
   $("fileinput").value=""; setTimeout(()=>{ wrap.classList.remove("show"); bar.style.width="0"; $("droptext").textContent="Tap to send photos or files to the PC"; },3000);
   loadFiles();
-};
-$("getclip").onclick=async()=>{
-  const r=await api("/api/clipboard"); const box=$("clipbox");
-  if(r.text){ box.textContent=r.text; box.classList.add("has");
-    // copy onto the tablet too
-    const ta=el("textarea"); ta.value=r.text; ta.style.position="fixed"; ta.style.opacity="0"; document.body.append(ta); ta.select();
-    let ok=false; try{ ok=document.execCommand("copy"); }catch(e){} ta.remove();
-    toast(ok?"PC clipboard copied to the tablet":"Here's the PC clipboard — long-press to copy"); }
-  else { box.textContent="The PC clipboard has no text right now."; box.classList.remove("has"); }
 };
 $("openfolder").onclick=()=>{ api("/api/files/reveal",{}); toast("Opened the Share folder on the PC"); };
 async function loadFiles(){
@@ -1739,6 +1799,123 @@ function drawHistory(){
     stats.append(sp); }
 }
 setInterval(()=>{ if(page==="run") loadHistory(); },5000);
+
+/* ================= v7 ================= */
+/* ---------- CLIPBOARD HISTORY ---------- */
+let clipPaused=false;
+const ago=t=>{ const s=Math.max(0,Date.now()/1000-t); return s<60?"now":s<3600?Math.floor(s/60)+"m ago":s<86400?Math.floor(s/3600)+"h ago":Math.floor(s/86400)+"d ago"; };
+function copyToTablet(text){
+  const ta=el("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0"; document.body.append(ta); ta.select();
+  let ok=false; try{ ok=document.execCommand("copy"); }catch(e){} ta.remove(); return ok;
+}
+async function loadClipHist(){
+  let d; try{ d=await api("/api/cliphist"); }catch(e){ return; }
+  clipPaused=d.paused; $("clippause").textContent=clipPaused?"Resume":"Pause";
+  const box=$("cliplist"); box.replaceChildren();
+  if(!d.items.length){ box.append(el("div","empty",clipPaused?"Paused — not recording what you copy.":"Copy something on the PC and it shows up here.")); return; }
+  for(const c of d.items){
+    const r=el("div","crow"), tx=el("div","tx",c.text), cp=el("button","btn","Copy"), back=el("button","btn","To PC");
+    cp.onclick=()=>toast(copyToTablet(c.text)?"Copied to the tablet":"Long-press the text to copy it");
+    back.onclick=async()=>{ const x=await api("/api/cliphist/copy",{id:c.id}); toast(x.ok?"Back on the PC clipboard":"Couldn't set the PC clipboard"); };
+    r.append(tx,el("div","tm",ago(c.t)),cp,back); box.append(r);
+  }
+}
+$("clippause").onclick=async()=>{ const r=await api("/api/cliphist/pause",{on:!clipPaused}); toast(r.paused?"Clipboard history paused":"Clipboard history on"); loadClipHist(); };
+$("clipclear").onclick=async()=>{ await api("/api/cliphist/clear",{}); loadClipHist(); };
+setInterval(()=>{ if(page==="share") loadClipHist(); },3000);
+
+/* ---------- FORTNITE ITEM SHOP ---------- */
+const FN_KINDS=["All","Outfit","Emote","Bundle","Pickaxe","Back Bling","Glider","Wrap","Jam Track","Other"];
+let fnData=null, fnKind="All";
+(function(){ const box=$("fnfilters"); FN_KINDS.forEach(k=>{ const b=el("button","chip"+(k===fnKind?" on":""),k);
+  b.onclick=()=>{ fnKind=k; box.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b)); renderFortnite(); }; box.append(b); }); })();
+$("fnsearch").oninput=()=>renderFortnite();
+$("fnrefresh").onclick=()=>{ fnData=null; loadFortnite(); };
+async function loadFortnite(){
+  if(fnData){ renderFortnite(); return; }
+  $("fnbody").replaceChildren(el("div","empty","Loading today's shop…"));
+  try{ fnData=await api("/api/fortnite"); }catch(e){ $("fnbody").replaceChildren(el("div","empty","Couldn't load the shop — is the PC online?")); return; }
+  if(fnData.date) $("fndate").textContent=new Date(fnData.date).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+  renderFortnite();
+}
+function leftTxt(out){ const h=(new Date(out)-Date.now())/36e5; return h<1?"<1h":h<24?Math.floor(h)+"h":Math.floor(h/24)+"d"; }
+function renderFortnite(){
+  if(!fnData) return;
+  const q=$("fnsearch").value.trim().toLowerCase(), main=["Outfit","Emote","Bundle","Pickaxe","Back Bling","Glider","Wrap","Jam Track"];
+  const items=fnData.items.filter(i=>(fnKind==="All"?(i.kind!=="Jam Track"||q):fnKind==="Other"?!main.includes(i.kind):i.kind===fnKind)
+    &&(!q||i.name.toLowerCase().includes(q)||i.section.toLowerCase().includes(q)));
+  const body=$("fnbody"); body.replaceChildren();
+  if(!items.length){ body.append(el("div","empty","Nothing matches.")); return; }
+  const groups=new Map(); for(const i of items){ const k=fnKind==="Jam Track"?"Jam Tracks":i.section; if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(i); }
+  if(fnKind==="All"&&!q) body.append(el("div","hintline","Jam Tracks are hidden here — tap the Jam Track filter to see them."));
+  for(const [sec,list] of groups){
+    body.append(el("div","label fnsec",sec)); const g=el("div","fngrid");
+    for(const i of list){
+      const t=el("div","fni"); if(i.c1) t.style.setProperty("--c1",i.c1); if(i.c2) t.style.setProperty("--c2",i.c2);
+      const im=new Image(); im.loading="lazy"; im.alt=""; im.src=i.img; t.append(im);
+      if(i.regular>i.price) t.append(el("div","sale","-"+Math.round(100-100*i.price/i.regular)+"%"));
+      if(i.out) t.append(el("div","left","⏳ "+leftTxt(i.out)));
+      const inf=el("div","info"); inf.append(el("div","nm",i.name), el("div","kd",[i.kind,i.rarity].filter(Boolean).join(" · ")+(i.count>1&&i.kind==="Bundle"?` · ${i.count} items`:"")));
+      const pr=el("div","pr"); if(fnData.vbuck){ const v=new Image(); v.src=fnData.vbuck; v.alt="V"; pr.append(v); } pr.append(String(i.price));
+      if(i.regular>i.price){ const st=el("s","",String(i.regular)); pr.append(st); }
+      inf.append(pr); t.append(inf); g.append(t);
+    }
+    body.append(g);
+  }
+}
+
+/* ---------- AI CHAT (Ollama) ---------- */
+let aiMsgs=[], aiAbort=null, aiModels=[];
+try{ aiMsgs=JSON.parse(localStorage.getItem("pcp-ai")||"[]"); }catch(e){}
+const escHtml=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function mdLite(t){
+  const parts=t.split(/```/); let out="";
+  parts.forEach((p,i)=>{ if(i%2){ const nl=p.indexOf("\n"); const code=nl>=0&&/^[\w+#-]*$/.test(p.slice(0,nl).trim())?p.slice(nl+1):p; out+="<pre><code>"+escHtml(code.replace(/\n$/,""))+"</code></pre>"; }
+    else out+=escHtml(p).replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>"); });
+  return out;
+}
+function saveAi(){ try{ localStorage.setItem("pcp-ai",JSON.stringify(aiMsgs.slice(-40))); }catch(e){} }
+function renderAi(){
+  const box=$("aimsgs"); box.replaceChildren();
+  if(!aiMsgs.length){ box.append(el("div","empty",aiModels.length?"Ask me anything — homework help, game tips, code, ideas…":"")); }
+  for(const m of aiMsgs){ const d=el("div","msg "+(m.role==="user"?"user":"ai")); d.innerHTML=m.role==="user"?escHtml(m.content).replace(/\n/g,"<br>"):mdLite(m.content); box.append(d); }
+  box.scrollTop=box.scrollHeight;
+}
+async function loadModels(){
+  let d; try{ d=await api("/api/ai/models"); }catch(e){ return; }
+  aiModels=d.models; const sel=$("aimodel"); sel.replaceChildren();
+  d.models.forEach(m=>{ const o=document.createElement("option"); o.value=o.textContent=m; sel.append(o); });
+  let saved=null; try{ saved=localStorage.getItem("pcp-aimodel"); }catch(e){}
+  if(saved&&d.models.includes(saved)) sel.value=saved;
+  renderAi();
+  if(!d.ok){ $("aimsgs").replaceChildren(el("div","empty","Ollama isn't running on the PC. Install it from ollama.com, then open Command Prompt and run:  ollama pull llama3.2  — then come back here.")); }
+  else if(!d.models.length){ $("aimsgs").replaceChildren(el("div","empty","Ollama is running but has no models yet. On the PC, open Command Prompt and run:  ollama pull llama3.2")); }
+}
+$("aimodel").onchange=()=>{ try{ localStorage.setItem("pcp-aimodel",$("aimodel").value); }catch(e){} };
+$("ainew").onclick=()=>{ if(aiAbort) aiAbort.abort(); aiMsgs=[]; saveAi(); renderAi(); };
+$("aisettings").onclick=async()=>{ const cur=(await api("/api/ai/models")).url; const v=prompt("Ollama address (on the PC it's http://localhost:11434):",cur); if(!v) return;
+  const r=await api("/api/ai/settings",{url:v.trim()}); toast(r.ok?"Saved":(r.message||"Couldn't save")); loadModels(); };
+async function aiSend(){
+  if(aiAbort){ aiAbort.abort(); return; }
+  const text=$("aitext").value.trim(), model=$("aimodel").value; if(!text) return; if(!model) return toast("No AI model available yet");
+  aiMsgs.push({role:"user",content:text}); $("aitext").value=""; const reply={role:"assistant",content:""}; aiMsgs.push(reply); renderAi();
+  const bubble=$("aimsgs").lastChild; bubble.classList.add("typing");
+  aiAbort=new AbortController(); $("aisend").textContent="Stop"; const t0=performance.now(); let tokens=0;
+  try{
+    const r=await fetch("/api/ai/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model,messages:aiMsgs.slice(0,-1)}),signal:aiAbort.signal});
+    if(!r.ok){ const j=await r.json().catch(()=>({})); throw new Error(j.error||"Ollama error"); }
+    const rd=r.body.getReader(), dec=new TextDecoder(); let buf="";
+    for(;;){ const {done,value}=await rd.read(); if(done) break; buf+=dec.decode(value,{stream:true}); let nl;
+      while((nl=buf.indexOf("\n"))>=0){ const line=buf.slice(0,nl); buf=buf.slice(nl+1); if(!line.trim()) continue;
+        try{ const j=JSON.parse(line); if(j.error) throw new Error(j.error); if(j.message){ reply.content+=j.message.content||""; tokens++; } if(j.eval_count) tokens=j.eval_count; }catch(e){ if(e.message&&!e.message.startsWith("Unexpected")) throw e; }
+        bubble.innerHTML=mdLite(reply.content); $("aimsgs").scrollTop=$("aimsgs").scrollHeight; } }
+  }catch(e){ if(e.name!=="AbortError"){ reply.content+=(reply.content?"\n\n":"")+"⚠️ "+e.message; bubble.innerHTML=mdLite(reply.content); } }
+  bubble.classList.remove("typing");
+  const secs=(performance.now()-t0)/1000; const meta=el("div","meta",`${model} · ${secs.toFixed(1)}s`); bubble.append(meta);
+  aiAbort=null; $("aisend").textContent="Send"; saveAi();
+}
+$("aisend").onclick=aiSend;
+$("aitext").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); aiSend(); } });
 </script>
 </body>
 </html>

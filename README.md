@@ -1,6 +1,6 @@
 # PC Control Panel
 
-Turn an Android tablet (or any phone/tablet with a browser) into a gaming **desk companion and remote control for your Windows PC**. Clock, weather, live GPU/CPU/FPS stats, Spotify controls, a game + Steam launcher, a Stream Deck–style button grid with macros, a soundboard, a Discord voice panel, a live view of your screen, a touchpad and keyboard, file sharing, notes and to-dos, free-game alerts, timers and alarms, game mode, screen brightness, stats history, network/ping stats, and a play-time tracker. All of it runs over your home Wi-Fi.
+Turn an Android tablet (or any phone/tablet with a browser) into a gaming **desk companion and remote control for your Windows PC**. Clock, weather, live GPU/CPU/FPS stats, Spotify controls, a game + Steam launcher, a Stream Deck–style button grid with macros, a soundboard, a Fortnite item shop, a local AI chat, a Discord voice panel, a live view of your screen, a touchpad and keyboard, file sharing, notes and to-dos, free-game alerts, timers and alarms, game mode, screen brightness, stats history, network/ping stats, and a play-time tracker. All of it runs over your home Wi-Fi.
 
 ![Home](docs/home.jpg)
 
@@ -15,9 +15,11 @@ Turn an Android tablet (or any phone/tablet with a browser) into a gaming **desk
 | **Voice** | Discord voice panel: who's in your channel, who's talking, mute/deafen yourself, per-person volume and mute |
 | **Live** | Watch your PC screen live on the tablet. Tap = click, double-tap = double-click, hold = right-click |
 | **Touchpad** | Use the tablet as a touchpad (tap, 2-finger right-click, 2-finger scroll, drag) plus a keyboard (Hebrew and other languages work) |
-| **Share** | Send text/links/photos/files to the PC, open links on the PC, pull the PC's clipboard and files to the tablet |
+| **Share** | Send text/links/photos/files to the PC, open links on the PC, **clipboard history** (last 25 things copied on the PC, kept only in memory), and files from the PC |
+| **AI** | Chat with a local AI running on your PC through [Ollama](https://ollama.com). Pick a model, answers stream in, code shows in blocks, stop anytime |
 | **Notes** | Quick notes and a to-do list, saved on the PC so every device sees the same thing |
 | **Free games** | This week's free Epic games (and next week's), Steam/Epic/GOG giveaways, and top Steam deals, opened on the tablet or the PC |
+| **Fortnite** | Today's Item Shop with prices, discounts, rarity and time left, plus filters and search (data from [fortnite-api.com](https://fortnite-api.com)) |
 | **Play** | How long you played each game today and this week, with an optional break reminder |
 | **Timer** | Countdown timers, a stopwatch, and alarms. They can also pop up on the PC |
 | **Controls** | Lock / sleep / restart / shut down (with cancel), **game mode** (max performance power plan, closes the apps you pick, mutes notification sounds), **screen brightness** per monitor and a warm-screen filter, PC screenshot, per-app volume mixer |
@@ -28,6 +30,7 @@ Turn an Android tablet (or any phone/tablet with a browser) into a gaming **desk
 |---|---|
 | ![Deck](docs/deck.jpg) | ![Sounds](docs/sounds.jpg) |
 | ![Free games](docs/deals.jpg) | ![Notes](docs/notes.jpg) |
+| ![Fortnite](docs/fortnite.jpg) | ![AI](docs/ai.jpg) |
 | ![Voice](docs/voice.jpg) | ![Apps](docs/apps.jpg) |
 | ![Timer](docs/timer.jpg) | ![System](docs/run.jpg) |
 | ![Live](docs/live.jpg) | ![Play](docs/play.jpg) |
@@ -40,7 +43,7 @@ Turn an Android tablet (or any phone/tablet with a browser) into a gaming **desk
 2. Download this repo (green **Code** button → *Download ZIP*) and unzip it.
 3. Double-click **`server.py`**. The first run installs three small packages (`psutil`, `pycaw`, `comtypes`), then shows something like:
    ```
-   PC CONTROL PANEL v6 is running
+   PC CONTROL PANEL v7 is running
    On your tablet, open:  http://192.168.1.23:8765
    ```
 4. On your tablet (same Wi-Fi), open that address in Chrome, then use **⋮ → Add to Home screen** so it opens like an app.
@@ -52,6 +55,7 @@ If double-clicking opens an editor instead, open a terminal in the folder and ru
 ### Optional extras
 - **FPS counter:** run [MSI Afterburner](https://www.msi.com/Landing/afterburner) (it includes RivaTuner, which provides the FPS number).
 - **GPU stats on AMD/Intel and CPU temperature:** run [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) with *Options → Remote Web Server → Run*. NVIDIA GPUs work out of the box.
+- **AI chat:** install [Ollama](https://ollama.com) on the PC, then run `ollama pull llama3.2` in a terminal. A different Ollama address can be set from the AI tab's ⚙ button.
 - **Weather:** tap the weather line on the Home tab and search for your city (uses [Open-Meteo](https://open-meteo.com), no API key).
 - **Discord voice panel:** create an app at [discord.com/developers/applications](https://discord.com/developers/applications), copy its *Client ID* and *Client Secret* from OAuth2, add the redirect `http://localhost`, and paste both into ⚙ Settings. Approve the popup in Discord once. Without this, the Voice tab's mute/deafen buttons send Discord's default hotkeys (Ctrl+Shift+M / Ctrl+Shift+D).
 

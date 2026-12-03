@@ -428,6 +428,7 @@ config.setdefault("sound_volume", {})       # per-sound volume 0-100
 config.setdefault("gamemode_close", [])     # process names to close when game mode turns on
 config.setdefault("gamemode", {"on": False})
 config.setdefault("warm", 0)                # warm-screen filter 0-100
+config.setdefault("ollama_url", "http://localhost:11434")
 config.setdefault("ping_targets", [["Cloudflare", "1.1.1.1", 443], ["Google", "8.8.8.8", 443],
                                    ["Discord", "gateway.discord.gg", 443], ["Steam", "store.steampowered.com", 443],
                                    ["Epic Games", "www.epicgames.com", 443]])
@@ -2279,6 +2280,89 @@ def deals(cc):
     _deals_cache[cc] = {"t": time.time(), "data": res}
     return res
 
+# =========================================================================== Fortnite item shop
+
+_fn_cache = {"t": 0, "data": None}
+
+
+def _hexcol(c):
+    c = (c or "")[:6]
+    return "#" + c if re.fullmatch(r"[0-9a-fA-F]{6}", c) else None
+
+
+def fortnite_shop():
+    if _fn_cache["data"] and time.time() - _fn_cache["t"] < 1800:
+        return _fn_cache["data"]
+    raw = _get_json("https://fortnite-api.com/v2/shop")["data"]
+    items = []
+    for e in raw.get("entries") or []:
+        br, tracks, cars = e.get("brItems") or [], e.get("tracks") or [], e.get("cars") or []
+        instr, lego = e.get("instruments") or [], e.get("legoKits") or []
+        first = (br or cars or instr or lego or [{}])[0]
+        bundle = e.get("bundle") or {}
+        if bundle:
+            name, kind = bundle.get("name"), "Bundle"
+        elif br or cars or instr or lego:
+            name, kind = first.get("name"), (first.get("type") or {}).get("displayValue") or "Item"
+        elif tracks:
+            name, kind = f"{tracks[0].get('title')} – {tracks[0].get('artist')}", "Jam Track"
+        else:
+            continue
+        renders = (e.get("newDisplayAsset") or {}).get("renderImages") or []
+        imgs = first.get("images") or {}
+        img = (renders[0].get("image") if renders else None) or bundle.get("image") or imgs.get("featured") \
+            or imgs.get("icon") or imgs.get("large") or imgs.get("small") or (tracks[0].get("albumArt") if tracks else None)
+        cols = e.get("colors") or {}
+        items.append({"id": e.get("offerId"), "name": name or "?", "kind": kind,
+                      "rarity": (first.get("rarity") or {}).get("displayValue") or "",
+                      "img": img, "price": e.get("finalPrice"), "regular": e.get("regularPrice"),
+                      "section": ((e.get("layout") or {}).get("name") or "Other").strip(),
+                      "out": e.get("outDate"), "count": len(br) + len(cars) + len(instr) + len(lego) + len(tracks),
+                      "c1": _hexcol(cols.get("color1")), "c2": _hexcol(cols.get("color3") or cols.get("color2")),
+                      "sort": e.get("sortPriority") or 0})
+    items.sort(key=lambda x: (x["kind"] == "Jam Track", x["section"].lower(), -x["sort"]))
+    data = {"date": raw.get("date"), "vbuck": raw.get("vbuckIcon"), "items": items}
+    _fn_cache.update(t=time.time(), data=data)
+    return data
+
+# =========================================================================== AI chat (Ollama)
+
+def ollama_models():
+    try:
+        d = _get_json(config["ollama_url"].rstrip("/") + "/api/tags")
+        return {"ok": True, "models": [m.get("name") for m in d.get("models") or []]}
+    except Exception as e:
+        return {"ok": False, "error": str(e), "models": []}
+
+# =========================================================================== clipboard history
+
+CLIP_HIST = collections.deque(maxlen=25)  # memory only - never written to disk
+clip_paused = [False]
+
+
+def cliphist_loop():
+    user32.GetClipboardSequenceNumber.restype = W.DWORD
+    last_seq = None
+    while True:
+        time.sleep(0.8)
+        try:
+            seq = user32.GetClipboardSequenceNumber()
+            if seq == last_seq:
+                continue
+            last_seq = seq
+            if clip_paused[0]:
+                continue
+            txt = clip_get()
+            if not txt or not txt.strip() or len(txt) > 20000:
+                continue
+            for i, c in enumerate(CLIP_HIST):
+                if c["text"] == txt:
+                    del CLIP_HIST[i]
+                    break
+            CLIP_HIST.appendleft({"id": uuid.uuid4().hex[:8], "text": txt, "t": time.time()})
+        except Exception as e:
+            print("clipboard history error:", e)
+
 # =========================================================================== web server
 
 class Handler(BaseHTTPRequestHandler):
@@ -2321,6 +2405,32 @@ class Handler(BaseHTTPRequestHandler):
                     handle_input(json.loads(data.decode("utf-8")))
                 except Exception as e:
                     print("input error:", e)
+
+    def _ai_chat(self, body):
+        msgs = [{"role": m.get("role") if m.get("role") in ("user", "assistant", "system") else "user",
+                 "content": str(m.get("content", ""))[:20000]} for m in (body.get("messages") or [])[-40:]]
+        payload = json.dumps({"model": str(body.get("model", "")), "messages": msgs, "stream": True}).encode()
+        req = urllib.request.Request(config["ollama_url"].rstrip("/") + "/api/chat", data=payload,
+                                     headers={"Content-Type": "application/json"})
+        try:
+            upstream = urllib.request.urlopen(req, timeout=300)
+        except Exception as e:
+            return self._send(502, {"error": f"Couldn't reach Ollama: {e}"})
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.close_connection = True
+        try:
+            for line in upstream:
+                if line.strip():
+                    self.wfile.write(line if line.endswith(b"\n") else line + b"\n")
+                    self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+            pass  # tablet pressed Stop
+        finally:
+            upstream.close()
 
     def _live(self, q):
         mons = list_monitors()
@@ -2454,6 +2564,12 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, list(HISTORY))
             elif p == "/api/deals":
                 self._send(200, deals((q.get("cc") or ["US"])[0]))
+            elif p == "/api/fortnite":
+                self._send(200, fortnite_shop())
+            elif p == "/api/ai/models":
+                self._send(200, dict(ollama_models(), url=config["ollama_url"]))
+            elif p == "/api/cliphist":
+                self._send(200, {"items": list(CLIP_HIST), "paused": clip_paused[0]})
             elif p == "/api/steam":
                 self._send(200, steam_games() if IS_WIN else [])
             elif p == "/api/alarms":
@@ -2479,6 +2595,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         if p == "/api/upload":
             return self._upload(parse_qs(u.query))
+        if p == "/api/ai/chat":
+            return self._ai_chat(self._json())
         if p == "/api/sounds/upload":
             return self._upload(parse_qs(u.query), to_sounds=True)
         body = self._json()
@@ -2582,6 +2700,22 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, {"ok": True, "gamemode": gm})
             elif p == "/api/notes":
                 save_notes(body)
+                self._send(200, {"ok": True})
+            elif p == "/api/cliphist/copy":
+                item = next((c for c in CLIP_HIST if c["id"] == body.get("id")), None)
+                self._send(200, {"ok": bool(item) and clip_set(item["text"])})
+            elif p == "/api/cliphist/clear":
+                CLIP_HIST.clear()
+                self._send(200, {"ok": True})
+            elif p == "/api/cliphist/pause":
+                clip_paused[0] = bool(body.get("on"))
+                self._send(200, {"ok": True, "paused": clip_paused[0]})
+            elif p == "/api/ai/settings":
+                url = str(body.get("url", "")).strip().rstrip("/")
+                if not re.match(r"^https?://[A-Za-z0-9.\-]+(:\d+)?$", url):
+                    return self._send(400, {"ok": False, "message": "Use something like http://localhost:11434"})
+                config["ollama_url"] = url
+                save_config(config)
                 self._send(200, {"ok": True})
             elif p == "/api/autostart":
                 autostart_set(bool(body.get("on")))
@@ -2723,6 +2857,7 @@ def main():
         threading.Thread(target=playtime_loop, daemon=True).start()
         threading.Thread(target=timers_loop, daemon=True).start()
         threading.Thread(target=sound_loop, daemon=True).start()
+        threading.Thread(target=cliphist_loop, daemon=True).start()
         if config.get("warm"):
             disp_pool.submit(set_warm, config["warm"])
         threading.Thread(target=discord.run, daemon=True).start()
@@ -2740,7 +2875,7 @@ def main():
             input("Press Enter to close...")
         return
     print("=" * 56)
-    print("  PC CONTROL PANEL v6 is running")
+    print("  PC CONTROL PANEL v7 is running")
     print(f"  On your tablet, open:  http://{lan_ip()}:{PORT}")
     print("  Keep this window open. Close it to stop.")
     print("  Share folder: " + str(share_dir()))
