@@ -490,6 +490,151 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
 .aiin textarea{flex:1}
 .aiin .btn{padding:1.8vh 2vw}
 
+
+/* ---------- v8 ---------- */
+.seg.small button{padding:.7vh 1vw;font-size:1.6vh}
+.badge{display:inline-block;font-size:1.3vh;font-weight:700;padding:.2vh .6vw;border-radius:8px;background:#1e263d;color:var(--dim);margin-left:.4vw;vertical-align:middle}
+.badge.hot{background:linear-gradient(135deg,var(--cyan),var(--pink));color:#05060a}
+/* windows + processes */
+#p-wm{grid-template-rows:auto auto 1fr;align-content:start;gap:1.4vh}
+#wmlist,#proclist{display:flex;flex-direction:column;gap:1vh;padding-bottom:2vh}
+.win.fg{border-color:rgba(0,229,255,.45);box-shadow:0 0 22px -10px var(--cyan)}
+.win.minned{opacity:.7}
+.win .acts{flex-wrap:wrap;justify-content:flex-end;max-width:55%}
+.win .btn.ic{padding:1.1vh .9vw;min-width:5vh}
+#procsum{display:flex;gap:2vw;align-items:center;font-size:1.8vh;color:var(--dim)}
+#procsum b{color:var(--text);font-size:2.2vh}
+.prc{display:grid;grid-template-columns:4.6vh 1fr 9vh 16vh auto;align-items:center;gap:1vw;background:var(--panel);border:1px solid #161c2e;border-radius:14px;padding:1vh 1vw}
+.prc .ico{width:4.2vh;height:4.2vh;display:flex;align-items:center;justify-content:center}
+.prc .ico img{max-width:100%;max-height:100%}
+.prc .ico .letter{font-size:2.2vh}
+.prc .nm{font-size:1.9vh;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prc .nm small{color:var(--dim);font-weight:500;margin-left:.4vw}
+.prc .cpu{font-size:1.9vh;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.prc .mem{font-size:1.6vh;color:var(--dim);font-variant-numeric:tabular-nums}
+.prc .mem .bar{height:.8vh;margin-top:.5vh}
+.prc .btn{padding:.9vh 1vw;font-size:1.6vh}
+/* files */
+#p-files{grid-template-columns:30vh 1fr;grid-template-rows:auto 1fr;gap:1.6vh 1.6vw}
+#p-files .pagehead{grid-column:1/-1}
+#fspath{flex:1;min-width:0;font-size:2vh;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:left}
+#fsside{display:flex;flex-direction:column;gap:.8vh;overflow:auto;min-height:0}
+.fsplace{display:flex;align-items:center;gap:.8vw;padding:1.1vh 1vw;border-radius:12px;background:var(--panel2);border:1px solid #171d2f;font-size:1.9vh;font-weight:600;text-align:left}
+.fsplace.on{border-color:rgba(0,229,255,.5)}
+.fsplace .e{font-size:2.4vh}
+.fsplace .sub{font-size:1.4vh;color:var(--dim);font-weight:500}
+.fsplace .bar{height:.7vh;margin-top:.5vh}
+.fsplace>div{flex:1;min-width:0}
+#fslist{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:.6vh;padding-bottom:2vh}
+.fsrow{display:flex;align-items:center;gap:1vw;padding:1vh 1vw;border-radius:12px;background:var(--panel);border:1px solid #161c2e;text-align:left;width:100%}
+.fsrow:active{background:var(--panel2)}
+.fsrow .e{font-size:2.6vh;width:3.6vh;text-align:center;flex:none}
+.fsrow .n{flex:1;min-width:0;font-size:1.9vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fsrow .m{font-size:1.5vh;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fsrow .btn{padding:.8vh .9vw;font-size:1.55vh}
+.fsacts{display:none;gap:.5vw;flex:none}
+.fsrow.open .fsacts{display:flex}
+/* camera */
+#p-cam{grid-template-rows:auto 1fr;gap:1.6vh}
+#camwrap{position:relative;border-radius:20px;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center;min-height:0}
+#camimg{max-width:100%;max-height:100%;display:none}
+#camwrap.live #camimg{display:block}
+#cammsg{color:var(--dim);font-size:2.2vh;text-align:center;padding:3vh;line-height:1.6;max-width:70vh}
+#camwrap.live #cammsg{display:none}
+#camdot{position:absolute;top:1.6vh;left:1.2vw;display:none;align-items:center;gap:.5vw;font-size:1.6vh;font-weight:700;background:rgba(0,0,0,.6);padding:.5vh .8vw;border-radius:99px}
+#camdot i{width:1.2vh;height:1.2vh;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red)}
+#camwrap.live #camdot{display:flex}
+/* news */
+#p-news{grid-template-rows:auto auto 1fr;align-content:start;gap:1.4vh}
+#newsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36vh,1fr));gap:1.6vh 1.2vw;padding-bottom:2vh;align-content:start}
+.news{background:var(--panel);border:1px solid #161c2e;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;text-align:left}
+.news:active{transform:scale(.98)}
+.news .img{aspect-ratio:16/8;background:#141a2b center/cover}
+.news .bd{padding:1.2vh 1vw 1.4vh;display:flex;flex-direction:column;gap:.6vh;flex:1}
+.news .tg{font-size:1.35vh;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.news .tg.fortnite{color:#c77dff}.news .tg.minecraft{color:#7cff4f}.news .tg.steam{color:#66c0f4}
+.news .t{font-size:2.05vh;font-weight:700;line-height:1.25}
+.news .x{font-size:1.65vh;color:#aab2d3;line-height:1.45;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.news .d{font-size:1.4vh;color:var(--dim);margin-top:auto;padding-top:.4vh}
+#newsfilters .chip.on,#fnstatseg .chip.on{background:linear-gradient(135deg,var(--cyan),var(--pink));color:#05060a;font-weight:700}
+/* fortnite stats */
+#fnstats{display:none;flex-direction:column;gap:1.6vh;padding-bottom:2vh}
+#p-fn.stats #fnstats{display:flex}
+#p-fn.stats #fnbody,#p-fn.stats #fnfilters,#p-fn.stats #fnsearch,#p-fn.stats #fndate{display:none}
+.fnhero{display:flex;align-items:center;gap:2vw;flex-wrap:wrap}
+.fnhero .who{font-size:3.4vh;font-weight:800}
+.fnlvl{display:flex;align-items:center;gap:1vw;font-size:1.8vh;color:var(--dim);min-width:30vh}
+.fnlvl .bar{flex:1}
+.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2vh 1vw}
+.stat{background:var(--panel2);border:1px solid #1b2236;border-radius:14px;padding:1.4vh 1vw}
+.stat .v{font-size:3.2vh;font-weight:800;font-variant-numeric:tabular-nums}
+.stat .k{font-size:1.45vh;color:var(--dim);letter-spacing:.14em;text-transform:uppercase;margin-top:.3vh}
+.stat.big .v{background:linear-gradient(90deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.modetbl{width:100%;border-collapse:collapse;font-size:1.85vh;font-variant-numeric:tabular-nums}
+.modetbl th{color:var(--dim);font-weight:600;font-size:1.5vh;letter-spacing:.1em;text-transform:uppercase;text-align:right;padding:.8vh .6vw}
+.modetbl td{padding:1vh .6vw;text-align:right;border-top:1px solid #1a2033}
+.modetbl th:first-child,.modetbl td:first-child{text-align:left;font-weight:700}
+/* websites */
+#sitegrid{display:none;grid-template-columns:repeat(auto-fill,minmax(15vh,1fr));gap:1.8vh 1.4vw;align-content:start;padding-bottom:2vh}
+.site{position:relative;background:var(--panel);border-radius:20px;padding:2.4vh 1vw 1.8vh;display:flex;flex-direction:column;align-items:center;gap:1.2vh;border:1px solid #161c2e;transition:transform .15s}
+.site:active{transform:scale(.93)}
+.site .fav{width:7vh;height:7vh;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.site .fav img{width:70%;height:70%;object-fit:contain}
+.site .nm{font-size:1.8vh;text-align:center;line-height:1.25;max-height:2.5em;overflow:hidden;width:100%;word-break:break-word}
+.site .x{position:absolute;top:.6vh;right:.5vw;width:3.8vh;height:3.8vh;border-radius:50%;background:rgba(255,59,92,.25);color:#ff8aa0;display:none;align-items:center;justify-content:center;font-size:1.8vh}
+.editing .site .x{display:flex}
+.site.add{border-style:dashed;color:var(--dim);justify-content:center}
+.site.add .fav{background:var(--panel2);color:var(--cyan);font-size:4vh}
+/* audio devices */
+#micbtn{display:flex;align-items:center;gap:1.2vw;width:100%;padding:1.6vh 1.4vw;border-radius:18px;background:var(--panel2);border:1px solid #1b2236;font-size:2.4vh;font-weight:800;margin:1.2vh 0}
+#micbtn .mi{width:6vh;height:6vh;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--cyan),var(--pink))}
+#micbtn .mi svg{width:55%;height:55%;fill:#05060a}
+#micbtn.muted{background:rgba(255,59,92,.14);border-color:rgba(255,59,92,.5);color:#ff8aa0}
+#micbtn.muted .mi{background:var(--red);box-shadow:0 0 22px var(--red);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 6px var(--red)}}
+#micbtn small{display:block;font-size:1.5vh;font-weight:500;color:var(--dim)}
+.devs{display:flex;flex-direction:column;gap:.7vh;margin-top:.8vh}
+.dev{display:flex;align-items:center;gap:.8vw;padding:1.1vh 1vw;border-radius:12px;background:var(--panel2);border:1px solid #171d2f;font-size:1.85vh;text-align:left;width:100%}
+.dev.on{border-color:rgba(0,229,255,.55);box-shadow:0 0 18px -8px var(--cyan)}
+.dev .e{font-size:2.3vh;flex:none !important}
+.dev span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+#micbtn>div:last-child{text-align:left;flex:1}
+.dev b{font-size:1.4vh;color:var(--cyan)}
+/* display modes + wallpaper */
+.modebox{display:flex;flex-direction:column;gap:.8vh;margin-top:1.2vh}
+.moderow{display:flex;align-items:center;gap:.7vw;flex-wrap:wrap;font-size:1.8vh}
+.moderow .nm{flex:1 1 100%;font-weight:600;color:var(--dim);font-size:1.6vh}
+.moderow select{flex:1}
+#modepend{display:none;align-items:center;gap:1vw;padding:1.2vh 1vw;border-radius:14px;background:rgba(255,176,32,.13);border:1px solid rgba(255,176,32,.4);font-size:1.9vh;margin-top:1vh}
+#modepend.show{display:flex}
+#modepend span{flex:1}
+#wallrow{display:flex;gap:.7vw;overflow-x:auto;margin-top:1vh;padding-bottom:.6vh}
+.wall{flex:none;width:15vh;aspect-ratio:16/10;border-radius:10px;background:#141a2b center/cover;border:2px solid transparent}
+.wall.on{border-color:var(--cyan)}
+.wall.add{display:flex;align-items:center;justify-content:center;font-size:3.4vh;color:var(--cyan);border:2px dashed #2a3150;background:var(--panel2)}
+/* speed test */
+.stgrid{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:1.6vw;align-items:center;margin-top:1.2vh}
+#stbtn{width:13vh;height:13vh;border-radius:50%;font-size:2.4vh;font-weight:800;background:linear-gradient(135deg,var(--cyan),var(--pink));color:#05060a;box-shadow:0 0 30px -6px var(--pink)}
+#stbtn:disabled{opacity:.6}
+.stv .v{font-size:4.4vh;font-weight:800;font-variant-numeric:tabular-nums}
+.stv .v small{font-size:1.8vh;color:var(--dim);font-weight:600;margin-left:.3vw}
+.stv .k{font-size:1.5vh;color:var(--dim);letter-spacing:.18em;text-transform:uppercase}
+.stv.act .v{color:var(--cyan)}
+#stprog{height:.8vh;margin-top:1.4vh}
+#sthist{font-size:1.55vh;color:var(--dim);margin-top:1vh;display:flex;flex-wrap:wrap;gap:.6vh 1.6vw}
+#sthist b{color:var(--text)}
+@media (orientation:portrait){
+  #p-files{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}
+  #fsside{flex-direction:row;overflow-x:auto}
+  .fsplace{flex:none}
+  .prc{grid-template-columns:4.2vh 1fr 7vh auto}
+  .prc .mem{display:none}
+  .stgrid{grid-template-columns:1fr 1fr 1fr}
+  #stbtn{grid-column:1/-1;justify-self:center}
+  .win .acts{max-width:none}
+  .win{flex-wrap:wrap}
+}
+
 /* ---------- overlays ---------- */
 #toast{position:fixed;left:50%;bottom:4vh;transform:translate(-50%,300%);opacity:0;background:#151b2d;border:1px solid rgba(255,255,255,.1);
   padding:1.6vh 2.4vw;border-radius:99px;font-size:2.1vh;font-weight:600;transition:transform .3s ease;z-index:20;box-shadow:0 10px 40px rgba(0,0,0,.6)}
@@ -551,15 +696,19 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
 <nav>
   <button class="tab on" data-page="home"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg>Home</button>
   <button class="tab" data-page="apps"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg>Apps</button>
+  <button class="tab" data-page="wm"><svg viewBox="0 0 24 24"><path d="M3 4h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 4v10h7V8H4zm9 0v4h7V8h-7zm0 6v4h7v-4h-7z"/></svg>Windows</button>
+  <button class="tab" data-page="files"><svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg>Files</button>
   <button class="tab" data-page="deck"><svg viewBox="0 0 24 24"><path d="M3 3h5v5H3zm6.5 0h5v5h-5zM16 3h5v5h-5zM3 9.5h5v5H3zm6.5 0h5v5h-5zm6.5 0h5v5h-5zM3 16h5v5H3zm6.5 0h5v5h-5zm6.5 0h5v5h-5z"/></svg>Deck</button>
   <button class="tab" data-page="sounds"><svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6zM4 9h2v6H4zm-3 1.5h2v3H1z"/></svg>Sounds</button>
   <button class="tab" data-page="voice"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5.3-3a5.3 5.3 0 0 1-10.6 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-1.7z"/></svg>Voice</button>
   <button class="tab" data-page="live"><svg viewBox="0 0 24 24"><path d="M21 3H3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5v2h8v-2h5a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 14H3V5h18v12zM10 8v6l5-3z"/></svg>Live</button>
+  <button class="tab" data-page="cam"><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg>Cam</button>
   <button class="tab" data-page="pad"><svg viewBox="0 0 24 24"><path d="M20 3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H4V5h16v14zM6 15h5v2H6zm7 0h5v2h-5z"/></svg>Touchpad</button>
   <button class="tab" data-page="share"><svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0 0 21 5a3 3 0 1 0-5.91.7L8.04 9.81A3 3 0 1 0 6 15a2.99 2.99 0 0 0 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08z"/></svg>Share</button>
   <button class="tab" data-page="notes"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-9 14-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>Notes</button>
   <button class="tab" data-page="ai"><svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73A2 2 0 0 1 12 2zM7.5 13a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>AI</button>
   <button class="tab" data-page="play"><svg viewBox="0 0 24 24"><path d="M21.58 16.09 20.21 6.54A3 3 0 0 0 17.24 4H6.76a3 3 0 0 0-2.97 2.54l-1.37 9.55A2.5 2.5 0 0 0 4.89 19c.66 0 1.29-.26 1.76-.73L9 16h6l2.34 2.27c.47.47 1.11.73 1.77.73a2.5 2.5 0 0 0 2.47-2.91zM11 11H9v2H8v-2H6v-1h2V8h1v2h2v1zm4-1a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm2 3a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>Play</button>
+  <button class="tab" data-page="news"><svg viewBox="0 0 24 24"><path d="M20 3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM11 17H5v-2h6v2zm0-4H5v-2h6v2zm8 4h-6V9h6v8zm0-10H5V5h14v2z"/></svg>News</button>
   <button class="tab" data-page="deals"><svg viewBox="0 0 24 24"><path d="M21.41 11.58 12.41 2.58A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.59-1.42zM5.5 7A1.5 1.5 0 1 1 7 5.5 1.5 1.5 0 0 1 5.5 7z"/></svg>Free games</button>
   <button class="tab" data-page="fn"><svg viewBox="0 0 24 24"><path d="M5 2h11l-1 4H9.5l-.4 3H14l-1 4H8.6L7.5 22H3z"/></svg>Fortnite</button>
   <button class="tab" data-page="timer"><svg viewBox="0 0 24 24"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.96 8.96 0 0 0 12 4a9 9 0 1 0 9 9c0-2.12-.74-4.07-1.97-5.61zM12 20a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg>Timer</button>
@@ -617,11 +766,12 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
   <section class="page" id="p-apps">
     <div class="pagehead">
       <div class="h1">Launch <span class="grad">a game</span></div>
-      <div class="seg" id="appseg"><button data-src="desk" class="on">Desktop</button><button data-src="steam">Steam</button></div>
+      <div class="seg" id="appseg"><button data-src="desk" class="on">Desktop</button><button data-src="steam">Steam</button><button data-src="sites">Websites</button></div>
       <button class="btn" id="editbtn">Edit</button>
     </div>
     <div id="appgrid"><div class="empty">Loading your Desktop shortcuts…</div></div>
     <div id="steamgrid" style="display:none"></div>
+    <div id="sitegrid"></div>
   </section>
 
   <!-- CONTROLS -->
@@ -637,6 +787,14 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
       </div>
       <div id="countdown"><span id="cdtext"></span><button class="btn primary" id="cdcancel">Cancel</button></div>
     </div>
+    <div class="card" id="audiocard">
+      <div class="label">Microphone & sound output</div>
+      <button id="micbtn"><div class="mi"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5.3-3a5.3 5.3 0 0 1-10.6 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-1.7z"/></svg></div><div><span id="mictxt">Mic is on</span><small id="micsub">Tap to mute every microphone</small></div></button>
+      <div class="label" style="font-size:1.5vh">Play sound through</div>
+      <div id="outdevs" class="devs"><div class="empty">Loading…</div></div>
+      <div class="label" style="font-size:1.5vh;margin-top:1.2vh">Default microphone</div>
+      <div id="indevs" class="devs"></div>
+    </div>
     <div class="card" id="gmcard">
       <div class="pagehead"><div style="flex:1"><div class="label">Game mode</div><div id="gmstate" class="gmstate">Off</div></div><button class="switch" id="gmswitch"></button></div>
       <div id="gmreport" class="hintline wrap"></div>
@@ -647,6 +805,12 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
       <div class="label">Display</div>
       <div id="displist"></div>
       <div class="mix"><div class="ico">🌙</div><div class="mid"><div class="nm"><span>Warm screen (easier on the eyes)</span><b id="warmpct">0%</b></div><input type="range" id="warm" min="0" max="100" value="0"></div></div>
+      <div class="label" style="font-size:1.5vh;margin-top:1.6vh">Resolution & refresh rate</div>
+      <div id="modebox" class="modebox"><div class="hintline">Loading…</div></div>
+      <div id="modepend"><span id="modetxt">Keep these settings?</span><button class="btn" id="moderevert">Change back</button><button class="btn primary" id="modekeep">Keep</button></div>
+      <div class="label" style="font-size:1.5vh;margin-top:1.6vh">Wallpaper</div>
+      <div id="wallrow"></div>
+      <input type="file" id="wallinput" accept="image/*" hidden>
     </div>
     <div class="card" id="shotcard">
       <div class="pagehead"><div class="label" style="flex:1">Screenshot</div><button class="btn primary" id="shotbtn">Take screenshot</button></div>
@@ -786,12 +950,14 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
   <!-- FORTNITE -->
   <section class="page" id="p-fn">
     <div class="pagehead">
-      <div class="h1">Item <span class="grad">shop</span> <span id="fndate" class="hintline" style="font-size:1.8vh"></span></div>
+      <div class="h1"><span id="fnh">Item <span class="grad">shop</span></span> <span id="fndate" class="hintline" style="font-size:1.8vh"></span></div>
+      <div class="seg" id="fnseg"><button data-v="shop" class="on">Shop</button><button data-v="stats">My stats</button></div>
       <input id="fnsearch" class="selbox" placeholder="Search…">
       <button class="btn" id="fnrefresh">Refresh</button>
     </div>
     <div id="fnfilters" class="chips"></div>
     <div id="fnbody"><div class="empty">Loading today's shop…</div></div>
+    <div id="fnstats"></div>
   </section>
 
   <!-- FREE GAMES -->
@@ -859,11 +1025,63 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
       <div class="pagehead" style="margin-top:1.4vh"><div class="label" style="flex:1">Ping</div><button class="btn" id="pingedit">Edit servers</button></div>
       <div id="pinglist"></div>
     </div>
-    <div class="pagehead">
-      <div class="h1">Open <span class="grad">apps</span></div>
-      <button class="btn" id="winrefresh">Refresh</button>
+    <div class="card" id="stcard">
+      <div class="pagehead"><div class="label" style="flex:1">Internet speed test</div><span class="hintline" style="margin:0">Measured from the PC · Cloudflare</span></div>
+      <div class="stgrid">
+        <button id="stbtn">GO</button>
+        <div class="stv" id="stping"><div class="k">Ping</div><div class="v">--<small>ms</small></div></div>
+        <div class="stv" id="stdown"><div class="k">Download</div><div class="v">--<small>Mbps</small></div></div>
+        <div class="stv" id="stup"><div class="k">Upload</div><div class="v">--<small>Mbps</small></div></div>
+      </div>
+      <div class="bar" id="stprog"><div></div></div>
+      <div id="sthist"></div>
     </div>
-    <div id="winlist"><div class="empty">Loading…</div></div>
+  </section>
+  <!-- WINDOWS -->
+  <section class="page" id="p-wm">
+    <div class="pagehead">
+      <div class="h1" id="wmh">Open <span class="grad">windows</span></div>
+      <input id="procsearch" class="selbox" placeholder="Search…" style="display:none;width:20vh">
+      <div class="seg" id="procsort" style="display:none"><button data-s="cpu" class="on">CPU</button><button data-s="mem">RAM</button><button data-s="name">Name</button></div>
+      <div class="seg" id="wmseg"><button data-v="win" class="on">Windows</button><button data-v="proc">Processes</button></div>
+      <button class="btn" id="wmrefresh">Refresh</button>
+    </div>
+    <div id="procsum" style="display:none"></div>
+    <div id="wmlist"><div class="empty">Loading…</div></div>
+    <div id="proclist" style="display:none"></div>
+  </section>
+
+  <!-- FILES -->
+  <section class="page" id="p-files">
+    <div class="pagehead">
+      <button class="btn" id="fsup">⬆ Up</button>
+      <div id="fspath">This PC</div>
+      <button class="btn" id="fshidden">Show hidden</button>
+      <button class="btn" id="fsrefresh">Refresh</button>
+    </div>
+    <div id="fsside"></div>
+    <div id="fslist"><div class="empty">Pick a drive or folder.</div></div>
+  </section>
+
+  <!-- CAMERA -->
+  <section class="page" id="p-cam">
+    <div class="pagehead">
+      <div class="h1">Web<span class="grad">cam</span></div>
+      <select id="camsel" class="selbox" style="display:none"></select>
+      <button class="btn" id="camsnap">📸 Snapshot</button>
+      <button class="btn" id="camfull">Fullscreen</button>
+    </div>
+    <div id="camwrap"><img id="camimg" alt=""><div id="camdot"><i></i>LIVE</div><div id="cammsg">Starting the camera…</div></div>
+  </section>
+
+  <!-- NEWS -->
+  <section class="page" id="p-news">
+    <div class="pagehead">
+      <div class="h1">Game <span class="grad">news</span></div>
+      <button class="btn" id="newsrefresh">Refresh</button>
+    </div>
+    <div id="newsfilters" class="chips"></div>
+    <div id="newsgrid"><div class="empty">Loading the latest news…</div></div>
   </section>
 </main>
 
@@ -908,6 +1126,10 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
   <div class="hintline wrap">One-time setup: go to discord.com/developers/applications → New Application → OAuth2: copy the Client ID and Client Secret, and add the redirect <b>http://localhost</b>. Paste them here, then click Authorize in the Discord popup on your PC.</div>
   <div class="frow"><input id="dcid" inputmode="numeric" placeholder="Client ID"><input id="dcsecret" type="password" placeholder="Client Secret"><button class="btn primary" id="dcsave">Connect</button></div>
   <div class="kbrow"><button class="btn danger" id="dcclear">Disconnect Discord</button></div>
+  <div class="label">Fortnite stats</div>
+  <div class="hintline wrap">Get a free API key: go to <b>dashboard.fortnite-api.com</b>, sign in with Discord, copy your key. Your stats must be public (Fortnite → Settings → Account and Privacy → Show on Career Leaderboard).</div>
+  <div class="frow"><input id="fnname" class="selbox" placeholder="Epic name" style="flex:1 1 60%;min-width:0;width:auto"><select id="fnplat" class="selbox" style="flex:0 0 auto;width:auto"><option value="epic">PC / Epic</option><option value="psn">PlayStation</option><option value="xbl">Xbox</option></select></div>
+  <div class="frow"><input id="fnkey" class="selbox" type="password" placeholder="API key" style="flex:1"><button class="btn primary" id="fnsave">Save</button></div>
   <div class="label">Server</div>
   <div class="kbrow"><button class="btn danger" id="quitbtn">Stop PC Control Panel</button></div>
 </div></div>
@@ -948,7 +1170,6 @@ document.querySelectorAll(".tab[data-page]").forEach(b => b.addEventListener("cl
   document.querySelectorAll(".tab[data-page]").forEach(t => t.classList.toggle("on", t === b));
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === "p-" + page));
   if (page === "apps") loadApps();
-  if (page === "run") loadWindows();
   if (page === "ctrl") loadAudio();
   if (page === "share") loadFiles();
   if (page === "deck") loadDeck();
@@ -962,7 +1183,13 @@ document.querySelectorAll(".tab[data-page]").forEach(b => b.addEventListener("cl
   if (page === "ai") loadModels();
   if (page === "share") loadClipHist();
   if (page === "ctrl") { loadGameMode(); loadDisplays(); }
+  if (page === "wm") loadWM();
+  if (page === "files") loadFS();
+  if (page === "news") loadNews();
+  if (page === "ctrl") { loadAudioDevs(); loadModes(); loadWalls(); }
+  if (page === "run") loadSpeed();
   setLive(page === "live");
+  setCam(page === "cam");
 }));
 
 /* ---------- clock ---------- */
@@ -1113,25 +1340,6 @@ async function loadAudio(){
   for(const a of d.apps) mixRows[a.name].set(Math.round(a.level*100),a.muted);
 }
 setInterval(()=>{ if(page==="ctrl"&&!dragging) loadAudio(); },2000);
-
-/* ---------- RUNNING ---------- */
-async function loadWindows(){
-  let wins; try{ wins=await api("/api/windows"); }catch(e){ return; }
-  const list=$("winlist"); list.replaceChildren();
-  if(!wins.length){ list.append(el("div","empty","No open windows.")); return; }
-  for(const w of wins){
-    const card=el("div","win"), mid=el("div","mid");
-    mid.append(el("div","t",w.title), el("div","p",w.process));
-    const acts=el("div","acts"), close=el("button","btn","Close"), force=el("button","btn danger","Force");
-    close.onclick=async()=>{ const r=await api("/api/window/close",{hwnd:w.hwnd,pid:w.pid,force:false}); toast(r.message||"Done"); card.classList.add("closing"); setTimeout(loadWindows,1500); };
-    force.onclick=async()=>{ if(!(await confirmBox("Force-close "+w.process+"?","Anything unsaved in it will be lost.","Force close"))) return;
-      const r=await api("/api/window/close",{hwnd:w.hwnd,pid:w.pid,force:true}); toast(r.message||"Done"); setTimeout(loadWindows,800); };
-    acts.append(close); if(!w.protected) acts.append(force);
-    card.append(iconEl(w.icon,w.process), mid, acts); list.append(card);
-  }
-}
-$("winrefresh").onclick=loadWindows;
-setInterval(()=>{ if(page==="run") loadWindows(); },5000);
 
 /* ---------- WEATHER (your city, from open-meteo.com) ---------- */
 const WMO={0:["☀️","Clear"],1:["🌤️","Mostly clear"],2:["⛅","Partly cloudy"],3:["☁️","Cloudy"],45:["🌫️","Fog"],48:["🌫️","Fog"],
@@ -1916,6 +2124,353 @@ async function aiSend(){
 }
 $("aisend").onclick=aiSend;
 $("aitext").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); aiSend(); } });
+
+/* ================= v8 ================= */
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function fmtBytes(b){ if(b==null) return ""; const u=["B","KB","MB","GB","TB"]; let i=0; while(b>=1024&&i<4){ b/=1024; i++; } return (i?b.toFixed(b<10?1:0):b)+" "+u[i]; }
+function fmtAgo(t){ const d=new Date(t), s=(Date.now()-d)/1000; if(isNaN(s)) return "";
+  if(s<3600) return Math.max(1,Math.round(s/60))+" min ago"; if(s<86400) return Math.round(s/3600)+" h ago"; if(s<86400*7) return Math.round(s/86400)+" days ago";
+  return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:d.getFullYear()!==new Date().getFullYear()?"numeric":undefined}); }
+function segOn(seg,b){ seg.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); }
+
+/* ---------- WINDOWS + PROCESSES ---------- */
+let wmView="win", procSort="cpu", procData=null;
+$("wmseg").querySelectorAll("button").forEach(b=>b.onclick=()=>{ wmView=b.dataset.v; segOn($("wmseg"),b);
+  const pv=wmView==="proc"; $("wmlist").style.display=pv?"none":""; $("proclist").style.display=pv?"":"none"; $("procsum").style.display=pv?"":"none";
+  $("procsearch").style.display=pv?"":"none"; $("procsort").style.display=pv?"":"none";
+  $("wmh").innerHTML=pv?'Running <span class="grad">processes</span>':'Open <span class="grad">windows</span>'; loadWM(); });
+$("procsort").querySelectorAll("button").forEach(b=>b.onclick=()=>{ procSort=b.dataset.s; segOn($("procsort"),b); renderProcs(); });
+$("procsearch").oninput=()=>renderProcs();
+$("wmrefresh").onclick=()=>loadWM();
+function loadWM(){ return wmView==="proc"?loadProcs():loadWins(); }
+setInterval(()=>{ if(page==="wm") loadWM(); },3000);
+async function loadWins(){
+  let d; try{ d=await api("/api/wm"); }catch(e){ return; }
+  const list=$("wmlist"); list.replaceChildren();
+  if(!d.windows.length){ list.append(el("div","empty","No open windows.")); return; }
+  for(const w of d.windows){
+    const card=el("div","win"+(w.fg?" fg":"")+(w.min?" minned":"")), mid=el("div","mid");
+    const t=el("div","t",w.title);
+    const p=el("div","p",w.process); if(w.fg) p.append(el("span","badge hot","active")); if(w.min) p.append(el("span","badge","minimized")); else if(w.max) p.append(el("span","badge","maximized"));
+    if(d.monitors>1) p.append(el("span","badge","screen "+(w.mon+1)));
+    mid.append(t,p);
+    const acts=el("div","acts");
+    const act=async(action,to)=>{ try{ const r=await api("/api/wm/action",{hwnd:w.hwnd,action,to}); if(!r.ok) toast(r.message||"Couldn't do that"); }catch(e){ toast("PC not reachable"); } setTimeout(loadWins,350); };
+    const b=(txt,cls,fn,title)=>{ const x=el("button","btn "+(cls||""),txt); if(title) x.title=title; x.onclick=fn; acts.append(x); return x; };
+    b("Focus","primary",()=>act("focus"));
+    b("—","ic",()=>act("min"),"Minimize");
+    b(w.max?"❐":"☐","ic",()=>act(w.max?"restore":"max"),w.max?"Restore":"Maximize");
+    if(d.monitors>1) for(let i=0;i<d.monitors;i++) if(i!==w.mon) b("→ "+(i+1),"",()=>act("monitor",i),"Move to screen "+(i+1));
+    b("Close","",async()=>{ const r=await api("/api/window/close",{hwnd:w.hwnd,pid:w.pid,force:false}); toast(r.message||"Done"); setTimeout(loadWins,1200); });
+    card.append(iconEl(w.icon,w.process), mid, acts); list.append(card);
+  }
+}
+async function loadProcs(){ try{ procData=await api("/api/procs"); }catch(e){ return; } renderProcs(); }
+function renderProcs(){
+  if(!procData) return;
+  $("procsum").innerHTML=`<span>CPU <b>${Math.round(procData.cpu)}%</b></span><span>RAM <b>${Math.round(procData.ram_pct)}%</b></span><span>${procData.procs.length} programs</span>`;
+  const q=$("procsearch").value.trim().toLowerCase();
+  let ps=procData.procs.filter(p=>!q||p.name.toLowerCase().includes(q));
+  ps.sort(procSort==="cpu"?(a,b)=>b.cpu-a.cpu||b.mem_mb-a.mem_mb:procSort==="mem"?(a,b)=>b.mem_mb-a.mem_mb:(a,b)=>a.label.localeCompare(b.label));
+  const list=$("proclist"); list.replaceChildren();
+  const maxMem=Math.max(1,...ps.map(p=>p.mem_mb));
+  for(const p of ps.slice(0,120)){
+    const r=el("div","prc"), nm=el("div","nm",p.label); if(p.count>1) nm.append(el("small","","×"+p.count));
+    if(p.self) nm.append(el("span","badge","this panel"));
+    const cpu=el("div","cpu",p.cpu.toFixed(1)+"%"); cpu.style.color=p.cpu>50?"var(--red)":p.cpu>15?"var(--amber)":"";
+    const mem=el("div","mem",p.mem_mb>=1024?(p.mem_mb/1024).toFixed(1)+" GB":p.mem_mb+" MB"), bar=el("div","bar"), fill=el("div"); fill.style.width=(p.mem_mb/maxMem*100)+"%"; bar.append(fill); mem.append(bar);
+    const end=el("button","btn danger","End task");
+    if(p.protected||p.self) end.style.visibility="hidden";
+    end.onclick=async()=>{ if(!(await confirmBox("End "+p.label+"?",(p.count>1?`All ${p.count} of its processes will be closed. `:"")+"Anything unsaved in it will be lost.","End task"))) return;
+      const res=await api("/api/procs/kill",{name:p.name}); toast(res.message||"Done"); setTimeout(loadProcs,800); };
+    r.append(iconEl(p.icon,p.label),nm,cpu,mem,end); list.append(r);
+  }
+  if(!ps.length) list.append(el("div","empty","Nothing matches."));
+}
+
+/* ---------- FILES ---------- */
+let fsPath="", fsHidden=false, fsRoots=null;
+const FS_ICON=[[/\.(png|jpe?g|gif|webp|bmp|heic|svg)$/,"🖼️"],[/\.(mp4|mkv|webm|mov|avi)$/,"🎬"],[/\.(mp3|wav|m4a|ogg|flac|wma)$/,"🎵"],[/\.(zip|rar|7z|tar|gz)$/,"🗜️"],
+  [/\.pdf$/,"📕"],[/\.(docx?|odt|rtf)$/,"📝"],[/\.(xlsx?|csv)$/,"📊"],[/\.(pptx?)$/,"📽️"],[/\.(exe|msi|bat|lnk)$/,"⚙️"],[/\.(py|java|js|html|css|json|c|cpp|cs|lua|md|txt|log|ini)$/,"📄"],[/\.(jar)$/,"☕"]];
+const fsIcon=n=>{ for(const [r,e] of FS_ICON) if(r.test(n.toLowerCase())) return e; return "📄"; };
+const PREVIEW=/\.(png|jpe?g|gif|webp|bmp|mp4|webm|mp3|wav|m4a|ogg|pdf|txt|log|json|md|csv|py|java|ini)$/i;
+const fsJoin=(a,b)=>a.replace(/[\\\/]+$/,"")+(a.includes("/")&&!a.includes("\\")?"/":"\\")+b;
+$("fsup").onclick=()=>{ if(fsParent!=null&&fsParent!=="") openDir(fsParent); else { fsPath=""; renderFsHome(); } };
+$("fsrefresh").onclick=()=>fsPath?openDir(fsPath):loadFS(true);
+$("fshidden").onclick=()=>{ fsHidden=!fsHidden; $("fshidden").textContent=fsHidden?"Hide hidden":"Show hidden"; if(fsPath) openDir(fsPath); };
+let fsParent=null;
+async function loadFS(force){
+  if(!fsRoots||force){ try{ fsRoots=await api("/api/fs/roots"); }catch(e){ return; } }
+  renderFsSide(); if(!fsPath) renderFsHome();
+}
+function renderFsSide(){
+  const side=$("fsside"); side.replaceChildren();
+  const EM={Desktop:"🖥️",Downloads:"⬇️",Documents:"📄",Pictures:"🖼️",Videos:"🎬",Music:"🎵","Share folder":"📤",Home:"🏠"};
+  for(const pl of fsRoots.places){ const b=el("button","fsplace"+(fsPath===pl.path?" on":"")); b.append(el("span","e",EM[pl.name]||"📁"),el("div","",pl.name)); b.onclick=()=>openDir(pl.path); side.append(b); }
+  for(const d of fsRoots.drives){ const b=el("button","fsplace"+(fsPath===d.path?" on":"")), mid=el("div");
+    mid.append(el("div","",(d.label||"Local Disk")+" ("+d.path.replace(/\\$/,"")+")"), el("div","sub",fmtBytes(d.free)+" free of "+fmtBytes(d.total)));
+    const bar=el("div","bar"), f=el("div"); f.style.width=d.used_pct+"%"; if(d.used_pct>90) f.style.background="var(--red)"; bar.append(f); mid.append(bar);
+    b.append(el("span","e","💽"),mid); b.onclick=()=>openDir(d.path); side.append(b); }
+}
+function renderFsHome(){ $("fspath").textContent="This PC"; fsParent=null; $("fslist").replaceChildren(el("div","empty","Pick a drive or a folder on the left.")); renderFsSide(); }
+async function openDir(path){
+  let d; try{ d=await api("/api/fs/list?path="+encodeURIComponent(path)+(fsHidden?"&hidden=1":"")); }catch(e){ return toast("PC not reachable"); }
+  if(d.error) return toast(d.error);
+  fsPath=d.path; fsParent=d.parent; $("fspath").textContent="\u200E"+d.path+"\u200E"; renderFsSide();
+  const list=$("fslist"); list.replaceChildren(); list.scrollTop=0;
+  if(!d.entries.length) list.append(el("div","empty","This folder is empty"+(d.hidden_count?` (${d.hidden_count} hidden items)`:"")+"."));
+  for(const e of d.entries){
+    const full=fsJoin(d.path,e.name), row=el("div","fsrow");
+    const meta=e.dir?"":fmtBytes(e.size)+" · "+new Date(e.mtime*1000).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"2-digit"});
+    row.append(el("span","e",e.dir?"📁":fsIcon(e.name)), el("div","n",e.name), el("div","m",meta));
+    if(e.dir){ row.onclick=()=>openDir(full); }
+    else {
+      const acts=el("div","fsacts");
+      const mk=(t,cls,fn)=>{ const b=el("button","btn "+cls,t); b.onclick=ev=>{ ev.stopPropagation(); fn(); }; acts.append(b); };
+      if(PREVIEW.test(e.name)) mk("Preview","",()=>preview(full,e.name));
+      mk("Open on PC","",async()=>{ const r=await api("/api/fs/open",{path:full}); toast(r.ok?"Opened on the PC":(r.message||"Couldn't open it")); });
+      mk("Show in folder","",()=>api("/api/fs/reveal",{path:full}).then(()=>toast("Opened in File Explorer on the PC")));
+      mk("Download","primary",()=>{ const a=document.createElement("a"); a.href="/api/fs/get?path="+encodeURIComponent(full); a.download=e.name; document.body.append(a); a.click(); a.remove(); toast("Downloading "+e.name+"…"); });
+      row.append(acts);
+      row.onclick=()=>{ const open=row.classList.contains("open"); list.querySelectorAll(".fsrow.open").forEach(x=>x.classList.remove("open")); if(!open) row.classList.add("open"); };
+    }
+    list.append(row);
+  }
+  if(d.capped) list.append(el("div","hintline","Showing the first 3000 items."));
+}
+function preview(path,name){
+  const url="/api/fs/get?inline=1&path="+encodeURIComponent(path);
+  if(/\.(png|jpe?g|gif|webp|bmp)$/i.test(name)){ $("viewimg").src=url; $("viewer").classList.add("show"); }
+  else window.open(url,"_blank");
+}
+
+/* ---------- WEBCAM ---------- */
+let camOn=false, camIdx=0, camInfoT=null;
+try{ camIdx=+(localStorage.getItem("pcp-cam")||0); }catch(e){}
+function camMsg(html){ $("camwrap").classList.remove("live"); $("cammsg").innerHTML=html; }
+async function camInfo(){ try{ return await api("/api/cam/info"); }catch(e){ return null; } }
+async function setCam(on){
+  if(on===camOn) return; camOn=on;
+  const img=$("camimg");
+  if(!on){ img.onload=img.onerror=null; img.removeAttribute("src"); $("camwrap").classList.remove("live"); clearInterval(camInfoT); return; }
+  camMsg("Starting the camera…");
+  const info=await camInfo(); if(!camOn) return;
+  if(!info) return camMsg("PC not reachable.");
+  const sel=$("camsel"); sel.replaceChildren();
+  (info.cameras.length?info.cameras:["Camera 1"]).forEach((n,i)=>{ const o=document.createElement("option"); o.value=i; o.textContent=n; sel.append(o); });
+  sel.style.display=info.cameras.length>1?"":"none"; if(camIdx>=sel.options.length) camIdx=0; sel.value=camIdx;
+  if(!info.backend){
+    if(info.setup.running) return camSetupWait(info.setup.message);
+    camMsg(`Camera support isn't installed yet.<br><br><button class="btn primary" id="camsetup">Set up camera</button><br><br><span style="font-size:1.6vh">${esc(info.setup.message||"This downloads a free add-on (OpenCV, about 40 MB) on the PC. Only needed once.")}</span>`);
+    $("camsetup").onclick=async()=>{ await api("/api/cam/setup",{}); camSetupWait("Downloading camera support (about 40 MB)…"); };
+    return;
+  }
+  startCamStream();
+}
+function camSetupWait(msg){
+  camMsg(esc(msg)+"<br><br>This takes a minute.");
+  clearInterval(camInfoT);
+  camInfoT=setInterval(async()=>{ const i=await camInfo(); if(!i||!camOn) return; if(!i.setup.running){ clearInterval(camInfoT);
+    if(i.backend){ toast("Camera ready"); startCamStream(); } else camMsg(esc(i.setup.message||"Setup failed")); } },2500);
+}
+function startCamStream(){
+  const img=$("camimg");
+  img.onload=()=>$("camwrap").classList.add("live");
+  img.onerror=async()=>{ if(!camOn) return; const i=await camInfo(); camMsg(esc((i&&i.error)||"The camera isn't sending a picture. Is another app (Discord, Zoom…) using it?")+'<br><br><button class="btn" id="camretry">Try again</button>');
+    $("camretry").onclick=()=>{ camMsg("Starting the camera…"); startCamStream(); }; };
+  img.src="/api/cam.mjpg?i="+camIdx+"&t="+Date.now();
+}
+$("camsel").onchange=()=>{ camIdx=+$("camsel").value; try{ localStorage.setItem("pcp-cam",camIdx); }catch(e){} if(camOn){ camMsg("Switching camera…"); startCamStream(); } };
+$("camsnap").onclick=async()=>{
+  toast("Taking a picture…");
+  try{ const r=await fetch("/api/cam.jpg?i="+camIdx+"&t="+Date.now()); if(!r.ok) throw 0; const b=await r.blob();
+    const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="Webcam "+new Date().toISOString().slice(0,19).replace(/[T:]/g,"-")+".jpg"; document.body.append(a); a.click(); a.remove();
+    toast("Saved to your tablet"); }catch(e){ toast("Couldn't get a picture"); }
+};
+$("camfull").onclick=()=>{ const w=$("camwrap"); if(w.requestFullscreen) w.requestFullscreen().catch(()=>{}); };
+
+/* ---------- NEWS ---------- */
+let newsData=null, newsSrc="all";
+(function(){ const box=$("newsfilters"); [["all","All"],["fortnite","Fortnite"],["minecraft","Minecraft"],["steam","Your Steam games"]].forEach(([k,n])=>{
+  const b=el("button","chip"+(k===newsSrc?" on":""),n); b.onclick=()=>{ newsSrc=k; box.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b)); renderNews(); }; box.append(b); }); })();
+async function loadNews(force){
+  if(newsData&&!force){ renderNews(); return; }
+  if(!newsData) $("newsgrid").replaceChildren(el("div","empty","Loading the latest news…"));
+  try{ newsData=await api("/api/news"+(force?"?force=1":"")); }catch(e){ $("newsgrid").replaceChildren(el("div","empty","Couldn't load news — is the PC online?")); return; }
+  renderNews();
+}
+$("newsrefresh").onclick=()=>{ toast("Refreshing…"); loadNews(true); };
+function renderNews(){
+  const g=$("newsgrid"); g.replaceChildren();
+  const items=newsData.items.filter(i=>newsSrc==="all"||i.src===newsSrc);
+  if(!items.length){ g.append(el("div","empty",newsSrc==="steam"?"No news for the Steam games you played recently.":"No news right now.")); return; }
+  for(const n of items.slice(0,90)){
+    const c=el("button","news"), img=el("div","img"); if(n.image) img.style.backgroundImage=`url("${n.image.replace(/"/g,"%22")}")`; else img.style.display="none";
+    const bd=el("div","bd"); bd.append(el("div","tg "+n.src,n.game+(n.tag?" · "+n.tag:"")), el("div","t",n.title));
+    if(n.text) bd.append(el("div","x",n.text));
+    bd.append(el("div","d",(n.date?fmtAgo(n.date):"")+"  ·  tap to open on the PC"));
+    c.append(img,bd);
+    c.onclick=async()=>{ if(!n.url) return; const r=await api("/api/open-url",{url:n.url}); toast(r.ok?"Opened on the PC":"Couldn't open it"); };
+    g.append(c);
+  }
+  if(newsData.errors&&newsData.errors.length) g.append(el("div","hintline","Couldn't load: "+newsData.errors.join(", ")));
+}
+
+/* ---------- FORTNITE STATS ---------- */
+let fnView="shop", fnWin="lifetime", fnStats={};
+$("fnseg").querySelectorAll("button").forEach(b=>b.onclick=()=>{ fnView=b.dataset.v; segOn($("fnseg"),b); $("p-fn").classList.toggle("stats",fnView==="stats");
+  $("fnh").innerHTML=fnView==="stats"?'My <span class="grad">stats</span>':'Item <span class="grad">shop</span>'; if(fnView==="stats") loadFnStats(); });
+const _fnRefresh=$("fnrefresh").onclick;
+$("fnrefresh").onclick=(e)=>{ if(fnView==="stats"){ fnStats={}; loadFnStats(); } else if(_fnRefresh) _fnRefresh(e); };
+async function loadFnStats(){
+  const box=$("fnstats");
+  if(!fnStats[fnWin]){ box.replaceChildren(el("div","empty","Loading your stats…"));
+    try{ fnStats[fnWin]=await api("/api/fortnite/stats?w="+fnWin); }catch(e){ box.replaceChildren(el("div","empty","PC not reachable")); return; } }
+  renderFnStats(fnStats[fnWin]);
+}
+function renderFnStats(d){
+  const box=$("fnstats"); box.replaceChildren();
+  if(d.setup||d.error){
+    const c=el("div","card"); c.append(el("div","label","Fortnite stats"));
+    c.append(el("div","empty",d.setup?"Add your Epic name and a free API key in Settings (⚙ at the bottom of the menu).":d.error));
+    const b=el("button","btn primary","Open Settings"); b.onclick=()=>$("gearbtn").click(); c.append(b); box.append(c); return;
+  }
+  const fmt=(v,dec=0)=>v==null?"--":Number(v).toLocaleString("en-US",{maximumFractionDigits:dec,minimumFractionDigits:dec});
+  const hero=el("div","fnhero"); hero.append(el("div","who",d.name));
+  const ws=el("div","seg small"); [["lifetime","All time"],["season","This season"]].forEach(([k,n])=>{ const b=el("button",k===fnWin?"on":"",n); b.onclick=()=>{ fnWin=k; loadFnStats(); }; ws.append(b); });
+  hero.append(ws);
+  if(d.level!=null){ const lv=el("div","fnlvl"); lv.append(el("b","","Level "+d.level)); const bar=el("div","bar"), f=el("div"); f.style.width=(d.progress||0)+"%"; bar.append(f); lv.append(bar,el("span","",(d.progress||0)+"%")); hero.append(lv); }
+  box.append(hero);
+  const o=d.modes.overall||{};
+  const grid=el("div","statgrid");
+  const st=(v,k,big)=>{ const s=el("div","stat"+(big?" big":"")); s.append(el("div","v",v),el("div","k",k)); grid.append(s); };
+  st(fmt(o.wins),"Wins",true); st(fmt(o.winRate,1)+"%","Win rate"); st(fmt(o.kd,2),"K/D",true); st(fmt(o.kills),"Kills");
+  st(fmt(o.matches),"Matches"); st(fmt(o.killsPerMatch,2),"Kills / match"); st(fmt(o.top10),"Top 10"); st(o.minutesPlayed!=null?fmt(o.minutesPlayed/60)+" h":"--","Time played");
+  box.append(grid);
+  const MODES=[["solo","Solo"],["duo","Duos"],["trio","Trios"],["squad","Squads"],["ltm","Other modes"]];
+  const rows=MODES.filter(([k])=>d.modes[k]);
+  if(rows.length){
+    const card=el("div","card"), t=el("table","modetbl");
+    t.innerHTML="<tr><th>Mode</th><th>Matches</th><th>Wins</th><th>Win %</th><th>Kills</th><th>K/D</th></tr>"+
+      rows.map(([k,n])=>{ const m=d.modes[k]; return `<tr><td>${n}</td><td>${fmt(m.matches)}</td><td>${fmt(m.wins)}</td><td>${fmt(m.winRate,1)}%</td><td>${fmt(m.kills)}</td><td>${fmt(m.kd,2)}</td></tr>`; }).join("");
+    card.append(el("div","label","By mode"),t); box.append(card);
+  }
+  const INP={keyboardMouse:"Keyboard & mouse",gamepad:"Controller",touch:"Touch"};
+  const ins=Object.entries(d.inputs||{});
+  if(ins.length>1){ const card=el("div","card"), t=el("table","modetbl");
+    t.innerHTML="<tr><th>Input</th><th>Matches</th><th>Wins</th><th>Win %</th><th>K/D</th></tr>"+ins.map(([k,m])=>`<tr><td>${INP[k]||k}</td><td>${fmt(m.matches)}</td><td>${fmt(m.wins)}</td><td>${fmt(m.winRate,1)}%</td><td>${fmt(m.kd,2)}</td></tr>`).join("");
+    card.append(el("div","label","By input"),t); box.append(card); }
+}
+$("fnsave").onclick=async()=>{ const body={name:$("fnname").value.trim(),platform:$("fnplat").value}; if($("fnkey").value.trim()) body.key=$("fnkey").value.trim();
+  const r=await api("/api/fortnite/settings",body); $("fnkey").value=""; fnStats={}; toast(r.ok?"Saved":"Couldn't save"); loadSettings(); };
+const _renderSettings=renderSettings; renderSettings=function(){ _renderSettings(); $("fnname").value=settings.fn_name||""; $("fnplat").value=settings.fn_platform||"epic";
+  $("fnkey").placeholder=settings.fn_key_set?"API key saved ✓ (paste a new one to change)":"API key"; };
+
+/* ---------- WEBSITES ---------- */
+let sites=[];
+async function loadSites(){ try{ sites=await api("/api/websites"); }catch(e){ return; } renderSites(); }
+function siteHost(u){ try{ return new URL(u).hostname; }catch(e){ return ""; } }
+function renderSites(){
+  const g=$("sitegrid"); g.replaceChildren();
+  sites.forEach((s,i)=>{
+    const c=el("div","site"), fav=el("div","fav"), img=new Image(); img.alt="";
+    img.src="https://www.google.com/s2/favicons?sz=128&domain="+encodeURIComponent(siteHost(s.url));
+    img.onerror=()=>fav.replaceChildren(letterTile(s.name)); fav.append(img);
+    const x=el("button","x","✕"); x.onclick=async ev=>{ ev.stopPropagation(); sites.splice(i,1); await api("/api/websites",{items:sites}); renderSites(); };
+    c.append(fav,el("div","nm",s.name),x);
+    c.onclick=async()=>{ if($("p-apps").classList.contains("editing")) return; c.classList.remove("launching"); void c.offsetWidth; c.classList.add("launching");
+      const r=await api("/api/open-url",{url:s.url}); toast(r.ok?"Opened "+s.name+" on the PC":"Couldn't open it"); };
+    g.append(c);
+  });
+  const add=el("button","site add"); add.append(el("div","fav","＋"),el("div","nm","Add website"));
+  add.onclick=async()=>{ const url=prompt("Website address (for example youtube.com):"); if(!url) return;
+    const host=siteHost(/^https?:/i.test(url)?url:"https://"+url.trim()); const def=host.replace(/^www\./,"").split(".")[0];
+    const name=prompt("Name for the button:",def?def[0].toUpperCase()+def.slice(1):""); if(!name) return;
+    const r=await api("/api/websites",{items:[...sites,{name,url:url.trim()}]}); if(r.ok){ sites=r.items; renderSites(); if(sites.length&&sites.at(-1).name!==name.trim().slice(0,40)) toast("That address didn't look right"); } };
+  g.append(add);
+}
+$("appseg").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ $("sitegrid").style.display=b.dataset.src==="sites"?"grid":"none";
+  if(b.dataset.src==="sites"){ $("editbtn").style.display=""; loadSites(); } }));
+
+/* ---------- MIC + AUDIO DEVICES ---------- */
+let micMuted=null;
+function renderMic(m){
+  if(!m){ return; }
+  micMuted=m.muted; const b=$("micbtn"); b.classList.toggle("muted",!!m.muted);
+  $("mictxt").textContent=!m.has?"No microphone found":m.muted?"Mic is MUTED":"Mic is on";
+  $("micsub").textContent=!m.has?"Plug one in on the PC":m.muted?"Tap to unmute":"Tap to mute every microphone";
+}
+$("micbtn").onclick=async()=>{ const want=!micMuted; renderMic({has:true,muted:want});
+  try{ const r=await api("/api/mic",{muted:want}); if(!r.ok) toast("Couldn't change the mic"); renderMic(r.mic); }catch(e){ toast("PC not reachable"); } };
+setInterval(async()=>{ if(page!=="ctrl") return; try{ const s=await (await fetch("/api/state",{cache:"no-store"})).json(); renderMic(s.mic); }catch(e){} },2000);
+async function loadAudioDevs(){
+  let d; try{ d=await api("/api/audio/devices"); }catch(e){ return; }
+  const outs=$("outdevs"), ins=$("indevs");
+  if(d.unavailable){ outs.replaceChildren(el("div","hintline wrap","Device switching needs pycaw — run:  py -m pip install -U pycaw comtypes")); ins.replaceChildren(); $("micbtn").style.display="none"; return; }
+  $("micbtn").style.display=""; renderMic({has:d.has_mic,muted:d.mic_muted});
+  const draw=(box,list,emoji)=>{ box.replaceChildren();
+    if(!list.length){ box.append(el("div","hintline","None found")); return; }
+    for(const dv of list){ const b=el("button","dev"+(dv.default?" on":"")); b.append(el("span","e",emoji(dv.name)),el("span","",dv.name)); if(dv.default) b.append(el("b","","IN USE"));
+      b.onclick=async()=>{ if(dv.default) return; const r=await api("/api/audio/default",{id:dv.id}); toast(r.ok?"Switched to "+dv.name:"Windows didn't allow that"); loadAudioDevs(); };
+      box.append(b); } };
+  const outEmoji=n=>/head|earphone|airpods|buds|arctis|hyperx|cloud|kraken/i.test(n)?"🎧":/tv|hdmi|display|monitor|nvidia|lg|samsung/i.test(n)?"📺":"🔊";
+  draw(outs,d.outputs,outEmoji); draw(ins,d.inputs,()=>"🎙️");
+}
+
+/* ---------- RESOLUTION / REFRESH + WALLPAPER ---------- */
+let modeT=null;
+async function loadModes(){
+  let d; try{ d=await api("/api/display/modes"); }catch(e){ return; }
+  const box=$("modebox"); box.replaceChildren();
+  for(const s of d.screens){
+    const row=el("div","moderow"); row.append(el("div","nm",s.name+(s.primary?" ★":"")+` — now ${s.w}×${s.h} @ ${s.hz} Hz`));
+    const rs=el("select","selbox"), hs=el("select","selbox");
+    s.modes.forEach((m,i)=>{ const o=document.createElement("option"); o.value=i; o.textContent=`${m.w} × ${m.h}`; if(m.w===s.w&&m.h===s.h) o.selected=true; rs.append(o); });
+    const fillHz=()=>{ const m=s.modes[+rs.value]; hs.replaceChildren(); (m?m.hz:[]).forEach(h=>{ const o=document.createElement("option"); o.value=h; o.textContent=h+" Hz"; if(h===s.hz) o.selected=true; hs.append(o); }); };
+    rs.onchange=fillHz; fillHz();
+    const ap=el("button","btn primary","Apply");
+    ap.onclick=async()=>{ const m=s.modes[+rs.value]; if(!m) return; if(m.w===s.w&&m.h===s.h&&+hs.value===s.hz) return toast("That's already the setting");
+      const r=await api("/api/display/mode",{i:s.i,w:m.w,h:m.h,hz:+hs.value}); toast(r.message||"Done"); if(r.ok) modePending(15); };
+    row.append(rs,hs,ap); box.append(row);
+  }
+  if(!d.screens.length) box.append(el("div","hintline","Not available on this PC."));
+  if(d.pending) modePending(d.pending);
+}
+function modePending(sec){
+  clearInterval(modeT); $("modepend").classList.add("show"); let left=sec;
+  const upd=()=>{ $("modetxt").textContent=`Keep these settings? Changing back in ${left}s`; if(left--<=0){ clearInterval(modeT); $("modepend").classList.remove("show"); loadModes(); } };
+  upd(); modeT=setInterval(upd,1000);
+}
+$("modekeep").onclick=async()=>{ clearInterval(modeT); $("modepend").classList.remove("show"); await api("/api/display/keep",{}); toast("Kept"); loadModes(); };
+$("moderevert").onclick=async()=>{ clearInterval(modeT); $("modepend").classList.remove("show"); await api("/api/display/revert",{}); toast("Changed back"); setTimeout(loadModes,800); };
+async function loadWalls(){
+  let d; try{ d=await api("/api/wallpapers"); }catch(e){ return; }
+  const row=$("wallrow"); row.replaceChildren();
+  const add=el("button","wall add","＋"); add.title="Pick a photo from the tablet"; add.onclick=()=>$("wallinput").click(); row.append(add);
+  for(const w of d.items){ const b=el("button","wall"+(w.current?" on":"")); b.style.backgroundImage=`url("/api/wallpaper/img?name=${encodeURIComponent(w.name)}")`;
+    b.onclick=async()=>{ const r=await api("/api/wallpaper/set",{name:w.name}); toast(r.ok?"Wallpaper changed":"Couldn't set it"); loadWalls(); }; row.append(b); }
+  if(!d.items.length) row.append(el("div","hintline","Tap ＋ to send a photo from the tablet and make it the PC wallpaper."));
+}
+$("wallinput").onchange=()=>{ const f=$("wallinput").files[0]; if(!f) return; toast("Sending "+f.name+"…");
+  const x=new XMLHttpRequest(); x.open("POST","/api/wallpaper/upload?name="+encodeURIComponent(f.name));
+  x.onload=()=>{ let r={}; try{ r=JSON.parse(x.responseText); }catch(e){} toast(r.applied?"Wallpaper changed":(r.message||"Couldn't set it")); $("wallinput").value=""; loadWalls(); };
+  x.onerror=()=>toast("Upload failed"); x.send(f); };
+
+/* ---------- SPEED TEST ---------- */
+let stT=null;
+function stVal(id,v){ $(id).querySelector(".v").firstChild.textContent=v==null?"--":v; }
+function renderSpeed(d){
+  stVal("stping",d.ping); stVal("stdown",d.phase==="down"&&d.running?(d.live??"…"):d.down); stVal("stup",d.phase==="up"&&d.running?(d.live??"…"):d.up);
+  ["stping","stdown","stup"].forEach(id=>$(id).classList.toggle("act",d.running&&{stping:"ping",stdown:"down",stup:"up"}[id]===d.phase));
+  $("stbtn").disabled=d.running; $("stbtn").textContent=d.running?({ping:"PING",down:"DOWN",up:"UP"}[d.phase]||"…"):(d.down!=null?"AGAIN":"GO");
+  const ph={ping:0,down:1,up:2}[d.phase]; $("stprog").firstElementChild.style.width=d.running?(((ph??0)+(d.progress||0))/3*100)+"%":(d.down!=null?"100%":"0");
+  if(d.error) toast(d.error);
+  const h=$("sthist"); h.replaceChildren();
+  (d.history||[]).slice(0,6).forEach(x=>{ const s=el("span"); s.innerHTML=`${new Date(x.at*1000).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}: <b>↓${x.down}</b> <b>↑${x.up}</b> Mbps · ${x.ping} ms`; h.append(s); });
+}
+async function loadSpeed(){ let d; try{ d=await api("/api/speedtest"); }catch(e){ return; } renderSpeed(d); if(d.running) watchSpeed(); }
+function watchSpeed(){ clearInterval(stT); stT=setInterval(async()=>{ let d; try{ d=await api("/api/speedtest"); }catch(e){ return; } renderSpeed(d); if(!d.running) clearInterval(stT); },400); }
+$("stbtn").onclick=async()=>{ const r=await api("/api/speedtest/start",{}); if(!r.ok) toast("A test is already running"); watchSpeed(); };
 </script>
 </body>
 </html>

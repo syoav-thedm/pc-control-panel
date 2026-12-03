@@ -1,16 +1,6 @@
 """
-PC Control Panel (Desk Companion v4) - run this on your Windows PC, open the address it prints on your tablet.
-
-Tabs on the tablet:
-  Home     - clock, GPU load/temp, RAM, now playing (Spotify) with media + volume buttons
-  Apps     - launch any shortcut from your Desktop (games, Steam, Discord...)
-  Controls - lock / sleep / restart / shut down, PC screenshot, volume mixer per app
-  Running  - see open windows and close (or force-close) them
-  Touchpad - move the mouse, click, scroll and type on the PC
-  Share    - send text/links/photos to the PC, get the PC clipboard and files
-  Deck     - your own hotkey buttons (Discord mute, Game Bar, any key combo, links, apps)
-  Live     - watch your PC screen on the tablet, tap to click
-  Play     - how long you played each game, with an optional break reminder
+PC Control Panel v8 - run this on your Windows PC, open the address it prints on your tablet.
+See README.md for the full list of tabs and features.
 
 Only uses Python's built-in modules plus psutil, pycaw and comtypes
 (pycaw/comtypes are plain Python, so Smart App Control doesn't block them).
@@ -30,6 +20,7 @@ import subprocess
 import threading
 import time
 import urllib.parse
+import urllib.error
 import urllib.request
 import zlib
 import collections
@@ -64,7 +55,7 @@ IS_WIN = os.name == "nt"
 CREATE_NO_WINDOW = 0x08000000
 
 state = {"gpu": None, "ram": None, "cpu": None, "fps": None, "media": None, "power": None, "play": None,
-         "net": None, "discord": None}
+         "net": None, "discord": None, "mic": None}
 lock = threading.Lock()
 
 # =========================================================================== Win32 setup
@@ -1931,7 +1922,9 @@ def public_settings():
             "clock24": config.get("clock24", True), "rgb_anim": config.get("rgb_anim", True),
             "autostart": autostart_get() if IS_WIN else False,
             "discord_app": bool(config["discord"].get("client_id")),
-            "ping_targets": config["ping_targets"]}
+            "ping_targets": config["ping_targets"],
+            "fn_name": config.get("fn_name", ""), "fn_platform": config.get("fn_platform", "epic"),
+            "fn_key_set": bool(config.get("fn_key"))}
 
 # =========================================================================== soundboard
 
@@ -2365,6 +2358,959 @@ def cliphist_loop():
 
 # =========================================================================== web server
 
+# =========================================================================== v8: audio devices + mic mute
+
+AUDIO_DEV_OK = False
+if HAVE_AUDIO:
+    try:
+        from comtypes import COMMETHOD, IUnknown, GUID as _CGUID
+        from pycaw.pycaw import IMMDeviceEnumerator
+
+        _CLSID_MMDevEnum = _CGUID("{BCDE0395-E52F-467C-8E3D-C4579291692E}")
+        _CLSID_PolicyConfig = _CGUID("{870af99c-171d-4f9e-af0d-e63df40c2bc9}")
+
+        class _IPolicyConfig(IUnknown):  # undocumented, used by every "switch audio device" tool
+            _iid_ = _CGUID("{f8679f50-850a-41cf-9c72-430f290290c8}")
+            _methods_ = [COMMETHOD([], ctypes.HRESULT, f"Unused{i}") for i in range(1, 11)] + [
+                COMMETHOD([], ctypes.HRESULT, "SetDefaultEndpoint",
+                          (["in"], ctypes.c_wchar_p, "devId"), (["in"], ctypes.c_ulong, "role")),
+                COMMETHOD([], ctypes.HRESULT, "SetEndpointVisibility",
+                          (["in"], ctypes.c_wchar_p, "devId"), (["in"], ctypes.c_int, "visible"))]
+        AUDIO_DEV_OK = True
+    except Exception as _e:
+        print("Audio device switching unavailable:", _e)
+
+
+def _devenum():
+    return comtypes.CoCreateInstance(_CLSID_MMDevEnum, IMMDeviceEnumerator, comtypes.CLSCTX_INPROC_SERVER)
+
+
+def _dev_name(dev):
+    try:
+        return AudioUtilities.CreateDevice(dev).FriendlyName or "Audio device"
+    except Exception:
+        return "Audio device"
+
+
+def _vol_iface(dev):
+    iface = dev.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
+    return ctypes.cast(iface, ctypes.POINTER(IAudioEndpointVolume))
+
+
+def _audio_devices():
+    en = _devenum()
+    out = {}
+    for flow, key in ((0, "outputs"), (1, "inputs")):
+        try:
+            default = en.GetDefaultAudioEndpoint(flow, 0).GetId()
+        except Exception:
+            default = None
+        coll = en.EnumAudioEndpoints(flow, 1)  # active devices only
+        lst = []
+        for i in range(coll.GetCount()):
+            dev = coll.Item(i)
+            did = dev.GetId()
+            item = {"id": did, "name": _dev_name(dev), "default": did == default}
+            if flow == 1:
+                try:
+                    item["muted"] = bool(_vol_iface(dev).GetMute())
+                except Exception:
+                    item["muted"] = None
+            lst.append(item)
+        out[key] = sorted(lst, key=lambda d: (not d["default"], d["name"].lower()))
+    mics = [d for d in out["inputs"] if d.get("muted") is not None]
+    out["mic_muted"] = bool(mics) and all(d["muted"] for d in mics)
+    out["has_mic"] = bool(mics)
+    return out
+
+
+def _audio_set_default(dev_id):
+    en = _devenum()
+    ids = set()
+    for flow in (0, 1):
+        coll = en.EnumAudioEndpoints(flow, 1)
+        ids |= {coll.Item(i).GetId() for i in range(coll.GetCount())}
+    if dev_id not in ids:
+        return False
+    pc = comtypes.CoCreateInstance(_CLSID_PolicyConfig, _IPolicyConfig, comtypes.CLSCTX_ALL)
+    for role in (0, 1, 2):  # console, multimedia, communications
+        pc.SetDefaultEndpoint(dev_id, role)
+    return True
+
+
+def _mic_mute(on):
+    coll = _devenum().EnumAudioEndpoints(1, 1)
+    n = 0
+    for i in range(coll.GetCount()):
+        try:
+            _vol_iface(coll.Item(i)).SetMute(1 if on else 0, None)
+            n += 1
+        except Exception:
+            pass
+    return n > 0
+
+
+def _mic_state():
+    coll = _devenum().EnumAudioEndpoints(1, 1)
+    vals = []
+    for i in range(coll.GetCount()):
+        try:
+            vals.append(bool(_vol_iface(coll.Item(i)).GetMute()))
+        except Exception:
+            pass
+    return {"has": bool(vals), "muted": bool(vals) and all(vals)}
+
+
+def mic_loop():
+    while True:
+        try:
+            m = audio_call(_mic_state)
+            with lock:
+                state["mic"] = m
+        except Exception:
+            pass
+        time.sleep(2)
+
+# =========================================================================== v8: Fortnite stats
+
+_fn_stats_cache = {}
+
+
+def fortnite_stats(window):
+    name, key = config.get("fn_name") or "", config.get("fn_key") or ""
+    if not name or not key:
+        return {"setup": True}
+    window = "season" if window == "season" else "lifetime"
+    plat = config.get("fn_platform", "epic")
+    ck = (name.lower(), plat, window)
+    hit = _fn_stats_cache.get(ck)
+    if hit and time.time() - hit[0] < 120:
+        return hit[1]
+    url = f"https://fortnite-api.com/v2/stats/br/v2?name={quote(name)}&accountType={plat}&timeWindow={window}"
+    req = urllib.request.Request(url, headers={"Authorization": key, "User-Agent": "Mozilla/5.0 pc-control-panel"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            d = json.load(r)["data"]
+    except urllib.error.HTTPError as e:
+        msgs = {401: "The API key isn't valid. Copy it again from dashboard.fortnite-api.com.",
+                403: "Your stats are private. In Fortnite: Settings → Account and Privacy → turn on "
+                     "\"Show on Career Leaderboard\", then wait a few minutes.",
+                404: f"No Fortnite player called \"{name}\" ({plat}). Check the name and platform in Settings."}
+        return {"error": msgs.get(e.code, f"Fortnite API error {e.code}")}
+    except Exception as e:
+        return {"error": f"Couldn't reach fortnite-api.com ({e})"}
+    keys = ("wins", "winRate", "kills", "kd", "matches", "top3", "top5", "top6", "top10", "top12", "top25",
+            "killsPerMatch", "deaths", "minutesPlayed", "playersOutlived", "lastModified")
+    modes = {}
+    allstats = (d.get("stats") or {}).get("all") or {}
+    for mode in ("overall", "solo", "duo", "trio", "squad", "ltm"):
+        m = allstats.get(mode)
+        if m:
+            modes[mode] = {k: m.get(k) for k in keys}
+    inputs = {}
+    for inp in ("keyboardMouse", "gamepad", "touch"):
+        m = ((d.get("stats") or {}).get(inp) or {}).get("overall")
+        if m:
+            inputs[inp] = {k: m.get(k) for k in ("wins", "kd", "matches", "winRate")}
+    bp = d.get("battlePass") or {}
+    res = {"name": (d.get("account") or {}).get("name", name), "level": bp.get("level"),
+           "progress": bp.get("progress"), "modes": modes, "inputs": inputs, "window": window}
+    _fn_stats_cache[ck] = (time.time(), res)
+    return res
+
+# =========================================================================== v8: game news
+
+_news_cache = {"t": 0, "items": []}
+
+
+def _strip_html(s):
+    s = re.sub(r"\[/?[a-z0-9*]+[^\]]*\]", " ", s or "", flags=re.I)  # Steam BBCode
+    s = re.sub(r"<[^>]+>", " ", s)
+    s = re.sub(r"\{STEAM_CLAN_IMAGE\}\S*", " ", s)
+    s = s.replace("&amp;", "&").replace("&quot;", '"').replace("&#39;", "'").replace("&nbsp;", " ")
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _clip(s, n=260):
+    s = _strip_html(s)
+    return s if len(s) <= n else s[:n].rsplit(" ", 1)[0] + "…"
+
+
+def _news_fortnite():
+    d = _get_json("https://fortnite-api.com/v2/news/br")["data"]
+    return [{"src": "fortnite", "game": "Fortnite", "title": m.get("title") or "", "text": _clip(m.get("body")),
+             "image": m.get("tileImage") or m.get("image"), "url": "https://www.fortnite.com/news",
+             "date": d.get("date")} for m in (d.get("motds") or [])[:8]]
+
+
+def _news_minecraft():
+    out = []
+    base = "https://launchercontent.mojang.com"
+    try:
+        for e in _get_json(base + "/v2/news.json")["entries"]:
+            if e.get("category") != "Minecraft: Java Edition":
+                continue
+            img = (e.get("newsPageImage") or e.get("playPageImage") or {}).get("url")
+            out.append({"src": "minecraft", "game": "Minecraft", "title": e.get("title", ""), "text": _clip(e.get("text")),
+                        "image": base + img if img else None, "url": e.get("readMoreLink") or "https://www.minecraft.net",
+                        "date": e.get("date")})
+            if len(out) >= 6:
+                break
+    except Exception as e:
+        print("minecraft news:", e)
+    try:
+        notes = _get_json(base + "/v2/javaPatchNotes.json")["entries"][:5]
+        for e in notes:
+            slug = re.sub(r"[^a-z0-9]+", "-", e.get("title", "").lower()).strip("-")
+            img = (e.get("image") or {}).get("url")
+            out.append({"src": "minecraft", "game": "Minecraft", "tag": "Release" if e.get("type") == "release" else "Snapshot",
+                        "title": e.get("title", ""), "text": _clip(e.get("shortText")),
+                        "image": base + img if img else None, "url": f"https://www.minecraft.net/en-us/article/{slug}",
+                        "date": e.get("date")})
+    except Exception as e:
+        print("minecraft patch notes:", e)
+    return out
+
+
+def _news_steam():
+    out = []
+    games = [g for g in (steam_games() if IS_WIN else []) if g["last"]][:6]
+
+    def one(g):
+        u = (f"https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid={g['appid']}&count=3&maxlength=600"
+             "&feeds=steam_community_announcements&format=json")
+        items = (_get_json(u).get("appnews") or {}).get("newsitems") or []
+        return [{"src": "steam", "game": g["name"], "appid": g["appid"], "title": it.get("title", ""),
+                 "text": _clip(it.get("contents")),
+                 "image": f"https://cdn.cloudflare.steamstatic.com/steam/apps/{g['appid']}/header.jpg",
+                 "url": it.get("url"), "date": dt.datetime.fromtimestamp(it.get("date", 0), dt.timezone.utc).isoformat()}
+                for it in items]
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        for fut in [ex.submit(one, g) for g in games]:
+            try:
+                out += fut.result(timeout=30)
+            except Exception as e:
+                print("steam news:", e)
+    return out
+
+
+def game_news(force=False):
+    if not force and time.time() - _news_cache["t"] < 20 * 60 and _news_cache["items"]:
+        return _news_cache
+    items, errors = [], []
+    with ThreadPoolExecutor(max_workers=3) as ex:
+        futs = {name: ex.submit(fn) for name, fn in (("Fortnite", _news_fortnite), ("Minecraft", _news_minecraft),
+                                                       ("Steam", _news_steam))}
+        for name, f in futs.items():
+            try:
+                items += f.result(timeout=40)
+            except Exception as e:
+                errors.append(name)
+                print("news", name, e)
+    items = [i for i in items if i.get("title")]
+    items.sort(key=lambda i: str(i.get("date") or ""), reverse=True)
+    _news_cache.update(t=time.time(), items=items, errors=errors)
+    return _news_cache
+
+# =========================================================================== v8: file browser
+
+FILE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif",
+              ".webp": "image/webp", ".bmp": "image/bmp", ".mp4": "video/mp4", ".webm": "video/webm",
+              ".mp3": "audio/mpeg", ".wav": "audio/wav", ".m4a": "audio/mp4", ".ogg": "audio/ogg",
+              ".pdf": "application/pdf", ".txt": "text/plain; charset=utf-8", ".log": "text/plain; charset=utf-8",
+              ".json": "text/plain; charset=utf-8", ".md": "text/plain; charset=utf-8", ".csv": "text/plain; charset=utf-8",
+              ".py": "text/plain; charset=utf-8", ".java": "text/plain; charset=utf-8", ".ini": "text/plain; charset=utf-8"}
+
+
+def _vol_label(root):
+    if not IS_WIN:
+        return ""
+    buf = ctypes.create_unicode_buffer(261)
+    try:
+        if kernel32.GetVolumeInformationW(ctypes.c_wchar_p(root), buf, 261, None, None, None, None, 0):
+            return buf.value
+    except Exception:
+        pass
+    return ""
+
+
+def fs_roots():
+    drives = []
+    for part in psutil.disk_partitions(all=False):
+        try:
+            u = psutil.disk_usage(part.mountpoint)
+        except Exception:
+            continue
+        drives.append({"path": part.mountpoint, "label": _vol_label(part.mountpoint),
+                       "total": u.total, "free": u.free, "used_pct": round(u.percent)})
+    places = []
+    if IS_WIN:
+        for name, csidl in (("Desktop", 0x10), ("Documents", 0x05), ("Pictures", 0x27), ("Videos", 0x0E), ("Music", 0x0D)):
+            places.append({"name": name, "path": special_folder(csidl)})
+        places.insert(1, {"name": "Downloads", "path": str(Path.home() / "Downloads")})
+    else:
+        places.append({"name": "Home", "path": str(Path.home())})
+    places.append({"name": "Share folder", "path": str(share_dir())})
+    return {"drives": drives, "places": [p for p in places if p["path"] and os.path.isdir(p["path"])]}
+
+
+def fs_list(path, hidden=False):
+    p = Path(path)
+    if not p.is_absolute() or not p.is_dir():
+        return {"error": "That folder doesn't exist"}
+    entries, total = [], 0
+    try:
+        it = os.scandir(p)
+    except PermissionError:
+        return {"error": "Windows doesn't allow opening this folder"}
+    with it:
+        for e in it:
+            total += 1
+            try:
+                st = e.stat()
+                attrs = getattr(st, "st_file_attributes", 0)
+                if not hidden and (attrs & 0x6 or e.name.startswith(("$", "."))):  # hidden / system
+                    continue
+                isdir = e.is_dir()
+                entries.append({"name": e.name, "dir": isdir, "size": None if isdir else st.st_size,
+                                "mtime": int(st.st_mtime), "ext": "" if isdir else os.path.splitext(e.name)[1].lower()})
+            except OSError:
+                continue
+            if len(entries) >= 3000:
+                break
+    entries.sort(key=lambda x: (not x["dir"], x["name"].lower()))
+    parent = str(p.parent) if p.parent != p else ""
+    return {"path": str(p), "parent": parent, "entries": entries, "hidden_count": total - len(entries),
+            "capped": len(entries) >= 3000}
+
+
+def fs_file(path):
+    p = Path(path or "")
+    return p if p.is_absolute() and p.is_file() else None
+
+# =========================================================================== v8: window manager
+
+if IS_WIN:
+    _sig(user32.IsIconic, [H], W.BOOL)
+    _sig(user32.IsZoomed, [H], W.BOOL)
+    _sig(user32.ShowWindow, [H, ctypes.c_int], W.BOOL)
+    _sig(user32.BringWindowToTop, [H], W.BOOL)
+    _sig(user32.SetForegroundWindow, [H], W.BOOL)
+    _sig(user32.AttachThreadInput, [W.DWORD, W.DWORD, W.BOOL], W.BOOL)
+    _sig(user32.SetWindowPos, [H, H, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_uint], W.BOOL)
+    _sig(kernel32.GetCurrentThreadId, [], W.DWORD)
+
+
+def _monitor_rects():
+    out = []
+    for hmon, dev, primary, _x in _hmonitors():
+        mi = MONITORINFO()
+        mi.cbSize = ctypes.sizeof(MONITORINFO)
+        user32.GetMonitorInfoW(H(hmon), ctypes.byref(mi))
+        w = mi.rcWork
+        out.append((hmon, (w.left, w.top, w.right, w.bottom), primary))
+    return out
+
+
+def windows_full():
+    wins = list_windows()
+    mons = _monitor_rects()
+    fg = user32.GetForegroundWindow()
+    for w in wins:
+        h = H(w["hwnd"])
+        w["min"] = bool(user32.IsIconic(h))
+        w["max"] = bool(user32.IsZoomed(h))
+        w["fg"] = (fg or 0) == w["hwnd"]
+        hm = user32.MonitorFromWindow(h, 2)
+        w["mon"] = next((i for i, m in enumerate(mons) if m[0] == hm), 0)
+    return {"windows": wins, "monitors": len(mons)}
+
+
+def _focus(hwnd):
+    h = H(hwnd)
+    if user32.IsIconic(h):
+        user32.ShowWindow(h, 9)  # SW_RESTORE
+    fg = user32.GetForegroundWindow()
+    cur = kernel32.GetCurrentThreadId()
+    other = user32.GetWindowThreadProcessId(H(fg), None) if fg else 0
+    if other and other != cur:
+        user32.AttachThreadInput(cur, other, True)
+    user32.BringWindowToTop(h)
+    user32.SetForegroundWindow(h)
+    if other and other != cur:
+        user32.AttachThreadInput(cur, other, False)
+    if user32.GetForegroundWindow() != hwnd:  # Windows refused - a tap of Alt makes it allow it
+        _send_inputs([_key(0x12), _key(0x12, up=True)])
+        user32.SetForegroundWindow(h)
+
+
+def _move_to_monitor(hwnd, to):
+    mons = _monitor_rects()
+    if not 0 <= to < len(mons):
+        return False
+    h = H(hwnd)
+    hm = user32.MonitorFromWindow(h, 2)
+    src = next((m[1] for m in mons if m[0] == hm), mons[0][1])
+    dst = mons[to][1]
+    was_max = bool(user32.IsZoomed(h))
+    if was_max or user32.IsIconic(h):
+        user32.ShowWindow(h, 9)
+    r = RECT()
+    user32.GetWindowRect(h, ctypes.byref(r))
+    w, ht = r.right - r.left, r.bottom - r.top
+    dw, dh = dst[2] - dst[0], dst[3] - dst[1]
+    w, ht = min(w, dw), min(ht, dh)
+    fx = (r.left - src[0]) / max(1, (src[2] - src[0]) - w)
+    fy = (r.top - src[1]) / max(1, (src[3] - src[1]) - ht)
+    nx = dst[0] + int(min(max(fx, 0), 1) * (dw - w))
+    ny = dst[1] + int(min(max(fy, 0), 1) * (dh - ht))
+    user32.SetWindowPos(h, None, nx, ny, w, ht, 0x0004 | 0x0010)  # NOZORDER | NOACTIVATE
+    if was_max:
+        user32.ShowWindow(h, 3)
+    return True
+
+
+def window_action(hwnd, action, to=0):
+    if not user32.IsWindow(H(hwnd)):
+        return False, "That window is gone - refresh"
+    if action == "focus":
+        _focus(hwnd)
+        return True, "Brought to front"
+    if action in ("min", "max", "restore"):
+        user32.ShowWindow(H(hwnd), {"min": 6, "max": 3, "restore": 9}[action])
+        return True, "Done"
+    if action == "monitor":
+        return (_move_to_monitor(hwnd, int(to)), f"Moved to screen {int(to) + 1}")
+    return False, "Unknown action"
+
+# =========================================================================== v8: process manager
+
+def processes():
+    ncpu = psutil.cpu_count() or 1
+    me = os.getpid()
+    groups = {}
+    for p in psutil.process_iter(["name", "exe", "memory_info"]):
+        if p.pid in (0, 4):
+            continue
+        try:
+            cpu = p.cpu_percent(None) / ncpu
+        except Exception:
+            cpu = 0.0
+        name = p.info.get("name") or "?"
+        mi = p.info.get("memory_info")
+        g = groups.get(name.lower())
+        if g is None:
+            exe = p.info.get("exe")
+            g = groups[name.lower()] = {"name": name, "label": re.sub(r"\.exe$", "", name, flags=re.I), "count": 0,
+                                        "cpu": 0.0, "mem": 0, "icon": register_icon(exe) if exe else None,
+                                        "protected": name.lower() in PROTECTED, "self": False}
+        g["count"] += 1
+        g["cpu"] += cpu
+        g["mem"] += mi.rss if mi else 0
+        if p.pid == me:
+            g["self"] = True
+    out = []
+    for g in groups.values():
+        g["cpu"] = round(g["cpu"], 1)
+        g["mem_mb"] = round(g.pop("mem") / 1024 ** 2)
+        out.append(g)
+    vm = psutil.virtual_memory()
+    return {"procs": out, "cpu": psutil.cpu_percent(None), "ram_pct": vm.percent,
+            "ram_total_mb": round(vm.total / 1024 ** 2)}
+
+
+def kill_process(name):
+    low = str(name).lower()
+    if low in PROTECTED:
+        return False, "That's a Windows system process - not ending it"
+    me, n = os.getpid(), 0
+    for p in psutil.process_iter(["name"]):
+        if (p.info.get("name") or "").lower() == low and p.pid != me:
+            try:
+                p.kill()
+                n += 1
+            except Exception:
+                pass
+    return n > 0, (f"Ended {n} process" + ("es" if n != 1 else "")) if n else "Couldn't end it (it may need admin rights)"
+
+# =========================================================================== v8: display modes + wallpaper
+
+if IS_WIN:
+    class DEVMODEW(ctypes.Structure):
+        _fields_ = [("dmDeviceName", W.WCHAR * 32), ("dmSpecVersion", W.WORD), ("dmDriverVersion", W.WORD),
+                    ("dmSize", W.WORD), ("dmDriverExtra", W.WORD), ("dmFields", W.DWORD),
+                    ("dmPositionX", W.LONG), ("dmPositionY", W.LONG), ("dmDisplayOrientation", W.DWORD),
+                    ("dmDisplayFixedOutput", W.DWORD), ("dmColor", ctypes.c_short), ("dmDuplex", ctypes.c_short),
+                    ("dmYResolution", ctypes.c_short), ("dmTTOption", ctypes.c_short), ("dmCollate", ctypes.c_short),
+                    ("dmFormName", W.WCHAR * 32), ("dmLogPixels", W.WORD), ("dmBitsPerPel", W.DWORD),
+                    ("dmPelsWidth", W.DWORD), ("dmPelsHeight", W.DWORD), ("dmDisplayFlags", W.DWORD),
+                    ("dmDisplayFrequency", W.DWORD), ("dmICMMethod", W.DWORD), ("dmICMIntent", W.DWORD),
+                    ("dmMediaType", W.DWORD), ("dmDitherType", W.DWORD), ("dmReserved1", W.DWORD),
+                    ("dmReserved2", W.DWORD), ("dmPanningWidth", W.DWORD), ("dmPanningHeight", W.DWORD)]
+
+    _sig(user32.EnumDisplaySettingsW, [W.LPCWSTR, W.DWORD, ctypes.POINTER(DEVMODEW)], W.BOOL)
+    _sig(user32.ChangeDisplaySettingsExW, [W.LPCWSTR, ctypes.POINTER(DEVMODEW), H, W.DWORD, ctypes.c_void_p], W.LONG)
+
+_mode_revert = {"timer": None, "dev": None, "old": None, "until": 0}
+
+
+def _devmode(dev, idx):
+    dm = DEVMODEW()
+    dm.dmSize = ctypes.sizeof(DEVMODEW)
+    return dm if user32.EnumDisplaySettingsW(dev, idx, ctypes.byref(dm)) else None
+
+
+def display_modes():
+    out = []
+    names = {}
+    try:
+        names = {d["i"]: d["name"] for d in _displays_read()}
+    except Exception:
+        pass
+    for i, (_hmon, dev, primary, _x) in enumerate(_hmonitors()):
+        cur = _devmode(dev, 0xFFFFFFFF)  # ENUM_CURRENT_SETTINGS
+        if not cur:
+            continue
+        modes, j = {}, 0
+        while j < 2000:
+            dm = _devmode(dev, j)
+            if not dm:
+                break
+            j += 1
+            if dm.dmBitsPerPel >= 24 and dm.dmPelsWidth >= 800:
+                modes.setdefault((dm.dmPelsWidth, dm.dmPelsHeight), set()).add(dm.dmDisplayFrequency)
+        res = [{"w": w, "h": h, "hz": sorted(hz, reverse=True)}
+               for (w, h), hz in sorted(modes.items(), key=lambda kv: (-kv[0][0] * kv[0][1], -kv[0][0]))]
+        out.append({"i": i, "name": names.get(i) or f"Screen {i + 1}", "primary": primary,
+                    "w": cur.dmPelsWidth, "h": cur.dmPelsHeight, "hz": cur.dmDisplayFrequency, "modes": res})
+    pend = None
+    if _mode_revert["timer"] and _mode_revert["until"] > time.time():
+        pend = round(_mode_revert["until"] - time.time())
+    return {"screens": out, "pending": pend}
+
+
+def _apply_mode(dev, w, h, hz, test=False):
+    dm = DEVMODEW()
+    dm.dmSize = ctypes.sizeof(DEVMODEW)
+    dm.dmPelsWidth, dm.dmPelsHeight, dm.dmDisplayFrequency = int(w), int(h), int(hz)
+    dm.dmFields = 0x80000 | 0x100000 | 0x400000  # width, height, frequency
+    return user32.ChangeDisplaySettingsExW(dev, ctypes.byref(dm), None, 0x2 if test else 0x1, None)  # CDS_TEST / UPDATEREGISTRY
+
+
+def _revert_mode():
+    if _mode_revert["old"]:
+        dev, (w, h, hz) = _mode_revert["dev"], _mode_revert["old"]
+        _apply_mode(dev, w, h, hz)
+        print("Screen settings were not kept - changed back.")
+    _mode_revert.update(timer=None, old=None, dev=None, until=0)
+
+
+def set_display_mode(i, w, h, hz):
+    mons = _hmonitors()
+    if not 0 <= int(i) < len(mons):
+        return False, "No such screen"
+    dev = mons[int(i)][1]
+    ok_modes = next((s["modes"] for s in display_modes()["screens"] if s["i"] == int(i)), [])
+    if not any(m["w"] == int(w) and m["h"] == int(h) and int(hz) in m["hz"] for m in ok_modes):
+        return False, "That screen doesn't support this setting"
+    cur = _devmode(dev, 0xFFFFFFFF)
+    if _mode_revert["timer"]:
+        _mode_revert["timer"].cancel()
+    else:
+        _mode_revert["old"] = (cur.dmPelsWidth, cur.dmPelsHeight, cur.dmDisplayFrequency)
+    _mode_revert["dev"] = dev
+    if _apply_mode(dev, w, h, hz, test=True) != 0:
+        return False, "Windows says this setting won't work"
+    r = _apply_mode(dev, w, h, hz)
+    if r != 0:
+        return False, "Windows couldn't change it" + (" (needs a restart)" if r == 1 else "")
+    t = threading.Timer(15, _revert_mode)
+    t.daemon = True
+    _mode_revert.update(timer=t, until=time.time() + 15)
+    t.start()
+    return True, "Changed - tap Keep within 15 seconds or it changes back"
+
+
+def keep_display_mode():
+    if _mode_revert["timer"]:
+        _mode_revert["timer"].cancel()
+    _mode_revert.update(timer=None, old=None, dev=None, until=0)
+    return True
+
+
+def revert_display_mode_now():
+    if _mode_revert["timer"]:
+        _mode_revert["timer"].cancel()
+        _revert_mode()
+    return True
+
+
+IMG_EXT = {".jpg", ".jpeg", ".png", ".bmp", ".webp", ".gif"}
+
+
+def wallpaper_dir():
+    d = Path(special_folder(0x27) if IS_WIN else Path.home()) / "Desk Companion" / "Wallpapers"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def wallpaper_current():
+    if not IS_WIN:
+        return ""
+    buf = ctypes.create_unicode_buffer(520)
+    user32.SystemParametersInfoW(0x73, 520, buf, 0)  # SPI_GETDESKWALLPAPER
+    return buf.value
+
+
+def wallpapers():
+    cur = wallpaper_current().lower()
+    files = sorted((f for f in wallpaper_dir().iterdir() if f.suffix.lower() in IMG_EXT),
+                   key=lambda f: f.stat().st_mtime, reverse=True)[:16]
+    return {"items": [{"name": f.name, "current": str(f).lower() == cur} for f in files]}
+
+
+def set_wallpaper(name):
+    f = wallpaper_dir() / Path(str(name)).name
+    if not f.is_file() or f.suffix.lower() not in IMG_EXT:
+        return False
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Control Panel\Desktop", 0, winreg.KEY_SET_VALUE) as k:
+            winreg.SetValueEx(k, "WallpaperStyle", 0, winreg.REG_SZ, "10")  # Fill
+            winreg.SetValueEx(k, "TileWallpaper", 0, winreg.REG_SZ, "0")
+    except Exception:
+        pass
+    os.utime(f)  # newest first in the list
+    return bool(user32.SystemParametersInfoW(0x14, 0, ctypes.c_wchar_p(str(f)), 0x3))  # SPI_SETDESKWALLPAPER
+
+# =========================================================================== v8: webcam
+
+def _find_ffmpeg():
+    return shutil.which("ffmpeg")
+
+
+def _cam_names():
+    """Video devices, in the order DirectShow lists them."""
+    ff = _find_ffmpeg()
+    if ff:
+        try:
+            out = subprocess.run([ff, "-hide_banner", "-list_devices", "true", "-f", "dshow", "-i", "dummy"],
+                                 capture_output=True, text=True, timeout=10, creationflags=CREATE_NO_WINDOW).stderr
+            names = re.findall(r'"([^"]+)"\s*\(video\)', out)
+            if names:
+                return names
+        except Exception:
+            pass
+    if IS_WIN:
+        try:
+            ps = ("Get-CimInstance Win32_PnPEntity | Where-Object { $_.PNPClass -in 'Camera','Image' -and "
+                  "$_.Status -eq 'OK' } | ForEach-Object { $_.Name }")
+            out = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True,
+                                 timeout=20, creationflags=CREATE_NO_WINDOW).stdout
+            return [x.strip() for x in out.splitlines() if x.strip()]
+        except Exception:
+            pass
+    return []
+
+
+def _have_cv2():
+    return importlib.util.find_spec("cv2") is not None
+
+
+class Camera:
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.clients = 0
+        self.frame = None
+        self.seq = 0
+        self.index = None
+        self.error = None
+        self.stop = None
+        self.names = None
+        self.setup = {"running": False, "message": ""}
+
+    def info(self):
+        if self.names is None:
+            self.names = _cam_names()
+        backend = "opencv" if _have_cv2() else ("ffmpeg" if _find_ffmpeg() else None)
+        return {"cameras": self.names, "backend": backend, "setup": self.setup, "error": self.error}
+
+    def _run_cv2(self, index, stop):
+        import cv2
+        cap = cv2.VideoCapture(index, cv2.CAP_DSHOW)
+        try:
+            if not cap.isOpened():
+                raise RuntimeError("Couldn't open the camera (is another app using it?)")
+            cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
+            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+            fails = 0
+            while not stop.is_set():
+                ok, img = cap.read()
+                if not ok:
+                    fails += 1
+                    if fails > 50:
+                        raise RuntimeError("The camera stopped sending pictures")
+                    time.sleep(0.05)
+                    continue
+                fails = 0
+                ok, jpg = cv2.imencode(".jpg", img, [int(cv2.IMWRITE_JPEG_QUALITY), 72])
+                if ok:
+                    self._push(jpg.tobytes())
+        finally:
+            cap.release()
+
+    def _run_ffmpeg(self, index, stop):
+        names = self.names or _cam_names()
+        if index >= len(names):
+            raise RuntimeError("Camera not found")
+        proc = subprocess.Popen([_find_ffmpeg(), "-hide_banner", "-loglevel", "error", "-f", "dshow",
+                                 "-i", f"video={names[index]}", "-vf", "scale='min(1280,iw)':-2", "-r", "15",
+                                 "-f", "mjpeg", "-q:v", "6", "pipe:1"],
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, creationflags=CREATE_NO_WINDOW)
+        buf = b""
+        try:
+            while not stop.is_set():
+                chunk = proc.stdout.read(65536)
+                if not chunk:
+                    raise RuntimeError("ffmpeg couldn't open the camera (is another app using it?)")
+                buf += chunk
+                while True:
+                    s = buf.find(b"\xff\xd8")
+                    e = buf.find(b"\xff\xd9", s + 2) if s >= 0 else -1
+                    if s < 0 or e < 0:
+                        break
+                    self._push(buf[s:e + 2])
+                    buf = buf[e + 2:]
+                if len(buf) > 8 * 1024 * 1024:
+                    buf = b""
+        finally:
+            proc.kill()
+
+    def _push(self, jpg):
+        with self.lock:
+            self.frame, self.seq = jpg, self.seq + 1
+
+    def _thread(self, index, stop):
+        try:
+            if _have_cv2():
+                self._run_cv2(index, stop)
+            elif _find_ffmpeg():
+                self._run_ffmpeg(index, stop)
+            else:
+                raise RuntimeError("Camera support isn't installed yet - tap Set up camera")
+        except Exception as e:
+            self.error = str(e)
+            print("camera:", e)
+        finally:
+            with self.lock:
+                if self.stop is stop:
+                    self.stop, self.index, self.frame = None, None, None
+
+    def acquire(self, index):
+        with self.lock:
+            self.clients += 1
+            if self.stop is not None and self.index != index:
+                self.stop.set()
+                self.stop = None
+            if self.stop is None:
+                self.error, self.frame, self.index = None, None, index
+                self.stop = threading.Event()
+                threading.Thread(target=self._thread, args=(index, self.stop), daemon=True).start()
+
+    def release(self):
+        with self.lock:
+            self.clients = max(0, self.clients - 1)
+
+        def later():
+            with self.lock:
+                if self.clients == 0 and self.stop is not None:
+                    self.stop.set()
+                    self.stop = None
+        threading.Timer(3, later).start()  # camera light goes off 3 s after the tab closes
+
+    def wait_frame(self, after_seq, timeout=6):
+        t0 = time.time()
+        while time.time() - t0 < timeout:
+            with self.lock:
+                if self.frame is not None and self.seq != after_seq:
+                    return self.frame, self.seq
+                if self.stop is None and self.error:
+                    return None, self.seq
+            time.sleep(0.03)
+        return None, after_seq
+
+    def install(self):
+        if self.setup["running"]:
+            return
+        self.setup = {"running": True, "message": "Downloading camera support (about 40 MB)…"}
+
+        def run():
+            r = subprocess.run([sys.executable, "-m", "pip", "install", "opencv-python-headless"],
+                               capture_output=True, text=True, creationflags=CREATE_NO_WINDOW)
+            importlib.invalidate_caches()
+            ok = r.returncode == 0
+            if ok:
+                try:
+                    importlib.import_module("cv2")
+                except Exception as e:  # e.g. Smart App Control blocked it
+                    ok = False
+                    self.setup = {"running": False, "message": f"Installed, but Windows blocked it: {e}"}
+                    return
+            self.setup = {"running": False, "message": "Camera ready!" if ok else "Install failed: " + (r.stderr or "")[-300:]}
+            self.names = None
+        threading.Thread(target=run, daemon=True).start()
+
+
+camera = Camera()
+
+# =========================================================================== v8: speed test
+
+speedtest = {"running": False, "phase": "", "ping": None, "jitter": None, "down": None, "up": None,
+             "live": None, "progress": 0, "error": None, "at": None}
+_ST_HOST = "speed.cloudflare.com"
+
+
+def _st_conn():
+    import http.client
+    import ssl
+    return http.client.HTTPSConnection(_ST_HOST, timeout=15, context=ssl.create_default_context())
+
+
+def _st_phase(kind, seconds=8.0, streams=4):
+    counted = [0]
+    stop = threading.Event()
+    clk = threading.Lock()
+    payload = os.urandom(1024 * 1024)
+
+    def add(n):
+        with clk:
+            counted[0] += n
+
+    def worker():
+        while not stop.is_set():
+            c = _st_conn()
+            try:
+                if kind == "down":
+                    c.request("GET", "/__down?bytes=50000000", headers={"User-Agent": "Mozilla/5.0"})
+                    r = c.getresponse()
+                    while not stop.is_set():
+                        chunk = r.read(65536)
+                        if not chunk:
+                            break
+                        add(len(chunk))
+                else:
+                    size = 16 * len(payload)
+                    c.putrequest("POST", "/__up")
+                    c.putheader("Content-Type", "application/octet-stream")
+                    c.putheader("Content-Length", str(size))
+                    c.putheader("User-Agent", "Mozilla/5.0")
+                    c.endheaders()
+                    for _ in range(16):
+                        if stop.is_set():
+                            break
+                        for k in range(0, len(payload), 65536):
+                            c.send(payload[k:k + 65536])
+                            add(65536)
+                    if not stop.is_set():
+                        c.getresponse().read()
+            except Exception:
+                time.sleep(0.2)
+            finally:
+                c.close()
+
+    threads = [threading.Thread(target=worker, daemon=True) for _ in range(streams)]
+    for t in threads:
+        t.start()
+    t0 = time.time()
+    warm, base, samples = 1.5, None, collections.deque(maxlen=8)
+    while True:
+        time.sleep(0.25)
+        el = time.time() - t0
+        with clk:
+            n = counted[0]
+        samples.append((time.time(), n))
+        if len(samples) > 1:
+            (ta, na), (tb, nb) = samples[0], samples[-1]
+            speedtest["live"] = round((nb - na) * 8 / max(tb - ta, 0.01) / 1e6, 1)
+        if base is None and el >= warm:
+            base = (time.time(), n)
+        speedtest["progress"] = min(1.0, el / seconds)
+        if el >= seconds:
+            break
+    stop.set()
+    with clk:
+        n = counted[0]
+    if base is None or n <= base[1]:
+        raise RuntimeError("No data got through")
+    return round((n - base[1]) * 8 / (time.time() - base[0]) / 1e6, 1)
+
+
+def _speedtest_run():
+    speedtest.update(running=True, phase="ping", ping=None, jitter=None, down=None, up=None, live=None,
+                     progress=0, error=None)
+    try:
+        c = _st_conn()
+        c.request("GET", "/__down?bytes=0")
+        c.getresponse().read()
+        lat = []
+        for k in range(10):
+            t = time.perf_counter()
+            c.request("GET", "/__down?bytes=0")
+            c.getresponse().read()
+            lat.append((time.perf_counter() - t) * 1000)
+            speedtest["progress"] = (k + 1) / 10
+        c.close()
+        lat.sort()
+        speedtest["ping"] = round(lat[len(lat) // 2], 1)
+        speedtest["jitter"] = round(sum(abs(a - b) for a, b in zip(lat, lat[1:])) / max(len(lat) - 1, 1), 1)
+        speedtest.update(phase="down", progress=0)
+        speedtest["down"] = _st_phase("down")
+        speedtest.update(phase="up", progress=0, live=None)
+        speedtest["up"] = _st_phase("up")
+        speedtest["at"] = time.time()
+        hist = config.setdefault("speedtests", [])
+        hist.insert(0, {"at": int(time.time()), "down": speedtest["down"], "up": speedtest["up"], "ping": speedtest["ping"]})
+        del hist[10:]
+        save_config(config)
+    except Exception as e:
+        speedtest["error"] = f"Speed test failed: {e}"
+    finally:
+        speedtest.update(running=False, phase="done", live=None, progress=1)
+
+
+def speedtest_start():
+    if speedtest["running"]:
+        return False
+    threading.Thread(target=_speedtest_run, daemon=True).start()
+    return True
+
+# =========================================================================== v8: website shortcuts
+
+DEFAULT_SITES = [
+    {"id": "w1", "name": "YouTube", "url": "https://www.youtube.com"},
+    {"id": "w2", "name": "Twitch", "url": "https://www.twitch.tv"},
+    {"id": "w3", "name": "GitHub", "url": "https://github.com"},
+    {"id": "w4", "name": "Gmail", "url": "https://mail.google.com"},
+    {"id": "w5", "name": "Fortnite Tracker", "url": "https://fortnitetracker.com"},
+    {"id": "w6", "name": "Minecraft Wiki", "url": "https://minecraft.wiki"},
+]
+config.setdefault("websites", DEFAULT_SITES)
+
+
+def save_websites(items):
+    out = []
+    for it in items[:48]:
+        url = str(it.get("url", "")).strip()
+        if not re.match(r"^https?://[^\s]+$", url, re.I):
+            url = "https://" + url if re.match(r"^[\w.-]+\.[a-z]{2,}(/\S*)?$", url, re.I) else ""
+        name = str(it.get("name", "")).strip()[:40]
+        if url and name:
+            out.append({"id": str(it.get("id") or uuid.uuid4().hex[:8])[:20], "name": name, "url": url[:500]})
+    config["websites"] = out
+    save_config(config)
+    return out
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -2455,10 +3401,41 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
             return
 
+    def _cam_stream(self, q):
+        idx = min(max(int((q.get("i") or ["0"])[0]), 0), 9)
+        camera.acquire(idx)
+        try:
+            self.send_response(200)
+            self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.close_connection = True
+            seq, last = -1, 0.0
+            while True:
+                frame, seq2 = camera.wait_frame(seq, timeout=8)
+                if frame is None:
+                    if camera.stop is None:  # camera failed or stopped
+                        return
+                    continue
+                seq = seq2
+                wait = 1 / 15 - (time.time() - last)
+                if wait > 0:
+                    time.sleep(wait)
+                last = time.time()
+                self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(frame)).encode() +
+                                 b"\r\n\r\n" + frame + b"\r\n")
+                self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+            return
+        finally:
+            camera.release()
+
     def _send_file(self, f, inline):
         size = f.stat().st_size
-        ctype = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif",
-                 ".webp": "image/webp", ".bmp": "image/bmp"}.get(f.suffix.lower(), "application/octet-stream")
+        ctype = FILE_TYPES.get(f.suffix.lower(), "application/octet-stream")
+        if ctype == "application/octet-stream":
+            inline = False
         self.send_response(200)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(size))
@@ -2510,7 +3487,7 @@ class Handler(BaseHTTPRequestHandler):
                 with lock:
                     s = dict(state)
                 s["power"] = power_state()
-                s["features"] = {"audio": HAVE_AUDIO}
+                s["features"] = {"audio": HAVE_AUDIO, "audio_dev": AUDIO_DEV_OK}
                 s["alerts"] = alerts[-5:]
                 s["discord"] = discord.snapshot()
                 s["timers"] = [dict(t, left=max(0, round(t["ends_at"] - time.time()))) for t in config["timers"]]
@@ -2577,6 +3554,54 @@ class Handler(BaseHTTPRequestHandler):
             elif p == "/api/net":
                 self._send(200, {"down": net_hist["down"], "up": net_hist["up"], "ping": net_hist["ping"],
                                  "targets": config["ping_targets"]})
+            elif p == "/api/audio/devices":
+                self._send(200, (audio_call(_audio_devices) if AUDIO_DEV_OK else None) or {"unavailable": True})
+            elif p == "/api/fortnite/stats":
+                self._send(200, fortnite_stats((q.get("w") or ["lifetime"])[0]))
+            elif p == "/api/news":
+                self._send(200, game_news(force="force" in q))
+            elif p == "/api/fs/roots":
+                self._send(200, fs_roots())
+            elif p == "/api/fs/list":
+                self._send(200, fs_list((q.get("path") or [""])[0], hidden="hidden" in q))
+            elif p == "/api/fs/get":
+                f = fs_file((q.get("path") or [""])[0])
+                if f:
+                    self._send_file(f, inline="inline" in q)
+                else:
+                    self._send(404, {"error": "no such file"})
+            elif p == "/api/wm":
+                self._send(200, windows_full())
+            elif p == "/api/procs":
+                self._send(200, processes())
+            elif p == "/api/display/modes":
+                self._send(200, disp_pool.submit(display_modes).result(timeout=20) if IS_WIN else {"screens": []})
+            elif p == "/api/wallpapers":
+                self._send(200, wallpapers())
+            elif p == "/api/wallpaper/img":
+                f = wallpaper_dir() / Path((q.get("name") or [""])[0]).name
+                if f.is_file() and f.suffix.lower() in IMG_EXT:
+                    self._send_file(f, inline=True)
+                else:
+                    self._send(404, {"error": "no such file"})
+            elif p == "/api/cam/info":
+                self._send(200, camera.info())
+            elif p == "/api/cam.mjpg":
+                self._cam_stream(q)
+            elif p == "/api/cam.jpg":
+                camera.acquire(int((q.get("i") or ["0"])[0]))
+                try:
+                    frame, _ = camera.wait_frame(-1, timeout=10)
+                finally:
+                    camera.release()
+                if frame:
+                    self._send(200, frame, "image/jpeg")
+                else:
+                    self._send(503, {"error": camera.error or "No picture from the camera"})
+            elif p == "/api/speedtest":
+                self._send(200, dict(speedtest, history=config.get("speedtests", [])))
+            elif p == "/api/websites":
+                self._send(200, config["websites"])
             elif p == "/api/screenshot.png":
                 if last_shot["png"]:
                     self._send(200, last_shot["png"], "image/png")
@@ -2599,6 +3624,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._ai_chat(self._json())
         if p == "/api/sounds/upload":
             return self._upload(parse_qs(u.query), to_sounds=True)
+        if p == "/api/wallpaper/upload":
+            return self._upload(parse_qs(u.query), to_dir=wallpaper_dir(), exts=IMG_EXT, after=set_wallpaper)
         body = self._json()
         try:
             if p.startswith("/api/media/"):
@@ -2786,6 +3813,62 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, {"ok": True})
             elif p == "/api/screenshot":
                 self._send(200, {"ok": True, "file": take_screenshot()})
+            elif p == "/api/audio/default":
+                ok = AUDIO_DEV_OK and audio_call(_audio_set_default, str(body.get("id", "")))
+                self._send(200, {"ok": bool(ok)})
+            elif p == "/api/mic":
+                ok = AUDIO_DEV_OK and audio_call(_mic_mute, bool(body.get("muted")))
+                m = audio_call(_mic_state) if AUDIO_DEV_OK else None
+                with lock:
+                    state["mic"] = m
+                self._send(200, {"ok": bool(ok), "mic": m})
+            elif p == "/api/fortnite/settings":
+                if "name" in body:
+                    config["fn_name"] = str(body["name"]).strip()[:40]
+                if body.get("key"):
+                    config["fn_key"] = str(body["key"]).strip()[:100]
+                if body.get("platform") in ("epic", "psn", "xbl"):
+                    config["fn_platform"] = body["platform"]
+                if body.get("clear_key"):
+                    config.pop("fn_key", None)
+                _fn_stats_cache.clear()
+                save_config(config)
+                self._send(200, {"ok": True})
+            elif p == "/api/fs/open":
+                pth = Path(str(body.get("path", "")))
+                if not pth.is_absolute() or not pth.exists():
+                    return self._send(200, {"ok": False, "message": "Not found"})
+                os.startfile(str(pth))
+                self._send(200, {"ok": True})
+            elif p == "/api/fs/reveal":
+                pth = Path(str(body.get("path", "")))
+                if not pth.is_absolute() or not pth.exists():
+                    return self._send(200, {"ok": False, "message": "Not found"})
+                subprocess.Popen(["explorer", "/select,", str(pth)] if pth.is_file() else ["explorer", str(pth)])
+                self._send(200, {"ok": True})
+            elif p == "/api/wm/action":
+                ok, msg = window_action(int(body.get("hwnd", 0)), str(body.get("action", "")), body.get("to", 0))
+                self._send(200, {"ok": ok, "message": msg})
+            elif p == "/api/procs/kill":
+                ok, msg = kill_process(body.get("name", ""))
+                self._send(200, {"ok": ok, "message": msg})
+            elif p == "/api/display/mode":
+                ok, msg = disp_pool.submit(set_display_mode, body.get("i", 0), body.get("w", 0), body.get("h", 0),
+                                           body.get("hz", 60)).result(timeout=20)
+                self._send(200, {"ok": ok, "message": msg})
+            elif p == "/api/display/keep":
+                self._send(200, {"ok": keep_display_mode()})
+            elif p == "/api/display/revert":
+                self._send(200, {"ok": disp_pool.submit(revert_display_mode_now).result(timeout=20)})
+            elif p == "/api/wallpaper/set":
+                self._send(200, {"ok": set_wallpaper(body.get("name", ""))})
+            elif p == "/api/cam/setup":
+                camera.install()
+                self._send(200, {"ok": True})
+            elif p == "/api/speedtest/start":
+                self._send(200, {"ok": speedtest_start()})
+            elif p == "/api/websites":
+                self._send(200, {"ok": True, "items": save_websites(body.get("items") or [])})
             else:
                 self._send(404, {"error": "not found"})
         except Exception as e:
@@ -2803,7 +3886,7 @@ class Server(ThreadingHTTPServer):
         super().server_bind()
 
 
-def _upload(self, q, to_sounds=False):
+def _upload(self, q, to_sounds=False, to_dir=None, exts=None, after=None):
     n = int(self.headers.get("Content-Length") or 0)
     if n <= 0 or n > 4 * 1024 ** 3:
         self.close_connection = True
@@ -2817,6 +3900,13 @@ def _upload(self, q, to_sounds=False):
         f = SOUND_DIR / f.name
         if f.exists():
             f = SOUND_DIR / f"{f.stem} {int(time.time())}{f.suffix}"
+    if to_dir is not None:
+        if exts and f.suffix.lower() not in exts:
+            self.close_connection = True
+            return self._send(400, {"ok": False, "message": "That file type isn't supported"})
+        f = Path(to_dir) / f.name
+        if f.exists():
+            f = Path(to_dir) / f"{f.stem} {int(time.time())}{f.suffix}"
     left = n
     try:
         with open(f, "wb") as out:
@@ -2833,7 +3923,14 @@ def _upload(self, q, to_sounds=False):
         f.unlink(missing_ok=True)
         return self._send(400, {"ok": False, "message": "Upload interrupted"})
     print("Received from tablet:", f.name)
-    self._send(200, {"ok": True, "name": f.name})
+    res = {"ok": True, "name": f.name}
+    if after:
+        try:
+            res["applied"] = bool(after(f.name))
+        except Exception as e:
+            res["applied"] = False
+            res["message"] = str(e)
+    self._send(200, res)
 
 
 Handler._upload = _upload
@@ -2858,6 +3955,8 @@ def main():
         threading.Thread(target=timers_loop, daemon=True).start()
         threading.Thread(target=sound_loop, daemon=True).start()
         threading.Thread(target=cliphist_loop, daemon=True).start()
+        if AUDIO_DEV_OK:
+            threading.Thread(target=mic_loop, daemon=True).start()
         if config.get("warm"):
             disp_pool.submit(set_warm, config["warm"])
         threading.Thread(target=discord.run, daemon=True).start()
@@ -2875,7 +3974,7 @@ def main():
             input("Press Enter to close...")
         return
     print("=" * 56)
-    print("  PC CONTROL PANEL v7 is running")
+    print("  PC CONTROL PANEL v8 is running")
     print(f"  On your tablet, open:  http://{lan_ip()}:{PORT}")
     print("  Keep this window open. Close it to stop.")
     print("  Share folder: " + str(share_dir()))
