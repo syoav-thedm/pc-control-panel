@@ -1,5 +1,5 @@
 """
-PC Control Panel v8 - run this on your Windows PC, open the address it prints on your tablet.
+PC Control Panel v9 - run this on your Windows PC, open the address it prints on your tablet.
 See README.md for the full list of tabs and features.
 
 Only uses Python's built-in modules plus psutil, pycaw and comtypes
@@ -33,6 +33,7 @@ from urllib.parse import parse_qs, quote, unquote, urlparse
 
 import importlib.util
 import ipaddress
+import platform
 import sys
 import faulthandler
 
@@ -62,7 +63,7 @@ IS_WIN = os.name == "nt"
 CREATE_NO_WINDOW = 0x08000000
 
 state = {"gpu": None, "ram": None, "cpu": None, "fps": None, "media": None, "power": None, "play": None,
-         "net": None, "discord": None, "mic": None}
+         "net": None, "discord": None, "mic": None, "servers": []}
 lock = threading.Lock()
 
 # =========================================================================== Win32 setup
@@ -3318,6 +3319,615 @@ def save_websites(items):
     return out
 
 
+# =========================================================================== v9: game server status
+
+_status_cache = {"t": 0, "data": None}
+_STATUS_RANK = {"operational": 0, "under_maintenance": 1, "degraded_performance": 2, "partial_outage": 3, "major_outage": 4}
+
+
+def _statuspage(url, picks):
+    d = _get_json(url)
+    comps = d.get("components") or []
+    by_id = {c["id"]: c for c in comps}
+    out = []
+    for name in picks:
+        c = next((x for x in comps if x.get("name") == name and not x.get("group_id")), None)
+        if not c:
+            continue
+        kids = [by_id[k] for k in c.get("components") or [] if k in by_id]
+        worst = max([c] + kids, key=lambda x: _STATUS_RANK.get(x.get("status"), 0))
+        bad = [k["name"] for k in kids if k.get("status") != "operational"]
+        out.append({"name": name, "status": worst.get("status", "operational"), "problems": bad})
+    incidents = [{"name": i.get("name"), "status": i.get("status"), "impact": i.get("impact")}
+                 for i in d.get("incidents") or []][:3]
+    return out, incidents
+
+
+def _steam_status():
+    try:
+        d = _get_json("https://crowbar.steamstat.us/gravity.json")
+        svc = {s[0]: s for s in d.get("services") or []}
+        bad = [name for key, name in (("cms", "Steam servers"), ("store", "Store"), ("community", "Community"))
+               if key in svc and svc[key][1] != "good"]
+        return {"name": "Steam", "status": "partial_outage" if bad else "operational", "problems": bad}
+    except Exception:
+        pass
+    try:  # fallback: is the Steam Web API answering at all?
+        _get_json("https://api.steampowered.com/ISteamWebAPIUtil/GetServerInfo/v1/")
+        return {"name": "Steam", "status": "operational", "problems": []}
+    except Exception:
+        return {"name": "Steam", "status": "major_outage", "problems": ["Steam isn't answering"]}
+
+
+def server_status(force=False):
+    if not force and _status_cache["data"] and time.time() - _status_cache["t"] < 180:
+        return _status_cache["data"]
+    services, incidents = [], []
+    try:
+        s, inc = _statuspage("https://status.epicgames.com/api/v2/summary.json", ["Fortnite", "Epic Games Store"])
+        services += s
+        incidents += [dict(i, src="Epic") for i in inc]
+    except Exception as e:
+        services.append({"name": "Fortnite", "status": "unknown", "problems": [str(e)[:80]]})
+    services.append(_steam_status())
+    try:
+        d = _get_json("https://discordstatus.com/api/v2/summary.json")
+        ind = (d.get("status") or {}).get("indicator", "none")
+        bad = [c["name"] for c in d.get("components") or [] if c.get("status") != "operational" and not c.get("group")][:4]
+        services.append({"name": "Discord", "status": {"none": "operational", "minor": "degraded_performance",
+                                                       "major": "partial_outage", "critical": "major_outage"}.get(ind, "operational"),
+                         "problems": bad})
+        incidents += [dict(name=i.get("name"), status=i.get("status"), impact=i.get("impact"), src="Discord")
+                      for i in d.get("incidents") or []][:2]
+    except Exception as e:
+        services.append({"name": "Discord", "status": "unknown", "problems": [str(e)[:80]]})
+    data = {"services": services, "incidents": incidents, "checked": time.time()}
+    _status_cache.update(t=time.time(), data=data)
+    return data
+
+
+def status_loop():
+    while True:
+        try:
+            d = server_status()
+            with lock:
+                state["servers"] = [s for s in d["services"] if s["status"] not in ("operational", "unknown")]
+        except Exception:
+            pass
+        time.sleep(300)
+
+# =========================================================================== v9: currency rates
+
+_rates_cache = {"t": 0, "data": None}
+
+
+def currency_rates():
+    if _rates_cache["data"] and time.time() - _rates_cache["t"] < 6 * 3600:
+        return _rates_cache["data"]
+    d = _get_json("https://open.er-api.com/v6/latest/USD")
+    data = {"base": "USD", "rates": d.get("rates") or {}, "updated": d.get("time_last_update_unix")}
+    _rates_cache.update(t=time.time(), data=data)
+    return data
+
+# =========================================================================== v9: winget app updates
+
+
+def _run_text(args, timeout=120):
+    r = subprocess.run(args, capture_output=True, timeout=timeout, creationflags=CREATE_NO_WINDOW)
+    raw = r.stdout or b""
+    try:
+        txt = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        txt = raw.decode("cp1252", errors="replace")
+    return r.returncode, txt
+
+
+def _winget():
+    return shutil.which("winget")
+
+
+def _parse_table(txt):
+    """Parse winget's fixed-width table, whatever language Windows is in."""
+    lines = [ln.rstrip() for ln in re.split(r"[\r\n]+", txt)]
+    lines = [re.sub(r"^.*\r", "", ln) for ln in lines]
+    sep = next((i for i, ln in enumerate(lines) if re.fullmatch(r"-{10,}", ln.strip())), None)
+    if sep is None or sep == 0:
+        return []
+    head = lines[sep - 1]
+    head = head[next((i for i, ch in enumerate(head) if ch.isalnum()), 0):]
+    off = len(lines[sep - 1]) - len(head)
+    starts = [m.start() + off for m in re.finditer(r"\S+", head)]
+    rows = []
+    for ln in lines[sep + 1:]:
+        if not ln.strip() or len(ln) < starts[-1] - 2:
+            if rows and not ln.strip():
+                break
+            continue
+        cols = [ln[a:b].strip() for a, b in zip(starts, starts[1:] + [None])]
+        if len(cols) >= 4 and cols[1]:
+            rows.append(cols)
+    return rows
+
+
+_updates = {"t": 0, "items": None, "checking": False, "jobs": {}, "error": None}
+
+
+def updates_check():
+    if _updates["checking"]:
+        return
+    if not _winget():
+        _updates.update(error="winget isn't installed (get \"App Installer\" from the Microsoft Store)", items=[])
+        return
+    _updates.update(checking=True, error=None)
+
+    def run():
+        try:
+            code, txt = _run_text([_winget(), "upgrade", "--include-unknown", "--accept-source-agreements",
+                                   "--disable-interactivity"], timeout=180)
+            items = []
+            rows = _parse_table(txt)
+            if code != 0 and not rows:
+                last = [ln.strip() for ln in re.split(r"[\r\n]+", txt) if re.search(r"[A-Za-z]{3}", ln)]
+                if not any(re.search(r"no (installed package|applicable upgrade|available upgrade)", ln, re.I) for ln in last):
+                    _updates["error"] = "winget said: " + (last[-1][:160] if last else f"error {code}")
+                    return
+            for c in rows:
+                name, pid, ver, avail = c[0], c[1], c[2], c[3]
+                src = c[4] if len(c) > 4 else ""
+                if not avail or not re.search(r"\d", avail):
+                    continue
+                items.append({"name": name, "id": pid, "version": ver, "available": avail, "source": src})
+            _updates.update(items=items, t=time.time())
+        except Exception as e:
+            _updates["error"] = f"Couldn't check: {e}"
+        finally:
+            _updates["checking"] = False
+    threading.Thread(target=run, daemon=True).start()
+
+
+_upd_lock = threading.Lock()
+
+
+def update_app(pid):
+    if not re.fullmatch(r"[\w.\-+]{2,120}", str(pid)) or not _winget():
+        return False
+    if _updates["jobs"].get(pid, {}).get("state") in ("queued", "running"):
+        return True
+    _updates["jobs"][pid] = {"state": "queued", "message": "Waiting…"}
+
+    def run():
+        with _upd_lock:  # winget can only do one install at a time
+            _updates["jobs"][pid] = {"state": "running", "message": "Updating… (Windows may ask for permission on the PC)"}
+            try:
+                code, txt = _run_text([_winget(), "upgrade", "--id", pid, "--exact", "--silent",
+                                       "--accept-package-agreements", "--accept-source-agreements",
+                                       "--disable-interactivity"], timeout=1800)
+                ok = code == 0
+                last = [ln.strip() for ln in re.split(r"[\r\n]+", txt) if ln.strip() and not re.fullmatch(r"[\W_]+", ln.strip())]
+                _updates["jobs"][pid] = {"state": "done" if ok else "failed",
+                                         "message": "Updated ✓" if ok else (last[-1][:140] if last else f"Failed (code {code})")}
+                if ok and _updates["items"]:
+                    _updates["items"] = [i for i in _updates["items"] if i["id"] != pid]
+            except Exception as e:
+                _updates["jobs"][pid] = {"state": "failed", "message": str(e)[:140]}
+    threading.Thread(target=run, daemon=True).start()
+    return True
+
+
+def updates_state():
+    return {"items": _updates["items"], "checking": _updates["checking"], "checked": _updates["t"],
+            "error": _updates["error"], "jobs": _updates["jobs"], "available": bool(_winget()) if IS_WIN else False}
+
+# =========================================================================== v9: startup apps
+
+_SA_ROOT = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved"
+
+
+def _exe_from_cmd(cmd):
+    cmd = os.path.expandvars(str(cmd or "")).strip()
+    m = re.match(r'^"([^"]+)"', cmd) or re.match(r"^(\S+?\.(?:exe|bat|cmd|com|lnk))\b", cmd, re.I) or re.match(r"^(\S+)", cmd)
+    return m.group(1) if m else ""
+
+
+def _approved(hive, sub, name):
+    import winreg
+    try:
+        with winreg.OpenKey(hive, _SA_ROOT + "\\" + sub) as k:
+            v, _t = winreg.QueryValueEx(k, name)
+            return not (v and v[0] & 1)  # odd first byte = disabled
+    except OSError:
+        return True
+
+
+def startup_apps():
+    if not IS_WIN:
+        return {"items": []}
+    import winreg
+    items = []
+    srcs = [(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Run", "Run", "hkcu", "You"),
+            (winreg.HKEY_LOCAL_MACHINE, r"Software\Microsoft\Windows\CurrentVersion\Run", "Run", "hklm", "All users"),
+            (winreg.HKEY_LOCAL_MACHINE, r"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run", "Run32", "hklm32", "All users")]
+    for hive, key, sub, tag, who in srcs:
+        try:
+            with winreg.OpenKey(hive, key) as k:
+                i = 0
+                while True:
+                    try:
+                        name, val, _t = winreg.EnumValue(k, i)
+                    except OSError:
+                        break
+                    i += 1
+                    exe = _exe_from_cmd(val)
+                    items.append({"id": f"{tag}|{name}", "name": name, "command": str(val)[:300], "who": who,
+                                  "on": _approved(winreg.HKEY_CURRENT_USER if tag == "hkcu" else winreg.HKEY_LOCAL_MACHINE, sub, name),
+                                  "icon": register_icon(exe) if exe and os.path.isfile(exe) else None,
+                                  "self": name == RUN_NAME, "admin": tag != "hkcu"})
+        except OSError:
+            pass
+    for folder, tag, who, hive in ((os.path.join(os.environ.get("APPDATA", ""), r"Microsoft\Windows\Start Menu\Programs\Startup"), "ufold", "You", winreg.HKEY_CURRENT_USER),
+                                   (os.path.join(os.environ.get("PROGRAMDATA", ""), r"Microsoft\Windows\Start Menu\Programs\StartUp"), "cfold", "All users", winreg.HKEY_LOCAL_MACHINE)):
+        try:
+            for f in os.listdir(folder):
+                if f.lower() == "desktop.ini":
+                    continue
+                full = os.path.join(folder, f)
+                items.append({"id": f"{tag}|{f}", "name": os.path.splitext(f)[0], "command": full, "who": who,
+                              "on": _approved(hive, "StartupFolder", f), "icon": register_icon(full),
+                              "self": False, "admin": tag == "cfold"})
+        except OSError:
+            pass
+    items.sort(key=lambda x: x["name"].lower())
+    return {"items": items}
+
+
+def startup_set(item_id, on):
+    import winreg
+    tag, _, name = str(item_id).partition("|")
+    where = {"hkcu": (winreg.HKEY_CURRENT_USER, "Run"), "hklm": (winreg.HKEY_LOCAL_MACHINE, "Run"),
+             "hklm32": (winreg.HKEY_LOCAL_MACHINE, "Run32"), "ufold": (winreg.HKEY_CURRENT_USER, "StartupFolder"),
+             "cfold": (winreg.HKEY_LOCAL_MACHINE, "StartupFolder")}.get(tag)
+    if not where or not name:
+        return False, "Unknown item"
+    hive, sub = where
+    ft = int((time.time() + 11644473600) * 1e7)  # FILETIME of "now", like Task Manager writes
+    data = (b"\x02" if on else b"\x03") + b"\x00" * 3 + (b"\x00" * 8 if on else ft.to_bytes(8, "little"))
+    try:
+        with winreg.CreateKeyEx(hive, _SA_ROOT + "\\" + sub, 0, winreg.KEY_SET_VALUE) as k:
+            winreg.SetValueEx(k, name, 0, winreg.REG_BINARY, data)
+        return True, ("Turned on" if on else "Turned off") + " - takes effect next time Windows starts"
+    except PermissionError:
+        return False, "This one is for all users, so Windows needs admin rights. Use Task Manager → Startup apps."
+    except OSError as e:
+        return False, f"Couldn't change it ({e})"
+
+# =========================================================================== v9: power timer + keep awake
+
+sched_power = {"action": None, "at": 0}
+
+
+def sched_power_set(action, at):
+    if action not in ("shutdown", "restart", "sleep", "lock") or not at or at < time.time() - 5:
+        return False
+    sched_power.update(action=action, at=float(at))
+    return True
+
+
+def sched_power_loop():
+    while True:
+        a, at = sched_power["action"], sched_power["at"]
+        if a and time.time() >= at:
+            sched_power.update(action=None, at=0)
+            print(f"Power timer: {a}")
+            try:
+                power(a)  # restart/shutdown still get the 15 s cancel window
+            except Exception as e:
+                print("power timer:", e)
+        time.sleep(1)
+
+
+awake = {"on": False, "display": False, "until": 0}
+_awake_evt = threading.Event()
+
+
+def keep_awake_loop():
+    ES_CONTINUOUS, ES_SYSTEM, ES_DISPLAY = 0x80000000, 0x00000001, 0x00000002
+    while True:
+        if awake["on"] and awake["until"] and time.time() >= awake["until"]:
+            awake.update(on=False, until=0)
+        flags = ES_CONTINUOUS
+        if awake["on"]:
+            flags |= ES_SYSTEM | (ES_DISPLAY if awake["display"] else 0)
+        if IS_WIN:
+            kernel32.SetThreadExecutionState(ctypes.c_uint(flags))
+        _awake_evt.wait(20)
+        _awake_evt.clear()
+
+
+def keep_awake_set(on, display=False, minutes=0):
+    awake.update(on=bool(on), display=bool(display), until=time.time() + minutes * 60 if on and minutes else 0)
+    _awake_evt.set()
+    return dict(awake)
+
+# =========================================================================== v9: PC specs, Wi-Fi, sensors, crashes
+
+_specs_cache = {"t": 0, "data": None}
+_SPECS_PS = r"""
+$ErrorActionPreference='SilentlyContinue'
+$o=[ordered]@{}
+$b=Get-CimInstance Win32_BaseBoard; $o.board=("$($b.Manufacturer) $($b.Product)").Trim()
+$bi=Get-CimInstance Win32_BIOS; $o.bios=("$($bi.Manufacturer) $($bi.SMBIOSBIOSVersion)").Trim()
+$o.ram=@(Get-CimInstance Win32_PhysicalMemory | ForEach-Object { [ordered]@{gb=[math]::Round($_.Capacity/1GB); speed=$_.ConfiguredClockSpeed; maker=("$($_.Manufacturer)").Trim(); slot=$_.DeviceLocator} })
+$o.gpus=@(Get-CimInstance Win32_VideoController | ForEach-Object { [ordered]@{name=$_.Name; driver=$_.DriverVersion} })
+$o.disks=@(Get-CimInstance Win32_DiskDrive | ForEach-Object { [ordered]@{model=$_.Model; gb=[math]::Round($_.Size/1GB); media=$_.MediaType} })
+try { $o.disktype=@(Get-PhysicalDisk | ForEach-Object { [ordered]@{model=$_.FriendlyName; type="$($_.MediaType)"; bus="$($_.BusType)"} }) } catch {}
+$c=Get-CimInstance Win32_ComputerSystem; $o.maker=("$($c.Manufacturer) $($c.Model)").Trim()
+$p=Get-CimInstance Win32_Processor | Select-Object -First 1; $o.cpuclock=$p.MaxClockSpeed
+$o | ConvertTo-Json -Depth 4 -Compress
+"""
+
+
+def _ps_json(script, timeout=40):
+    code, txt = _run_text(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script], timeout=timeout)
+    txt = txt.strip()
+    return json.loads(txt) if txt.startswith(("{", "[")) else None
+
+
+def pc_specs():
+    if _specs_cache["data"] and time.time() - _specs_cache["t"] < 600:
+        d = dict(_specs_cache["data"])
+    else:
+        d = {}
+        if IS_WIN:
+            import winreg
+            try:
+                with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as k:
+                    d["cpu"] = winreg.QueryValueEx(k, "ProcessorNameString")[0].strip()
+            except OSError:
+                pass
+            try:
+                with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows NT\CurrentVersion") as k:
+                    q = lambda n: winreg.QueryValueEx(k, n)[0]  # noqa: E731
+                    build = int(q("CurrentBuild"))
+                    name = q("ProductName")
+                    if build >= 22000:
+                        name = name.replace("Windows 10", "Windows 11")
+                    try:
+                        disp = q("DisplayVersion")
+                    except OSError:
+                        disp = ""
+                    try:
+                        ubr = q("UBR")
+                    except OSError:
+                        ubr = 0
+                    d["windows"] = f"{name} {disp}".strip()
+                    d["build"] = f"{build}.{ubr}"
+            except OSError:
+                pass
+            try:
+                d.update(_ps_json(_SPECS_PS) or {})
+            except Exception as e:
+                print("specs:", e)
+            try:
+                code, txt = _run_text(["nvidia-smi", "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader,nounits"], 10)
+                if code == 0 and txt.strip():
+                    n, drv, mem = [x.strip() for x in txt.strip().splitlines()[0].split(",")]
+                    d["nvidia"] = {"name": n, "driver": drv, "vram_gb": round(int(mem) / 1024)}
+            except Exception:
+                pass
+        else:
+            d["cpu"] = platform.processor() or platform.machine()
+            d["windows"] = platform.platform()
+        d["cores"] = psutil.cpu_count(logical=False)
+        d["threads"] = psutil.cpu_count()
+        d["ram_total_gb"] = round(psutil.virtual_memory().total / 1024 ** 3)
+        d["pcname"] = platform.node()
+        _specs_cache.update(t=time.time(), data=dict(d))
+    d["uptime_s"] = int(time.time() - psutil.boot_time())
+    d["boot"] = int(psutil.boot_time())
+    d["ip"] = lan_ip()
+    d["python"] = platform.python_version()
+    return d
+
+
+def wifi_info():
+    if not IS_WIN:
+        return {"connected": False, "pairs": []}
+    code, txt = _run_text(["netsh", "wlan", "show", "interfaces"], 15)
+    pairs = []
+    for ln in txt.splitlines():
+        m = re.match(r"^\s{2,}([^:]{2,40}?)\s*:\s(.*)$", ln)
+        if m:
+            pairs.append([m.group(1).strip(), m.group(2).strip()])
+    get = lambda *keys: next((v for k, v in pairs if k.lower() in keys), None)  # noqa: E731
+    sig = get("signal")
+    res = {"pairs": [p for p in pairs if p[0].lower() not in ("bssid", "ap bssid", "physical address", "guid")],
+           "ssid": get("ssid"), "signal": int(re.sub(r"\D", "", sig)) if sig and re.search(r"\d", sig) else None,
+           "band": get("band"), "channel": get("channel"), "radio": get("radio type"),
+           "rx": get("receive rate (mbps)"), "tx": get("transmit rate (mbps)"), "state": get("state"),
+           "auth": get("authentication")}
+    res["connected"] = bool(res["ssid"]) or bool(pairs)
+    if res["band"] is None and res["channel"] and str(res["channel"]).isdigit():
+        ch = int(res["channel"])
+        res["band"] = "2.4 GHz" if ch <= 14 else ("6 GHz" if "be" in str(res["radio"]).lower() and ch < 200 and False else "5 GHz")
+    if not pairs:
+        eth = [n for n, s in psutil.net_if_stats().items() if s.isup and "loopback" not in n.lower() and "wi-fi" not in n.lower()]
+        res["ethernet"] = eth[:2]
+    return res
+
+
+def all_sensors():
+    try:
+        with urllib.request.urlopen("http://localhost:8085/data.json", timeout=2) as r:
+            root = json.load(r)
+    except Exception:
+        return {"lhm": False, "hardware": _nvidia_sensors()}
+    hw = []
+    groups = {"temperatures": "Temperature", "fans": "Fan", "voltages": "Voltage", "load": "Load", "clocks": "Clock",
+              "powers": "Power", "controls": "Control"}
+
+    def walk(node, depth, cur, parent=""):
+        sid = node.get("SensorId")
+        if sid and not node.get("Children"):
+            t = node.get("Type") or groups.get(parent.lower(), "")
+            if t in ("Temperature", "Fan", "Voltage", "Load", "Clock", "Power", "Control") and cur is not None:
+                cur["sensors"].setdefault(t, []).append({"name": node.get("Text"), "value": node.get("Value"),
+                                                          "min": node.get("Min"), "max": node.get("Max")})
+            return
+        if depth == 2 or (node.get("ImageURL") and "images_icon" in str(node.get("ImageURL")) and depth >= 2 and cur is None):
+            cur = {"name": node.get("Text"), "sensors": {}}
+            hw.append(cur)
+        for c in node.get("Children") or []:
+            walk(c, depth + 1, cur, node.get("Text") or "")
+    walk(root, 0, None)
+    return {"lhm": True, "hardware": [h for h in hw if h["sensors"]]}
+
+
+def _nvidia_sensors():
+    try:
+        code, txt = _run_text(["nvidia-smi", "--query-gpu=name,temperature.gpu,fan.speed,power.draw,clocks.gr,clocks.mem,utilization.gpu",
+                               "--format=csv,noheader,nounits"], 10)
+        if code != 0:
+            return []
+        out = []
+        for ln in txt.strip().splitlines():
+            n, t, fan, pw, cg, cm, ut = [x.strip() for x in ln.split(",")]
+            s = {"Temperature": [{"name": "GPU Core", "value": f"{t} °C"}], "Load": [{"name": "GPU Core", "value": f"{ut} %"}],
+                 "Clock": [{"name": "GPU Core", "value": f"{cg} MHz"}, {"name": "GPU Memory", "value": f"{cm} MHz"}]}
+            if re.search(r"\d", fan):
+                s["Fan"] = [{"name": "GPU Fan", "value": f"{fan} %"}]
+            if re.search(r"\d", pw):
+                s["Power"] = [{"name": "GPU Power", "value": f"{float(pw):.0f} W"}]
+            out.append({"name": n, "sensors": s})
+        return out
+    except Exception:
+        return []
+
+
+BUGCHECKS = {
+    0x0A: ("IRQL_NOT_LESS_OR_EQUAL", "Usually a bad driver or faulty RAM."),
+    0x1A: ("MEMORY_MANAGEMENT", "Often a RAM problem or an unstable RAM overclock/XMP."),
+    0x1E: ("KMODE_EXCEPTION_NOT_HANDLED", "A driver crashed. Update drivers, especially GPU and chipset."),
+    0x19: ("BAD_POOL_HEADER", "A driver corrupted memory. Update drivers; check RAM."),
+    0x3B: ("SYSTEM_SERVICE_EXCEPTION", "Usually a driver (often GPU or antivirus). Update drivers."),
+    0x50: ("PAGE_FAULT_IN_NONPAGED_AREA", "Bad driver, RAM or disk. Try updating drivers and testing RAM."),
+    0x7E: ("SYSTEM_THREAD_EXCEPTION_NOT_HANDLED", "A driver crashed. Update GPU/chipset drivers."),
+    0x7F: ("UNEXPECTED_KERNEL_MODE_TRAP", "Often hardware: RAM, overheating, or an overclock."),
+    0x9F: ("DRIVER_POWER_STATE_FAILURE", "A driver failed during sleep/wake. Update drivers (Wi-Fi, GPU, USB)."),
+    0xC2: ("BAD_POOL_CALLER", "A driver misused memory. Update drivers."),
+    0xD1: ("DRIVER_IRQL_NOT_LESS_OR_EQUAL", "A driver bug - very often network or GPU. Update it."),
+    0xEF: ("CRITICAL_PROCESS_DIED", "A core Windows process stopped. Run sfc /scannow; check the disk."),
+    0xFC: ("ATTEMPTED_EXECUTE_OF_NOEXECUTE_MEMORY", "Driver or RAM problem."),
+    0x101: ("CLOCK_WATCHDOG_TIMEOUT", "CPU stopped responding - overclock, overheating or BIOS. Update BIOS."),
+    0x116: ("VIDEO_TDR_FAILURE", "Graphics driver crashed and couldn't recover. Clean-install the GPU driver; check GPU temps/overclock."),
+    0x117: ("VIDEO_TDR_TIMEOUT_DETECTED", "Graphics card stopped responding. Update GPU driver; check temps/overclock."),
+    0x124: ("WHEA_UNCORRECTABLE_ERROR", "A hardware error - often CPU/RAM overclock, overheating or power supply."),
+    0x133: ("DPC_WATCHDOG_VIOLATION", "A driver took too long - often SSD/storage or chipset drivers. Update them and SSD firmware."),
+    0x139: ("KERNEL_SECURITY_CHECK_FAILURE", "Driver or RAM corruption. Update drivers; test RAM."),
+    0x154: ("UNEXPECTED_STORE_EXCEPTION", "Disk or memory problem. Check SSD health."),
+    0x1D8: ("ATTEMPTED_SWITCH_FROM_DPC", "A driver bug. Update drivers."),
+}
+_CRASH_PS = r"""
+$ErrorActionPreference='SilentlyContinue'
+$since=(Get-Date).AddDays(-30)
+$ev=@()
+$ev+=Get-WinEvent -FilterHashtable @{LogName='System';Id=41,1001,6008;StartTime=$since} -MaxEvents 60
+$ev+=Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Display';Id=4101;StartTime=$since} -MaxEvents 30
+$ev+=Get-WinEvent -FilterHashtable @{LogName='Application';ProviderName='Application Error','Application Hang';Id=1000,1002;StartTime=$since} -MaxEvents 80
+@($ev | Where-Object { $_ } | ForEach-Object {
+  $p=@($_.Properties | ForEach-Object { "$($_.Value)" })
+  [ordered]@{t=$_.TimeCreated.ToUniversalTime().ToString('o'); id=$_.Id; src=$_.ProviderName; p=$p[0..5]; msg=("$($_.Message)" -split "`n")[0]}
+}) | ConvertTo-Json -Depth 3 -Compress
+"""
+_crash_cache = {"t": 0, "data": None}
+
+
+def crash_history(force=False):
+    if not force and _crash_cache["data"] and time.time() - _crash_cache["t"] < 300:
+        return _crash_cache["data"]
+    if not IS_WIN:
+        return {"events": []}
+    raw = _ps_json(_CRASH_PS, timeout=60) or []
+    if isinstance(raw, dict):
+        raw = [raw]
+    out = []
+    for e in raw:
+        eid, src, p, msg = e.get("id"), e.get("src") or "", e.get("p") or [], e.get("msg") or ""
+        if eid == 1001 and "WER-SystemErrorReporting" in src:
+            m = re.search(r"0x([0-9a-fA-F]{8})", msg) or re.search(r"0x([0-9a-fA-F]+)", " ".join(p))
+            code = int(m.group(1), 16) if m else None
+            nm, tip = BUGCHECKS.get(code, ("Unknown stop code", "Search the stop code online, or update drivers."))
+            out.append({"t": e["t"], "kind": "bsod", "title": f"Blue screen: {nm}",
+                        "detail": (f"Stop code 0x{code:X}. " if code is not None else "") + tip})
+        elif eid == 41:
+            out.append({"t": e["t"], "kind": "power", "title": "PC turned off without shutting down",
+                        "detail": "Power loss, a hard freeze, holding the power button, or a crash that didn't save a report."})
+        elif eid == 6008:
+            continue  # same event as 41, written after the restart
+        elif eid == 4101:
+            out.append({"t": e["t"], "kind": "gpu", "title": "Graphics driver stopped responding and recovered",
+                        "detail": "Your screen probably went black for a moment. Common with GPU overclocks, heat or an old driver."})
+        elif eid == 1000:
+            app = p[0] if p else "An app"
+            mod = p[3] if len(p) > 3 else ""
+            out.append({"t": e["t"], "kind": "app", "title": f"{app} crashed",
+                        "detail": f"Faulting part: {mod}" if mod and mod.lower() != app.lower() else "The program closed unexpectedly."})
+        elif eid == 1002:
+            app = p[0] if p else "An app"
+            out.append({"t": e["t"], "kind": "hang", "title": f"{app} froze and was closed", "detail": "It stopped responding."})
+    out.sort(key=lambda x: x["t"], reverse=True)
+    data = {"events": out[:100], "counts": {k: sum(1 for x in out if x["kind"] == k) for k in ("bsod", "power", "gpu", "app", "hang")}}
+    _crash_cache.update(t=time.time(), data=data)
+    return data
+
+# =========================================================================== v9: music visualizer (audio peak meter)
+
+if AUDIO_DEV_OK:
+    class _IMeter(IUnknown):  # IAudioMeterInformation with all its methods (pycaw only declares the first)
+        _iid_ = _CGUID("{C02216F6-8C67-4B5B-9D00-D008E73E0064}")
+        _methods_ = [
+            COMMETHOD([], ctypes.HRESULT, "GetPeakValue", (["out"], ctypes.POINTER(ctypes.c_float), "peak")),
+            COMMETHOD([], ctypes.HRESULT, "GetMeteringChannelCount", (["out"], ctypes.POINTER(ctypes.c_uint), "count")),
+            COMMETHOD([], ctypes.HRESULT, "GetChannelsPeakValues", (["in"], ctypes.c_uint, "count"),
+                      (["in"], ctypes.POINTER(ctypes.c_float), "peaks")),
+            COMMETHOD([], ctypes.HRESULT, "QueryHardwareSupport", (["out"], ctypes.POINTER(ctypes.c_uint), "mask"))]
+
+
+def _meter_thread(q, stop):
+    try:
+        comtypes.CoInitialize()
+    except Exception:
+        pass
+    meter, last_dev, k = None, None, 0
+    try:
+        while not stop.is_set():
+            if meter is None or k % 150 == 0:  # re-check the default device every ~5 s
+                en = _devenum()
+                dev = en.GetDefaultAudioEndpoint(0, 1)
+                did = dev.GetId()
+                if did != last_dev or meter is None:
+                    meter = dev.Activate(_IMeter._iid_, CLSCTX_ALL, None).QueryInterface(_IMeter)
+                    last_dev = did
+            k += 1
+            try:
+                n = meter.GetMeteringChannelCount()
+                arr = (ctypes.c_float * n)()
+                meter.GetChannelsPeakValues(n, arr)
+                vals = list(arr)[:2] or [meter.GetPeakValue()]
+            except Exception:
+                vals = [meter.GetPeakValue()]
+            if len(vals) == 1:
+                vals = vals * 2
+            q.append(vals)
+            time.sleep(1 / 30)
+    except Exception as e:
+        q.append(("error", str(e)))
+    finally:
+        try:
+            comtypes.CoUninitialize()
+        except Exception:
+            pass
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -3408,6 +4018,36 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
             return
 
+    def _vis_stream(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Accel-Buffering", "no")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.close_connection = True
+        if not AUDIO_DEV_OK:
+            self.wfile.write(b"E Sound meter needs pycaw\n")
+            return
+        q, stop = collections.deque(maxlen=8), threading.Event()
+        threading.Thread(target=_meter_thread, args=(q, stop), daemon=True).start()
+        try:
+            t0 = time.time()
+            while time.time() - t0 < 3600:
+                if q:
+                    v = q.popleft()
+                    if isinstance(v, tuple):
+                        self.wfile.write(f"E {v[1]}\n".encode())
+                        return
+                    self.wfile.write(("%.3f %.3f\n" % (v[0], v[1])).encode())
+                    self.wfile.flush()
+                else:
+                    time.sleep(0.01)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+            pass
+        finally:
+            stop.set()
+
     def _cam_stream(self, q):
         idx = min(max(int((q.get("i") or ["0"])[0]), 0), 9)
         camera.acquire(idx)
@@ -3495,6 +4135,8 @@ class Handler(BaseHTTPRequestHandler):
                     s = dict(state)
                 s["power"] = power_state()
                 s["features"] = {"audio": HAVE_AUDIO, "audio_dev": AUDIO_DEV_OK}
+                s["awake"] = awake["on"]
+                s["power_timer"] = dict(sched_power) if sched_power["action"] else None
                 s["alerts"] = alerts[-5:]
                 s["discord"] = discord.snapshot()
                 s["timers"] = [dict(t, left=max(0, round(t["ends_at"] - time.time()))) for t in config["timers"]]
@@ -3609,6 +4251,27 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, dict(speedtest, history=config.get("speedtests", [])))
             elif p == "/api/websites":
                 self._send(200, config["websites"])
+            elif p == "/api/status":
+                self._send(200, server_status(force="force" in q))
+            elif p == "/api/rates":
+                self._send(200, currency_rates())
+            elif p == "/api/updates":
+                self._send(200, updates_state())
+            elif p == "/api/startup":
+                self._send(200, startup_apps())
+            elif p == "/api/specs":
+                self._send(200, pc_specs())
+            elif p == "/api/wifi":
+                self._send(200, wifi_info())
+            elif p == "/api/sensors":
+                self._send(200, all_sensors())
+            elif p == "/api/crashes":
+                self._send(200, crash_history(force="force" in q))
+            elif p == "/api/tools":
+                pt = dict(sched_power) if sched_power["action"] else None
+                self._send(200, {"awake": dict(awake), "power_timer": pt})
+            elif p == "/api/vis/stream":
+                self._vis_stream()
             elif p == "/api/screenshot.png":
                 if last_shot["png"]:
                     self._send(200, last_shot["png"], "image/png")
@@ -3876,6 +4539,25 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, {"ok": speedtest_start()})
             elif p == "/api/websites":
                 self._send(200, {"ok": True, "items": save_websites(body.get("items") or [])})
+            elif p == "/api/updates/check":
+                updates_check()
+                self._send(200, {"ok": True})
+            elif p == "/api/updates/install":
+                ids = [i["id"] for i in (_updates["items"] or [])] if body.get("all") else [body.get("id", "")]
+                ok = all(update_app(i) for i in ids) if ids else False
+                self._send(200, {"ok": ok, "count": len(ids)})
+            elif p == "/api/startup/set":
+                ok, msg = startup_set(body.get("id", ""), bool(body.get("on")))
+                self._send(200, {"ok": ok, "message": msg})
+            elif p == "/api/powertimer":
+                if body.get("cancel"):
+                    sched_power.update(action=None, at=0)
+                    self._send(200, {"ok": True})
+                else:
+                    self._send(200, {"ok": sched_power_set(body.get("action"), float(body.get("at") or 0))})
+            elif p == "/api/awake":
+                self._send(200, {"ok": True, "awake": keep_awake_set(body.get("on"), body.get("display"),
+                                                                     int(body.get("minutes") or 0))})
             else:
                 self._send(404, {"error": "not found"})
         except Exception as e:
@@ -3964,10 +4646,13 @@ def main():
         threading.Thread(target=cliphist_loop, daemon=True).start()
         if AUDIO_DEV_OK:
             threading.Thread(target=mic_loop, daemon=True).start()
+        threading.Thread(target=keep_awake_loop, daemon=True).start()
+        threading.Thread(target=sched_power_loop, daemon=True).start()
         if config.get("warm"):
             disp_pool.submit(set_warm, config["warm"])
         threading.Thread(target=discord.run, daemon=True).start()
     threading.Thread(target=net_loop, daemon=True).start()
+    threading.Thread(target=status_loop, daemon=True).start()
     try:
         make_starter_sounds()
     except Exception as e:
@@ -3981,7 +4666,7 @@ def main():
             input("Press Enter to close...")
         return
     print("=" * 56)
-    print("  PC CONTROL PANEL v8 is running")
+    print("  PC CONTROL PANEL v9 is running")
     print(f"  On your tablet, open:  http://{lan_ip()}:{PORT}")
     print("  Keep this window open. Close it to stop.")
     print("  Share folder: " + str(share_dir()))

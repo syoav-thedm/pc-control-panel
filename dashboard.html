@@ -17,7 +17,7 @@
 :root.noanim .card::before{animation:none}
 :root{
   --bg:#05060a; --panel:#0b0e17; --panel2:#111626; --track:#1a2033; --text:#eef1ff; --dim:#7c86ab;
-  --cyan:#00e5ff; --pink:#ff2bd6; --lime:#7cff4f; --amber:#ffb020; --red:#ff3b5c;
+  --cyan:#00e5ff; --pink:#ff2bd6; --lime:#7cff4f; --amber:#ffb020; --red:#ff3b5c; --green:#2bff88;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:var(--bg);color:var(--text);
@@ -545,7 +545,7 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
 #camdot i{width:1.2vh;height:1.2vh;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red)}
 #camwrap.live #camdot{display:flex}
 /* news */
-#p-news{grid-template-rows:auto auto 1fr;align-content:start;gap:1.4vh}
+#p-news{grid-template-rows:auto auto auto 1fr;align-content:start;gap:1.4vh}
 #newsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36vh,1fr));gap:1.6vh 1.2vw;padding-bottom:2vh;align-content:start}
 .news{background:var(--panel);border:1px solid #161c2e;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;text-align:left}
 .news:active{transform:scale(.98)}
@@ -705,6 +705,138 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
   #qagrid{grid-template-columns:repeat(3,1fr)}
 }
 
+
+/* ---------- v9 ---------- */
+/* tools */
+#p-tools{grid-template-columns:1.15fr 1fr;grid-template-rows:auto 1fr;gap:1.6vh 1.4vw}
+#updcard{grid-row:1/3;display:flex;flex-direction:column;min-height:0}
+#updlist,#startlist{display:flex;flex-direction:column;gap:.7vh;overflow:auto;min-height:0;flex:1;margin-top:1vh}
+#toolscol{display:flex;flex-direction:column;gap:1.6vh;min-height:0;min-width:0}
+#updcard,#p-tools .card,#p-pc .card{min-width:0}
+#startcard{flex:1;display:flex;flex-direction:column;min-height:0}
+.urow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.4vh 1vw;padding:1.1vh 1vw;border-radius:12px;background:var(--panel2);border:1px solid #1b2236}
+.urow .n{font-size:1.9vh;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.urow .v{font-size:1.55vh;color:var(--dim);grid-column:1}
+.urow .v b{color:var(--cyan);font-weight:700}
+.urow .btn{grid-row:1/3;grid-column:2;padding:.9vh 1.1vw;font-size:1.6vh}
+.urow .st{grid-column:1/-1;font-size:1.5vh;color:var(--amber)}
+.urow .st.done{color:var(--green)}.urow .st.failed{color:#ff8aa0}
+.srow{display:flex;align-items:center;gap:.9vw;padding:.9vh 1vw;border-radius:12px;background:var(--panel2);border:1px solid #1b2236}
+.srow .ico{width:3.8vh;height:3.8vh;display:flex;align-items:center;justify-content:center;flex:none}
+.srow .ico img{max-width:100%;max-height:100%}
+.srow .mid{flex:1;min-width:0}
+.srow .n{font-size:1.8vh;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .c{font-size:1.3vh;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow.off .n{color:var(--dim)}
+.tgl{width:7vh;height:3.8vh;border-radius:99px;background:#232a40;position:relative;flex:none;transition:background .2s}
+.tgl::after{content:"";position:absolute;top:.45vh;left:.5vh;width:2.9vh;height:2.9vh;border-radius:50%;background:#8b93b3;transition:all .2s}
+.tgl.on{background:linear-gradient(135deg,var(--cyan),var(--pink))}
+.tgl.on::after{left:3.6vh;background:#fff}
+.ptrow{display:flex;gap:.6vw;flex-wrap:wrap;align-items:center;margin-top:1vh}
+.ptrow .chip.on{background:linear-gradient(135deg,var(--cyan),var(--pink));color:#05060a;font-weight:700}
+#ptstatus,#awstatus{margin-top:1vh;font-size:1.9vh;font-weight:700;display:flex;align-items:center;gap:1vw}
+#ptstatus span,#awstatus span{flex:1}
+#pttime{width:14vh}
+/* pc info */
+#p-pc{grid-template-columns:1fr 1fr;grid-auto-rows:min-content;gap:1.6vh 1.4vw;align-content:start;overflow:auto}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.9vh 1.4vw;margin-top:1.2vh;font-size:1.85vh}
+.kv .k{color:var(--dim);font-size:1.5vh;letter-spacing:.08em;text-transform:uppercase;padding-top:.3vh;white-space:nowrap}
+.kv .v{font-weight:600;word-break:break-word}
+.kv .v small{color:var(--dim);font-weight:500}
+#wifibig{display:flex;align-items:center;gap:1.6vw;margin-top:1.2vh}
+#wifibars{display:flex;align-items:flex-end;gap:.4vw;height:6vh}
+#wifibars i{width:1.2vh;border-radius:3px;background:#232a40}
+#wifibars i.on{background:linear-gradient(0deg,var(--cyan),var(--pink))}
+#wifissid{font-size:2.8vh;font-weight:800}
+#wifisub{font-size:1.7vh;color:var(--dim)}
+#sensorcard{grid-column:1/-1}
+#sensgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40vh,1fr));gap:1.2vh 1vw;margin-top:1.2vh}
+.shw{background:var(--panel2);border:1px solid #1b2236;border-radius:14px;padding:1.2vh 1vw}
+.shw .h{font-size:1.9vh;font-weight:700;margin-bottom:.6vh}
+.shw .grp{font-size:1.3vh;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:.8vh 0 .3vh}
+.shw .sr{display:flex;justify-content:space-between;gap:1vw;font-size:1.65vh;padding:.25vh 0;border-top:1px solid #1a2033}
+.shw .sr b{font-variant-numeric:tabular-nums}
+.shw .sr b.hot{color:var(--red)}.shw .sr b.warm{color:var(--amber)}
+#crashcard{grid-column:1/-1}
+#crashsum{display:flex;gap:.8vw;flex-wrap:wrap;margin-top:1vh}
+#crashlist{display:flex;flex-direction:column;gap:.7vh;margin-top:1.2vh}
+.crow{display:flex;gap:1vw;padding:1vh 1vw;border-radius:12px;background:var(--panel2);border:1px solid #1b2236;align-items:flex-start}
+.crow .e{font-size:2.6vh}
+.crow .mid{flex:1;min-width:0}
+.crow .t{font-size:1.85vh;font-weight:700}
+.crow .d{font-size:1.55vh;color:#aab2d3;margin-top:.3vh;line-height:1.4}
+.crow .w{font-size:1.4vh;color:var(--dim);white-space:nowrap}
+.crow.k-bsod{border-color:rgba(70,120,255,.5)}.crow.k-power{border-color:rgba(255,176,32,.4)}.crow.k-gpu{border-color:rgba(124,255,79,.35)}
+/* vibe */
+#p-vibe{grid-template-rows:auto 1fr;gap:1.4vh}
+#viswrap{position:relative;border-radius:20px;overflow:hidden;background:#04050a;min-height:0}
+#viscv{position:absolute;inset:0;width:100%;height:100%}
+#visinfo{position:absolute;left:2vw;bottom:2.4vh;text-shadow:0 2px 12px #000;pointer-events:none}
+#visinfo .t{font-size:3.4vh;font-weight:800}
+#visinfo .a{font-size:2.2vh;color:#c9cfe6}
+#vismsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:2.2vh;text-align:center;padding:4vh;pointer-events:none}
+/* focus timer */
+#focusbox{display:none;flex-direction:column;align-items:center;gap:1.2vh;margin-top:1vh}
+#swcard.focus #focusbox{display:flex}
+#swcard.focus .swonly{display:none}
+#fring{position:relative;width:min(30vh,22vw);aspect-ratio:1}
+#fring svg{width:100%;height:100%;transform:rotate(-90deg)}
+#fring circle{fill:none;stroke-width:12;stroke-linecap:round}
+#fring .bg{stroke:#1c2236}
+#fring .fg{stroke:url(#g);transition:stroke-dashoffset .5s linear}
+#fring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#ftime{font-size:5.4vh;font-weight:800;font-variant-numeric:tabular-nums}
+#fphase{font-size:1.5vh;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+#swcard.brk #fphase{color:var(--green)}
+#fcycles{font-size:1.6vh;color:var(--dim)}
+/* calc */
+#p-calc{grid-template-columns:1fr 1.1fr;gap:1.6vh 1.4vw}
+#calcdisp{background:#070910;border:1px solid #1b2236;border-radius:16px;padding:1.4vh 1.2vw;text-align:right;margin-top:1vh}
+#calcexpr{font-size:2vh;color:var(--dim);min-height:2.6vh;word-break:break-all}
+#calcres{font-size:5.4vh;font-weight:800;font-variant-numeric:tabular-nums;word-break:break-all;line-height:1.1}
+#calckeys{display:grid;grid-template-columns:repeat(4,1fr);gap:1vh .7vw;margin-top:1.4vh;flex:1}
+#calckeys button{border-radius:16px;background:var(--panel2);border:1px solid #1b2236;font-size:3vh;font-weight:700;min-height:7.4vh}
+#calckeys button:active{transform:scale(.94)}
+#calckeys .op{color:var(--cyan)}
+#calckeys .eq{background:linear-gradient(135deg,var(--cyan),var(--pink));color:#05060a}
+#calckeys .fn{color:var(--dim);font-size:2.4vh}
+#calccard,#convcard{display:flex;flex-direction:column;min-height:0}
+#convcats{margin-top:1vh}
+#convcats .chip.on{background:linear-gradient(135deg,var(--cyan),var(--pink));color:#05060a;font-weight:700}
+.convrow{display:flex;gap:.8vw;align-items:center;margin-top:1.4vh}
+.convrow input{flex:1;font-size:3.4vh;font-weight:800;min-width:0;background:#070910;border:1px solid #1b2236;border-radius:14px;padding:1.2vh 1vw;color:var(--text)}
+.convrow select{font-size:2vh;max-width:22vh}
+#convswap{align-self:center;margin-top:1.2vh;font-size:2.6vh;width:6vh;height:6vh;border-radius:50%}
+#convnote{font-size:1.5vh;color:var(--dim);margin-top:1.2vh}
+#convall{display:grid;grid-template-columns:1fr 1fr;gap:.6vh 1vw;margin-top:1.4vh;font-size:1.7vh;overflow:auto;min-height:0}
+#convall div{background:var(--panel2);border-radius:10px;padding:.8vh .8vw;display:flex;justify-content:space-between;gap:.6vw}
+#convall b{font-variant-numeric:tabular-nums}
+/* news status strip */
+#statusrow{display:flex;gap:.8vw;flex-wrap:wrap;align-items:center}
+.svc{display:flex;align-items:center;gap:.6vw;padding:.8vh 1.1vw;border-radius:99px;background:var(--panel2);border:1px solid #1b2236;font-size:1.75vh;font-weight:600}
+.svc i{width:1.2vh;height:1.2vh;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.svc.warn i{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.svc.bad i{background:var(--red);box-shadow:0 0 8px var(--red)}
+.svc.unk i{background:#555}
+.svc small{color:var(--dim);font-weight:500}
+/* game picker */
+#picker{position:fixed;inset:0;background:rgba(3,4,8,.86);display:none;align-items:center;justify-content:center;z-index:60;backdrop-filter:blur(6px)}
+#picker.show{display:flex}
+#pickbox{display:flex;align-items:center;gap:3vw;padding:3vh 3vw}
+#wheel{width:min(70vh,52vw);height:min(70vh,52vw)}
+#pickside{display:flex;flex-direction:column;gap:1.4vh;width:34vh;align-items:stretch}
+#pickimg{width:100%;aspect-ratio:460/215;border-radius:14px;background:#141a2b center/cover;box-shadow:0 0 40px -10px var(--pink)}
+#pickname{font-size:3vh;font-weight:800;min-height:4vh}
+#pickside .btn{font-size:2.1vh;padding:1.5vh}
+@media (orientation:portrait){
+  #p-tools,#p-pc,#p-calc{grid-template-columns:1fr;grid-template-rows:none;overflow:auto}
+  #updcard{grid-row:auto;max-height:60vh}
+  #startcard{max-height:60vh}
+  #sensorcard,#crashcard{grid-column:auto}
+  #pickbox{flex-direction:column}
+  #wheel{width:80vw;height:80vw}
+}
+
 /* ---------- overlays ---------- */
 #toast{position:fixed;left:50%;bottom:4vh;transform:translate(-50%,300%);opacity:0;background:#151b2d;border:1px solid rgba(255,255,255,.1);
   padding:1.6vh 2.4vw;border-radius:99px;font-size:2.1vh;font-weight:600;transition:transform .3s ease;z-index:20;box-shadow:0 10px 40px rgba(0,0,0,.6)}
@@ -782,7 +914,11 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
   <button class="tab" data-page="deals"><svg viewBox="0 0 24 24"><path d="M21.41 11.58 12.41 2.58A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.59-1.42zM5.5 7A1.5 1.5 0 1 1 7 5.5 1.5 1.5 0 0 1 5.5 7z"/></svg>Free games</button>
   <button class="tab" data-page="fn"><svg viewBox="0 0 24 24"><path d="M5 2h11l-1 4H9.5l-.4 3H14l-1 4H8.6L7.5 22H3z"/></svg>Fortnite</button>
   <button class="tab" data-page="timer"><svg viewBox="0 0 24 24"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.96 8.96 0 0 0 12 4a9 9 0 1 0 9 9c0-2.12-.74-4.07-1.97-5.61zM12 20a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg>Timer</button>
+  <button class="tab" data-page="calc"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-5.97 4.06L14.09 6l1.41 1.41L16.91 6l1.06 1.06-1.41 1.41 1.41 1.41-1.06 1.06-1.41-1.4-1.41 1.41-1.06-1.06 1.41-1.41-1.41-1.42zM6.25 7.72h5v1.5h-5v-1.5zM11.5 16h-2v2H8v-2H6v-1.5h2v-2h1.5v2h2V16zm6.5 1.25h-5v-1.5h5v1.5zm0-2.5h-5v-1.5h5v1.5z"/></svg>Calc</button>
+  <button class="tab" data-page="vibe"><svg viewBox="0 0 24 24"><path d="M4 18h2V6H4v12zm4 4h2V2H8v20zm4-6h2V8h-2v8zm4 3h2V5h-2v14zm4-6h2v-2h-2v2z"/></svg>Vibe</button>
   <button class="tab" data-page="ctrl"><svg viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>Controls</button>
+  <button class="tab" data-page="tools"><svg viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>Tools</button>
+  <button class="tab" data-page="pc"><svg viewBox="0 0 24 24"><path d="M15 9H9v6h6V9zm-2 4h-2v-2h2v2zm8-2V9h-2V7a2 2 0 0 0-2-2h-2V3h-2v2h-2V3H9v2H7a2 2 0 0 0-2 2v2H3v2h2v2H3v2h2v2a2 2 0 0 0 2 2h2v2h2v-2h2v2h2v-2h2a2 2 0 0 0 2-2v-2h2v-2h-2v-2h2zm-4 6H7V7h10v10z"/></svg>PC info</button>
   <button class="tab" data-page="run"><svg viewBox="0 0 24 24"><path d="M3 5v14h18V5H3zm16 12H5V9h14v8zM6 6.5h2v1H6zm3 0h2v1H9z"/></svg>System</button>
   <div class="spacer"></div>
   <button class="tab gear" id="gearbtn"><svg viewBox="0 0 24 24"><path d="M19.14 12.94a7.5 7.5 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54A.5.5 0 0 0 13.9 2h-3.84a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.5.5 0 0 0-.6.22L2.68 8.48a.5.5 0 0 0 .12.61l2.03 1.58a7.5 7.5 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.13.22.39.3.6.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.25.42.49.42h3.84c.24 0 .45-.18.49-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.61l-2.03-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg>Settings</button>
@@ -859,6 +995,7 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
   <section class="page" id="p-apps">
     <div class="pagehead">
       <div class="h1">Launch <span class="grad">a game</span></div>
+      <button class="btn" id="pickbtn">🎲 Pick a game</button>
       <div class="seg" id="appseg"><button data-src="desk" class="on">Desktop</button><button data-src="steam">Steam</button><button data-src="sites">Websites</button></div>
       <button class="btn" id="editbtn">Edit</button>
     </div>
@@ -1089,10 +1226,17 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
       <div id="tlist" class="glist"></div>
     </div>
     <div class="card" id="swcard">
-      <div class="label">Stopwatch</div>
-      <div id="swtime" class="swtime">0:00.0</div>
-      <div class="kbrow"><button class="btn primary" id="swgo">Start</button><button class="btn" id="swlap">Lap</button><button class="btn" id="swreset">Reset</button></div>
-      <div id="swlaps" class="glist"></div>
+      <div class="seg small" id="swseg"><button data-v="sw" class="on">Stopwatch</button><button data-v="focus">Focus</button></div>
+      <div id="swtime" class="swtime swonly">0:00.0</div>
+      <div class="kbrow swonly"><button class="btn primary" id="swgo">Start</button><button class="btn" id="swlap">Lap</button><button class="btn" id="swreset">Reset</button></div>
+      <div id="swlaps" class="glist swonly"></div>
+      <div id="focusbox">
+        <div class="seg small" id="fplan"><button data-p="25,5" class="on">25 / 5</button><button data-p="50,10">50 / 10</button><button data-p="15,3">15 / 3</button></div>
+        <div id="fring"><svg viewBox="0 0 200 200"><circle class="bg" cx="100" cy="100" r="88"/><circle class="fg" id="ffg" cx="100" cy="100" r="88"/></svg>
+          <div class="in"><div id="fphase">Focus</div><div id="ftime">25:00</div><div id="fcycles">0 done today</div></div></div>
+        <div class="kbrow"><button class="btn primary" id="fgo">Start</button><button class="btn" id="fskip">Skip</button><button class="btn" id="freset">Reset</button></div>
+        <label class="live"><input type="checkbox" id="fpopup" checked> Pop up on the PC when a phase ends</label>
+      </div>
     </div>
     <div class="card" id="alcard">
       <div class="pagehead"><div class="label" style="flex:1">Alarms</div><button class="btn" id="aladd">＋ Add</button></div>
@@ -1173,10 +1317,76 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
       <div class="h1">Game <span class="grad">news</span></div>
       <button class="btn" id="newsrefresh">Refresh</button>
     </div>
+    <div id="statusrow"><span class="hintline" style="margin:0">Checking game servers…</span></div>
     <div id="newsfilters" class="chips"></div>
     <div id="newsgrid"><div class="empty">Loading the latest news…</div></div>
   </section>
+  <!-- TOOLS -->
+  <section class="page" id="p-tools">
+    <div class="card" id="updcard">
+      <div class="pagehead"><div class="label" style="flex:1">App updates</div><button class="btn" id="updall">Update all</button><button class="btn primary" id="updcheck">Check</button></div>
+      <div class="hintline" id="updinfo">Uses winget, Windows' own updater. Some apps ask for permission on the PC.</div>
+      <div id="updlist"><div class="empty">Tap Check to look for updates.</div></div>
+    </div>
+    <div id="toolscol">
+      <div class="card" id="ptcard">
+        <div class="label">Power timer</div>
+        <div class="ptrow" id="ptact"><button class="chip on" data-a="shutdown">Shut down</button><button class="chip" data-a="restart">Restart</button><button class="chip" data-a="sleep">Sleep</button><button class="chip" data-a="lock">Lock</button></div>
+        <div class="ptrow" id="ptmins"><button class="chip" data-m="15">15 min</button><button class="chip" data-m="30">30 min</button><button class="chip" data-m="60">1 h</button><button class="chip" data-m="90">1.5 h</button><button class="chip" data-m="120">2 h</button><span class="hintline" style="margin:0">or at</span><input type="time" id="pttime" class="selbox"><button class="btn" id="ptat">Set</button></div>
+        <div id="ptstatus"><span>No timer set</span></div>
+      </div>
+      <div class="card" id="awcard">
+        <div class="pagehead"><div class="label" style="flex:1">Keep PC awake</div><button class="tgl" id="awtgl"></button></div>
+        <div class="ptrow" id="awmins"><button class="chip on" data-m="0">Until I turn it off</button><button class="chip" data-m="60">1 h</button><button class="chip" data-m="180">3 h</button><button class="chip" data-m="480">8 h</button>
+          <label class="live" style="margin-left:auto"><input type="checkbox" id="awdisp"> Keep screen on too</label></div>
+        <div id="awstatus"><span>PC can sleep normally</span></div>
+      </div>
+      <div class="card" id="startcard">
+        <div class="pagehead"><div class="label" style="flex:1">Start with Windows</div><button class="btn" id="startrefresh">Refresh</button></div>
+        <div id="startlist"><div class="empty">Loading…</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PC INFO -->
+  <section class="page" id="p-pc">
+    <div class="card" id="specard"><div class="pagehead"><div class="label" style="flex:1">This PC</div><button class="btn" id="pcrefresh">Refresh</button></div><div class="kv" id="speckv"><div class="empty">Loading…</div></div></div>
+    <div class="card" id="wificard"><div class="label">Wi-Fi</div><div id="wifibig"><div id="wifibars"><i style="height:25%"></i><i style="height:50%"></i><i style="height:75%"></i><i style="height:100%"></i></div><div><div id="wifissid">…</div><div id="wifisub"></div></div></div><div class="kv" id="wifikv"></div></div>
+    <div class="card" id="crashcard"><div class="pagehead"><div class="label" style="flex:1">Crash history · last 30 days</div><button class="btn" id="crashrefresh">Refresh</button></div><div id="crashsum"></div><div id="crashlist"><div class="empty">Loading…</div></div></div>
+    <div class="card" id="sensorcard"><div class="label">All sensors &amp; fans</div><div id="sensgrid"><div class="empty">Loading…</div></div></div>
+  </section>
+
+  <!-- VIBE -->
+  <section class="page" id="p-vibe">
+    <div class="pagehead">
+      <div class="h1">Vibe <span class="grad">mode</span></div>
+      <div class="seg" id="visseg"><button data-v="bars" class="on">Bars</button><button data-v="circle">Circle</button><button data-v="wave">Wave</button></div>
+      <button class="btn" id="visfull">Fullscreen</button>
+    </div>
+    <div id="viswrap"><canvas id="viscv"></canvas><div id="visinfo"><div class="t" id="vistitle"></div><div class="a" id="visartist"></div></div><div id="vismsg"></div></div>
+  </section>
+
+  <!-- CALC -->
+  <section class="page" id="p-calc">
+    <div class="card" id="calccard">
+      <div class="label">Calculator</div>
+      <div id="calcdisp"><div id="calcexpr"></div><div id="calcres">0</div></div>
+      <div id="calckeys"></div>
+    </div>
+    <div class="card" id="convcard">
+      <div class="label">Converter</div>
+      <div id="convcats" class="chips"></div>
+      <div class="convrow"><input id="convin" type="text" inputmode="decimal" value="1"><select id="convfrom" class="selbox"></select></div>
+      <button class="btn" id="convswap">⇅</button>
+      <div class="convrow"><input id="convout" type="text" readonly><select id="convto" class="selbox"></select></div>
+      <div id="convnote"></div>
+      <div id="convall"></div>
+    </div>
+  </section>
 </main>
+<div id="picker"><div id="pickbox"><canvas id="wheel" width="800" height="800"></canvas>
+  <div id="pickside"><div id="pickimg"></div><div id="pickname">Spin the wheel!</div>
+    <button class="btn primary" id="pickspin">🎲 Spin</button><button class="btn" id="pickplay" style="display:none">▶ Play it</button><button class="btn" id="pickclose">Close</button></div></div></div>
 
 <div id="toast"></div>
 <div id="modal"><div class="box"><div class="q" id="mq"></div><div class="sub" id="ms"></div>
@@ -1281,6 +1491,10 @@ document.querySelectorAll(".tab[data-page]").forEach(b => b.addEventListener("cl
   if (page === "news") loadNews();
   if (page === "ctrl") { loadAudioDevs(); loadModes(); loadWalls(); }
   if (page === "run") loadSpeed();
+  if (page === "tools") { loadUpdates(); loadStartup(); loadTools(); }
+  if (page === "pc") loadPC();
+  if (page === "calc") convSetup();
+  setVibe(page === "vibe");
   setLive(page === "live");
   setCam(page === "cam");
 }));
@@ -2223,7 +2437,7 @@ $("aitext").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function fmtBytes(b){ if(b==null) return ""; const u=["B","KB","MB","GB","TB"]; let i=0; while(b>=1024&&i<4){ b/=1024; i++; } return (i?b.toFixed(b<10?1:0):b)+" "+u[i]; }
 function fmtAgo(t){ const d=new Date(t), s=(Date.now()-d)/1000; if(isNaN(s)) return "";
-  if(s<3600) return Math.max(1,Math.round(s/60))+" min ago"; if(s<86400) return Math.round(s/3600)+" h ago"; if(s<86400*7) return Math.round(s/86400)+" days ago";
+  if(s<3600) return Math.max(1,Math.round(s/60))+" min ago"; if(s<86400) return Math.round(s/3600)+" h ago"; if(s<86400*7){ const d=Math.round(s/86400); return d+(d===1?" day ago":" days ago"); }
   return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:d.getFullYear()!==new Date().getFullYear()?"numeric":undefined}); }
 function segOn(seg,b){ seg.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); }
 
@@ -2637,6 +2851,351 @@ function homeRefresh(){ qaGameMode(); qaOutLoad(); }
 loadPeeks(); homeRefresh();
 setInterval(()=>{ if(page==="home") homeRefresh(); },10000);
 setInterval(loadPeeks,30*60*1000);
+
+/* ================= v9 ================= */
+const fmtDur=s=>{ s=Math.max(0,Math.floor(s)); const d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60);
+  return (d?d+"d ":"")+(d||h?h+"h ":"")+m+"m"; };
+const hhmm=t=>new Date(t*1000).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+
+/* ---------- SERVER STATUS (News + Home chip) ---------- */
+const SVC_TXT={operational:"Up",degraded_performance:"Slow",partial_outage:"Problems",major_outage:"Down",under_maintenance:"Maintenance",unknown:"Unknown"};
+async function loadStatus(force){
+  let d; try{ d=await api("/api/status"+(force?"?force=1":"")); }catch(e){ return; }
+  const row=$("statusrow"); row.replaceChildren();
+  for(const s of d.services){ const c=el("div","svc"+(s.status==="operational"?"":s.status==="unknown"?" unk":/major/.test(s.status)?" bad":" warn"));
+    c.title=(s.problems||[]).join(", "); c.append(el("i"),el("span","",s.name+": "+(SVC_TXT[s.status]||s.status)));
+    if(s.problems&&s.problems.length) c.append(el("small","",s.problems.slice(0,2).join(", ")));
+    row.append(c); }
+  for(const i of d.incidents||[]) row.append(el("span","hintline",`⚠ ${i.src}: ${i.name}`));
+  row.append(el("span","hintline","checked "+hhmm(d.checked)));
+}
+const _loadNews9=loadNews; loadNews=function(force){ loadStatus(force); return _loadNews9(force); };
+
+/* ---------- TOOLS: updates ---------- */
+let updT=null;
+async function loadUpdates(){
+  let d; try{ d=await api("/api/updates"); }catch(e){ return; }
+  const list=$("updlist"); list.replaceChildren();
+  $("updcheck").textContent=d.checking?"Checking…":"Check"; $("updcheck").disabled=d.checking;
+  if(!d.available&&d.available!==undefined&&!d.items){ list.append(el("div","empty","winget isn't available on this PC. Install \"App Installer\" from the Microsoft Store.")); }
+  if(d.error) list.append(el("div","empty",d.error));
+  const jobs=d.jobs||{};
+  if(d.items){
+    $("updinfo").textContent=d.items.length?`${d.items.length} update${d.items.length>1?"s":""} available · checked ${hhmm(d.checked)}`:"Everything is up to date ✓  (checked "+hhmm(d.checked)+")";
+    for(const it of d.items){ const r=el("div","urow"), j=jobs[it.id];
+      r.append(el("div","n",it.name)); const v=el("div","v"); v.innerHTML=`${esc(it.version)} → <b>${esc(it.available)}</b>`; r.append(v);
+      const b=el("button","btn primary",j&&/queued|running/.test(j.state)?"…":"Update"); b.disabled=!!(j&&/queued|running/.test(j.state));
+      b.onclick=async()=>{ b.disabled=true; b.textContent="…"; await api("/api/updates/install",{id:it.id}); watchUpdates(); };
+      r.append(b); if(j) r.append(el("div","st "+j.state,j.message)); list.append(r); }
+    for(const [id,j] of Object.entries(jobs)) if(j.state==="done"&&!d.items.some(i=>i.id===id)){ const r=el("div","urow"); r.append(el("div","n",id),el("div","st done",j.message)); list.append(r); }
+    $("updall").style.display=d.items.length>1?"":"none";
+  } else if(!d.checking&&!d.error) list.append(el("div","empty","Tap Check to look for updates."));
+  if(d.checking) list.append(el("div","empty","Asking winget which apps have updates… (can take a minute)"));
+  const busy=d.checking||Object.values(jobs).some(j=>/queued|running/.test(j.state));
+  if(!busy){ clearInterval(updT); updT=null; }
+}
+function watchUpdates(){ if(updT) return; updT=setInterval(()=>{ if(page==="tools") loadUpdates(); },2000); loadUpdates(); }
+$("updcheck").onclick=async()=>{ await api("/api/updates/check",{}); watchUpdates(); };
+$("updall").onclick=async()=>{ if(!(await confirmBox("Update everything?","Apps update one after another. Close them first if you can. Some may ask for permission on the PC.","Update all"))) return;
+  await api("/api/updates/install",{all:true}); watchUpdates(); };
+
+/* ---------- TOOLS: startup apps ---------- */
+async function loadStartup(){
+  let d; try{ d=await api("/api/startup"); }catch(e){ return; }
+  const list=$("startlist"); list.replaceChildren();
+  if(!d.items.length) list.append(el("div","empty","Nothing starts with Windows."));
+  for(const it of d.items){ const r=el("div","srow"+(it.on?"":" off")), mid=el("div","mid");
+    mid.append(el("div","n",it.name+(it.self?"  (this panel)":"")), el("div","c",it.who+" · "+it.command));
+    const t=el("button","tgl"+(it.on?" on":""));
+    t.onclick=async()=>{ const r2=await api("/api/startup/set",{id:it.id,on:!it.on}); toast(r2.message||(r2.ok?"Done":"Couldn't change it")); if(r2.ok) loadStartup(); };
+    r.append(iconEl(it.icon,it.name),mid,t); list.append(r); }
+}
+$("startrefresh").onclick=loadStartup;
+
+/* ---------- TOOLS: power timer + keep awake ---------- */
+let ptAction="shutdown", awMins=0;
+$("ptact").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ ptAction=b.dataset.a; $("ptact").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b)); });
+const PT_TXT={shutdown:"Shut down",restart:"Restart",sleep:"Sleep",lock:"Lock"};
+async function ptSet(at){ const r=await api("/api/powertimer",{action:ptAction,at}); toast(r.ok?`${PT_TXT[ptAction]} at ${hhmm(at)}`:"Couldn't set the timer"); loadTools(); }
+$("ptmins").querySelectorAll(".chip").forEach(b=>b.onclick=()=>ptSet(Date.now()/1000+ +b.dataset.m*60));
+$("ptat").onclick=()=>{ const v=$("pttime").value; if(!v) return toast("Pick a time first"); const [h,m]=v.split(":").map(Number);
+  const t=new Date(); t.setHours(h,m,0,0); if(t<new Date()) t.setDate(t.getDate()+1); ptSet(t.getTime()/1000); };
+$("awmins").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ awMins=+b.dataset.m; $("awmins").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b)); if($("awtgl").classList.contains("on")) awSet(true); });
+async function awSet(on){ const r=await api("/api/awake",{on,display:$("awdisp").checked,minutes:awMins}); renderAwake(r.awake); toast(on?"PC will stay awake":"PC can sleep again"); }
+$("awtgl").onclick=()=>awSet(!$("awtgl").classList.contains("on"));
+$("awdisp").onchange=()=>{ if($("awtgl").classList.contains("on")) awSet(true); };
+function renderAwake(a){ $("awtgl").classList.toggle("on",!!a.on);
+  $("awstatus").innerHTML=`<span>${a.on?"☕ Staying awake"+(a.until?" until "+hhmm(a.until):"")+(a.display?" · screen stays on":""):"PC can sleep normally"}</span>`; }
+async function loadTools(){
+  let d; try{ d=await api("/api/tools"); }catch(e){ return; }
+  renderAwake(d.awake); $("awdisp").checked=!!d.awake.display;
+  const st=$("ptstatus"); st.replaceChildren();
+  if(d.power_timer){ const p=d.power_timer; st.append(el("span","",`⏻ ${PT_TXT[p.action]} at ${hhmm(p.at)} (in ${fmtDur(p.at-Date.now()/1000)})`));
+    const c=el("button","btn danger","Cancel"); c.onclick=async()=>{ await api("/api/powertimer",{cancel:true}); toast("Timer cancelled"); loadTools(); }; st.append(c); }
+  else st.append(el("span","","No timer set"));
+}
+
+/* ---------- PC INFO ---------- */
+function kv(box,rows){ box.replaceChildren(); for(const [k,v] of rows){ if(v==null||v==="") continue; box.append(el("div","k",k)); const d=el("div","v"); d.innerHTML=v; box.append(d); } }
+async function loadPC(force){
+  api("/api/specs").then(d=>{
+    const ram=(d.ram||[]); const ramTxt=`${d.ram_total_gb} GB`+(ram.length?` <small>(${ram.map(r=>r.gb+" GB").join(" + ")}${ram[0]&&ram[0].speed?" @ "+ram[0].speed+" MT/s":""})</small>`:"");
+    const gpus=d.nvidia?[`${esc(d.nvidia.name)} <small>${d.nvidia.vram_gb} GB · driver ${esc(d.nvidia.driver)}</small>`]:(d.gpus||[]).map(g=>`${esc(g.name)} <small>driver ${esc(g.driver||"?")}</small>`);
+    const types={};(d.disktype||[]).forEach(t=>types[t.model]=t);
+    const disks=(d.disks||[]).map(x=>{ const t=types[x.model]; return `${esc(x.model)} <small>${x.gb>=1000?(x.gb/1000).toFixed(1)+" TB":x.gb+" GB"}${t?" · "+esc(t.type==="SSD"&&t.bus==="NVMe"?"NVMe SSD":t.type||""):""}</small>`; });
+    kv($("speckv"),[["PC name",esc(d.pcname)],["CPU",`${esc(d.cpu)} <small>${d.cores} cores / ${d.threads} threads${d.cpuclock?" · "+(d.cpuclock/1000).toFixed(2)+" GHz":""}</small>`],
+      ["GPU",gpus.join("<br>")],["RAM",ramTxt],["Board",esc(d.board)],["BIOS",esc(d.bios)],["Disks",disks.join("<br>")],
+      ["Windows",`${esc(d.windows)} <small>build ${esc(d.build||"")}</small>`],["Uptime",`${fmtDur(d.uptime_s)} <small>since ${new Date(d.boot*1000).toLocaleString("en-GB",{weekday:"short",hour:"2-digit",minute:"2-digit"})}</small>`],
+      ["IP address",esc(d.ip)],["Python",esc(d.python)]]);
+  }).catch(()=>{});
+  api("/api/wifi").then(w=>{
+    const bars=$("wifibars").children, lvl=w.signal==null?0:w.signal>=80?4:w.signal>=60?3:w.signal>=40?2:1;
+    [...bars].forEach((b,i)=>b.classList.toggle("on",i<lvl));
+    if(w.ssid){ $("wifissid").textContent=w.ssid; $("wifisub").textContent=[w.signal!=null?w.signal+"% signal":"",w.band,w.radio].filter(Boolean).join(" · "); }
+    else if(w.ethernet&&w.ethernet.length){ $("wifissid").textContent="Wired (Ethernet)"; $("wifisub").textContent=w.ethernet.join(", "); }
+    else { $("wifissid").textContent="Not on Wi-Fi"; $("wifisub").textContent=""; }
+    const known=[["Speed",w.rx?`↓ ${esc(w.rx)} · ↑ ${esc(w.tx||"?")} Mbps`:null],["Channel",esc(w.channel)],["Security",esc(w.auth)],["State",esc(w.state)]];
+    kv($("wifikv"),known.some(k=>k[1])?known:(w.pairs||[]).slice(0,10).map(([k,v])=>[esc(k),esc(v)]));
+  }).catch(()=>{});
+  api("/api/crashes"+(force?"?force=1":"")).then(d=>{
+    const ICON={bsod:"🟦",power:"⚡",gpu:"🖥️",app:"💥",hang:"🧊"}, NAME={bsod:"blue screens",power:"sudden shutdowns",gpu:"GPU driver resets",app:"app crashes",hang:"frozen apps"};
+    const sum=$("crashsum"); sum.replaceChildren();
+    const c=d.counts||{}; const any=Object.values(c).some(x=>x);
+    if(!any) sum.append(el("div","empty","No crashes in the last 30 days 🎉"));
+    for(const k of ["bsod","power","gpu","app","hang"]) if(c[k]) sum.append(el("span","badge"+(k==="bsod"?" hot":""),`${ICON[k]} ${c[k]} ${NAME[k]}`));
+    const list=$("crashlist"); list.replaceChildren();
+    for(const e of (d.events||[]).slice(0,40)){ const r=el("div","crow k-"+e.kind), mid=el("div","mid");
+      mid.append(el("div","t",e.title),el("div","d",e.detail)); r.append(el("span","e",ICON[e.kind]||"•"),mid,el("span","w",fmtAgo(e.t))); list.append(r); }
+  }).catch(()=>{ $("crashlist").replaceChildren(el("div","empty","Couldn't read the Windows event log.")); });
+  loadSensors();
+}
+async function loadSensors(){
+  let d; try{ d=await api("/api/sensors"); }catch(e){ return; }
+  const g=$("sensgrid"); g.replaceChildren();
+  if(!d.lhm) g.append(el("div","hintline wrap","For every temperature, fan and voltage, run LibreHardwareMonitor on the PC with Options → Remote Web Server → Run."+(d.hardware.length?" Showing what the NVIDIA driver reports for now:":"")));
+  const ORDER=["Temperature","Fan","Load","Power","Clock","Voltage","Control"], NAMES={Temperature:"Temperatures",Fan:"Fans",Load:"Load",Power:"Power",Clock:"Clocks",Voltage:"Voltages",Control:"Fan control"};
+  for(const h of d.hardware){ const c=el("div","shw"); c.append(el("div","h",h.name));
+    for(const t of ORDER){ const ss=h.sensors[t]; if(!ss||!ss.length) continue; c.append(el("div","grp",NAMES[t]));
+      for(const s of ss.slice(0,14)){ const r=el("div","sr"), v=el("b","",s.value||"-");
+        if(t==="Temperature"){ const n=parseFloat(s.value); if(n>=85) v.className="hot"; else if(n>=75) v.className="warm"; }
+        r.append(el("span","",s.name),v); c.append(r); } }
+    g.append(c); }
+}
+$("pcrefresh").onclick=()=>loadPC(); $("crashrefresh").onclick=()=>loadPC(true);
+setInterval(()=>{ if(page==="pc") loadSensors(); },3000);
+
+/* ---------- VIBE (visualizer) ---------- */
+let visOn=false, visAbort=null, visMode="bars", visL=0, visR=0, visAvg=0, visBars=new Array(64).fill(0), visRaf=0, visT=0, visBeat=0, visLast=0;
+try{ visMode=localStorage.getItem("pcp-vis")||"bars"; }catch(e){}
+$("visseg").querySelectorAll("button").forEach(b=>{ b.classList.toggle("on",b.dataset.v===visMode); b.onclick=()=>{ visMode=b.dataset.v; segOn($("visseg"),b); try{ localStorage.setItem("pcp-vis",visMode); }catch(e){} }; });
+$("visfull").onclick=()=>{ const w=$("viswrap"); if(w.requestFullscreen) w.requestFullscreen().catch(()=>{}); };
+async function visStream(){
+  while(visOn){
+    try{ visAbort=new AbortController(); const r=await fetch("/api/vis/stream",{signal:visAbort.signal,cache:"no-store"});
+      const rd=r.body.getReader(), dec=new TextDecoder(); let buf="";
+      $("vismsg").textContent="";
+      while(visOn){ const {value,done}=await rd.read(); if(done) break; buf+=dec.decode(value,{stream:true});
+        let i; while((i=buf.indexOf("\n"))>=0){ const ln=buf.slice(0,i); buf=buf.slice(i+1);
+          if(ln.startsWith("E ")){ $("vismsg").textContent="Sound meter error: "+ln.slice(2); continue; }
+          const [a,b]=ln.split(" ").map(Number); if(!isNaN(a)){ visL=a; visR=b; visLast=performance.now(); } } }
+    }catch(e){ if(!visOn) return; }
+    if(visOn) await new Promise(r=>setTimeout(r,1500));
+  }
+}
+function setVibe(on){
+  if(on===visOn) return; visOn=on;
+  if(on){ visStream(); visRaf=requestAnimationFrame(visDraw); }
+  else { if(visAbort) visAbort.abort(); cancelAnimationFrame(visRaf); }
+}
+function visDraw(now){
+  if(!visOn) return; visRaf=requestAnimationFrame(visDraw);
+  const cv=$("viscv"), dpr=Math.min(2,devicePixelRatio||1), W=cv.clientWidth*dpr, H=cv.clientHeight*dpr;
+  if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; }
+  const ctx=cv.getContext("2d"); const t=now/1000; visT=t;
+  const stale=performance.now()-visLast>1500; const lvl=stale?0:Math.min(1,(visL+visR)/2);
+  visAvg=visAvg*0.96+lvl*0.04; const transient=Math.max(0,lvl-visAvg*1.15);
+  if(transient>0.12&&lvl>0.15) visBeat=1; visBeat*=0.9;
+  ctx.fillStyle=`rgba(4,5,10,${visMode==="wave"?0.25:0.35})`; ctx.fillRect(0,0,W,H);
+  if(visBeat>0.05){ const g=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*0.7); g.addColorStop(0,`rgba(255,43,214,${0.10*visBeat})`); g.addColorStop(1,"rgba(0,0,0,0)"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
+  const N=visMode==="circle"?64:48;
+  for(let i=0;i<N;i++){ const f=i/N;
+    const shape=0.55+0.45*Math.sin(f*Math.PI)*(0.8+0.2*Math.sin(t*1.3+i));
+    const wob=0.75+0.25*Math.sin(t*(3+f*9)+i*1.7)*Math.sin(t*1.1+i*0.3);
+    const bass=f<0.25?visAvg*0.55*(1-f*4)*(0.7+0.3*Math.sin(t*5+i)):0, hi=f>0.55?transient*1.8*(0.5+0.5*Math.sin(t*9+i*2.3)):0;
+    const side=f<0.5?visL:visR;
+    const target=Math.min(1,(side*0.8*shape*wob+bass+hi)*(stale?0:1));
+    visBars[i]=Math.max(target,visBars[i]*0.9); }
+  const col=f=>`hsl(${185+f*125},100%,${55+visBeat*12}%)`;
+  ctx.shadowBlur=18*dpr;
+  if(visMode==="bars"){ const gap=W*0.004, bw=(W-gap*(N+1))/N;
+    for(let i=0;i<N;i++){ const h=Math.max(H*0.01,visBars[i]*H*0.85); const x=gap+i*(bw+gap); ctx.fillStyle=col(i/N); ctx.shadowColor=col(i/N);
+      ctx.fillRect(x,H-h-H*0.04,bw,h); ctx.globalAlpha=0.18; ctx.fillRect(x,H-H*0.04,bw,h*0.25); ctx.globalAlpha=1; } }
+  else if(visMode==="circle"){ const cx=W/2, cy=H/2, R=Math.min(W,H)*(0.2+visAvg*0.08+visBeat*0.03);
+    for(let i=0;i<N;i++){ const a=i/N*Math.PI*2-Math.PI/2, len=Math.min(W,H)*0.22*visBars[i]+4*dpr; ctx.strokeStyle=col(i/N); ctx.shadowColor=col(i/N); ctx.lineWidth=Math.max(3,Math.min(W,H)*0.012);
+      ctx.beginPath(); ctx.moveTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R); ctx.lineTo(cx+Math.cos(a)*(R+len),cy+Math.sin(a)*(R+len)); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(cx,cy,R*0.92,0,Math.PI*2); ctx.lineWidth=3*dpr; ctx.strokeStyle=col(0.5); ctx.stroke(); }
+  else { for(let k=0;k<3;k++){ ctx.beginPath(); ctx.lineWidth=(3-k*0.7)*dpr; ctx.strokeStyle=col(k/3+0.1); ctx.shadowColor=col(k/3);
+      const amp=H*0.38*(0.15+lvl*0.85)*(1-k*0.22);
+      for(let x=0;x<=W;x+=4*dpr){ const f=x/W; const env=Math.sin(f*Math.PI);
+        const y=H/2+env*amp*(Math.sin(f*12+t*(4+k)+k)*0.6+Math.sin(f*31-t*7)*0.25*(visBars[Math.floor(f*47)]||0)+Math.sin(f*5+t*2)*0.3);
+        x?ctx.lineTo(x,y):ctx.moveTo(x,y); } ctx.stroke(); } }
+  ctx.shadowBlur=0;
+  if(stale&&!$("vismsg").textContent) $("vismsg").textContent="Waiting for sound from the PC… play some music!";
+  else if(!stale&&/^Waiting/.test($("vismsg").textContent)) $("vismsg").textContent="";
+}
+function visInfo(m){ $("vistitle").textContent=m&&m.title||""; $("visartist").textContent=m&&m.artist||""; }
+
+/* ---------- FOCUS (Pomodoro) ---------- */
+let fs={plan:[25,5],phase:"focus",ends:0,left:25*60,running:false,cycles:0,day:""};
+try{ Object.assign(fs,JSON.parse(localStorage.getItem("pcp-focus")||"{}")); }catch(e){}
+const today=()=>new Date().toDateString();
+if(fs.day!==today()){ fs.cycles=0; fs.day=today(); }
+const fsSave=()=>{ try{ localStorage.setItem("pcp-focus",JSON.stringify(fs)); }catch(e){} };
+const phaseLen=()=>(fs.phase==="focus"?fs.plan[0]:fs.plan[1])*60;
+$("swseg").querySelectorAll("button").forEach(b=>b.onclick=()=>{ segOn($("swseg"),b); $("swcard").classList.toggle("focus",b.dataset.v==="focus"); try{ localStorage.setItem("pcp-swv",b.dataset.v); }catch(e){} fRender(); });
+try{ if(localStorage.getItem("pcp-swv")==="focus") $("swseg").querySelector('[data-v="focus"]').click(); }catch(e){}
+$("fplan").querySelectorAll("button").forEach(b=>{ b.classList.toggle("on",b.dataset.p===fs.plan.join(","));
+  b.onclick=()=>{ if(fs.running) return toast("Reset first to change the plan"); fs.plan=b.dataset.p.split(",").map(Number); segOn($("fplan"),b); fs.left=phaseLen(); fsSave(); fRender(); }; });
+function fBeep(){ try{ const ac=new (window.AudioContext||window.webkitAudioContext)(); [0,0.25,0.5].forEach((d,i)=>{ const o=ac.createOscillator(), g=ac.createGain(); o.frequency.value=i===2?1046:784; o.connect(g); g.connect(ac.destination);
+  g.gain.setValueAtTime(0.0001,ac.currentTime+d); g.gain.exponentialRampToValueAtTime(0.3,ac.currentTime+d+0.02); g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+d+0.22); o.start(ac.currentTime+d); o.stop(ac.currentTime+d+0.25); }); }catch(e){}
+  if(navigator.vibrate) navigator.vibrate([200,100,200]); }
+const fLabel=()=>fs.phase==="focus"?"Focus done - time for a break!":"Break over - back to focus";
+async function fServerTimer(secs){ if(!$("fpopup").checked) return; try{ await api("/api/timer",{seconds:Math.round(secs),label:fLabel(),popup:true}); }catch(e){} }
+async function fCancelServer(){ for(const t of (homeS.timers||[])) if(/^Focus done|^Break over/.test(t.label)) try{ await api("/api/timer/cancel",{id:t.id}); }catch(e){} }
+$("fgo").onclick=()=>{ if(fs.running){ fs.left=Math.max(0,fs.ends-Date.now()/1000); fs.running=false; fCancelServer(); }
+  else { fs.ends=Date.now()/1000+fs.left; fs.running=true; fServerTimer(fs.left); } fsSave(); fRender(); };
+$("fskip").onclick=()=>{ fCancelServer(); fNext(false); };
+$("freset").onclick=()=>{ fCancelServer(); fs.running=false; fs.phase="focus"; fs.left=phaseLen(); fsSave(); fRender(); };
+function fNext(done){ if(done&&fs.phase==="focus") fs.cycles++; fs.phase=fs.phase==="focus"?"break":"focus"; fs.left=phaseLen();
+  if(fs.running){ fs.ends=Date.now()/1000+fs.left; fServerTimer(fs.left); } fsSave(); fRender(); }
+function fRender(){
+  const left=fs.running?Math.max(0,fs.ends-Date.now()/1000):fs.left, tot=phaseLen();
+  $("ftime").textContent=fmtClock(left); $("fphase").textContent=fs.phase==="focus"?"Focus":"Break";
+  $("swcard").classList.toggle("brk",fs.phase!=="focus");
+  $("fcycles").textContent=fs.cycles+" focus session"+(fs.cycles===1?"":"s")+" today";
+  const c=2*Math.PI*88, ffg=$("ffg"); ffg.style.strokeDasharray=c; ffg.style.strokeDashoffset=c*(1-left/tot);
+  $("fgo").textContent=fs.running?"Pause":(left<tot?"Resume":"Start");
+}
+setInterval(()=>{ if(fs.running&&Date.now()/1000>=fs.ends){ fBeep(); toast(fLabel()); fNext(true); } if($("swcard").classList.contains("focus")) fRender(); },500);
+fRender();
+
+/* ---------- CALCULATOR ---------- */
+let cExpr="", cJust=false;
+const KEYS=[["C","fn"],["(","fn"],[")","fn"],["⌫","fn"],["7"],["8"],["9"],["÷","op"],["4"],["5"],["6"],["×","op"],["1"],["2"],["3"],["−","op"],["%","fn"],["0"],["."],["+","op"],["^","fn"],["√","fn"],["±","fn"],["=","eq"]];
+(function(){ const k=$("calckeys"); for(const [t,c] of KEYS){ const b=el("button",c||"",t); b.onclick=()=>cKey(t); k.append(b); } })();
+function cEval(src){
+  const s=src.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-"); let i=0;
+  const peek=()=>s[i], eat=c=>{ if(s[i]===c){ i++; return true; } return false; }, ws=()=>{ while(s[i]===" ") i++; };
+  function num(){ ws(); const m=/^\d*\.?\d+(e[+-]?\d+)?/i.exec(s.slice(i))||/^\d+\.?/.exec(s.slice(i)); if(!m) throw 0; i+=m[0].length; return parseFloat(m[0]); }
+  function atom(){ ws(); if(eat("(")){ const v=expr(); ws(); eat(")"); return v; } if(eat("-")) return -atom(); if(eat("+")) return atom(); if(eat("√")) return Math.sqrt(atom()); let v=num(); ws(); if(eat("%")) v/=100; return v; }
+  function pow(){ let b=atom(); ws(); if(eat("^")) b=Math.pow(b,factor()); return b; }
+  function factor(){ return pow(); }
+  function term(){ let v=factor(); for(;;){ ws(); if(eat("*")) v*=factor(); else if(eat("/")) v/=factor(); else if(peek()==="("||peek()==="√") v*=factor(); else return v; } }
+  function expr(){ let v=term(); for(;;){ ws(); if(eat("+")) v+=term(); else if(eat("-")) v-=term(); else return v; } }
+  const v=expr(); if(i<s.length) throw 0; return v;
+}
+const cFmt=v=>!isFinite(v)?"Error":Math.abs(v)>=1e15||(Math.abs(v)<1e-9&&v!==0)?v.toExponential(6):String(+v.toPrecision(12));
+function cShow(){ $("calcexpr").textContent=cExpr; let r=""; try{ if(cExpr) r=cFmt(cEval(cExpr)); }catch(e){ r=""; } $("calcres").textContent=r||(cExpr?"…":"0"); }
+function cKey(t){
+  if(t==="C"){ cExpr=""; }
+  else if(t==="⌫"){ cExpr=cExpr.slice(0,-1); }
+  else if(t==="="){ try{ const v=cFmt(cEval(cExpr)); $("calcexpr").textContent=cExpr+" ="; cExpr=v==="Error"?"":v; $("calcres").textContent=v; cJust=true; return; }catch(e){ $("calcres").textContent="Error"; return; } }
+  else if(t==="±"){ cExpr=cExpr.startsWith("-(")&&cExpr.endsWith(")")?cExpr.slice(2,-1):cExpr?"-("+cExpr+")":"-"; }
+  else { if(cJust&&/[\d.(√]/.test(t)) cExpr=""; cExpr+=t; }
+  cJust=false; cShow();
+}
+document.addEventListener("keydown",e=>{ if(page!=="calc"||e.target.tagName==="INPUT") return; const m={"*":"×","/":"÷","-":"−","Enter":"=","Backspace":"⌫","Escape":"C"}; const k=m[e.key]||e.key; if(KEYS.some(x=>x[0]===k)){ e.preventDefault(); cKey(k); } });
+
+/* ---------- CONVERTER ---------- */
+const CONV={
+  Length:{m:1,mm:.001,cm:.01,km:1000,in:.0254,ft:.3048,yd:.9144,mi:1609.344},
+  Weight:{kg:1,g:.001,mg:1e-6,t:1000,oz:.028349523125,lb:.45359237,st:6.35029318},
+  Temperature:{"°C":"c","°F":"f",K:"k"},
+  Speed:{"km/h":1,"m/s":3.6,mph:1.609344,knots:1.852},
+  Data:{B:1,KB:1024,MB:1024**2,GB:1024**3,TB:1024**4,"Mbit":125000,"Gbit":125000000},
+  Time:{s:1,min:60,h:3600,day:86400,week:604800,year:31557600},
+  Volume:{l:1,ml:.001,"cup (US)":.2365882365,"tbsp":.01478676478,"tsp":.00492892159,"fl oz":.0295735295625,"gal (US)":3.785411784},
+  Currency:null};
+const CUR_TOP=["ILS","USD","EUR","GBP","JPY","CAD","AUD","CHF","CNY","INR","TRY","AED","RUB","BRL","MXN","KRW"];
+let convCat="Currency", rates=null;
+try{ convCat=localStorage.getItem("pcp-convcat")||"Currency"; }catch(e){}
+(function(){ const box=$("convcats"); Object.keys(CONV).forEach(k=>{ const b=el("button","chip"+(k===convCat?" on":""),k); b.onclick=()=>{ convCat=k; box.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b)); try{ localStorage.setItem("pcp-convcat",k); }catch(e){} convSetup(); }; box.append(b); }); })();
+async function convSetup(){
+  let units;
+  if(convCat==="Currency"){ if(!rates){ try{ rates=await api("/api/rates"); }catch(e){ $("convnote").textContent="Couldn't load exchange rates."; return; } }
+    const all=Object.keys(rates.rates).sort(); units=[...CUR_TOP.filter(c=>rates.rates[c]),...all.filter(c=>!CUR_TOP.includes(c))]; }
+  else units=Object.keys(CONV[convCat]);
+  const fill=(sel,def)=>{ const prev=sel.value; sel.replaceChildren(); units.forEach(u=>{ const o=document.createElement("option"); o.value=o.textContent=u; sel.append(o); }); sel.value=units.includes(prev)&&sel.dataset.cat===convCat?prev:def; sel.dataset.cat=convCat; };
+  const defs={Currency:["USD","ILS"],Length:["km","mi"],Weight:["kg","lb"],Temperature:["°C","°F"],Speed:["km/h","mph"],Data:["GB","MB"],Time:["h","min"],Volume:["l","cup (US)"]}[convCat];
+  fill($("convfrom"),defs[0]); fill($("convto"),defs[1]); convCalc();
+}
+function convVal(v,from,to){
+  if(convCat==="Currency"){ const r=rates.rates; return v/r[from]*r[to]; }
+  if(convCat==="Temperature"){ const c=from==="°C"?v:from==="°F"?(v-32)*5/9:v-273.15; return to==="°C"?c:to==="°F"?c*9/5+32:c+273.15; }
+  const u=CONV[convCat]; return v*u[from]/u[to];
+}
+const nfmt=v=>!isFinite(v)?"-":Math.abs(v)>=1e9||(Math.abs(v)<1e-4&&v!==0)?v.toExponential(4):(+v.toPrecision(8)).toLocaleString("en-US",{maximumFractionDigits:6});
+function convCalc(){
+  let v; try{ v=cEval($("convin").value||"0"); }catch(e){ $("convout").value="?"; return; }
+  const from=$("convfrom").value, to=$("convto").value; if(!from||!to) return;
+  $("convout").value=nfmt(convVal(v,from,to));
+  $("convnote").textContent=convCat==="Currency"&&rates?`Rates from open.er-api.com · updated ${new Date(rates.updated*1000).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}`:"";
+  const all=$("convall"); all.replaceChildren();
+  const list=convCat==="Currency"?CUR_TOP.filter(c=>rates&&rates.rates[c]&&c!==from):Object.keys(CONV[convCat]).filter(u=>u!==from);
+  for(const u of list){ const d=el("div"); d.append(el("span","",u),el("b","",nfmt(convVal(v,from,u)))); all.append(d); }
+}
+$("convin").oninput=convCalc; $("convfrom").onchange=convCalc; $("convto").onchange=convCalc;
+$("convswap").onclick=()=>{ const a=$("convfrom").value; $("convfrom").value=$("convto").value; $("convto").value=a; convCalc(); };
+cShow();
+
+/* ---------- RANDOM GAME PICKER ---------- */
+let pickGames=[], pickAng=0, pickWinner=null, spinning=false;
+const NOT_GAME=/redistributable|steamworks|steamvr|proton|runtime|wallpaper engine|soundtrack|dedicated server|\bsdk\b|benchmark|tool|editor|demo$/i;
+function wheelDraw(){
+  const cv=$("wheel"), ctx=cv.getContext("2d"), W=cv.width, R=W/2-16, n=pickGames.length;
+  ctx.clearRect(0,0,W,W); ctx.save(); ctx.translate(W/2,W/2); ctx.rotate(pickAng);
+  for(let i=0;i<n;i++){ const a0=i/n*Math.PI*2, a1=(i+1)/n*Math.PI*2;
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,R,a0,a1); ctx.closePath();
+    ctx.fillStyle=`hsl(${185+i/n*125},85%,${i%2?42:52}%)`; ctx.fill(); ctx.strokeStyle="#05060a"; ctx.lineWidth=3; ctx.stroke();
+    ctx.save(); ctx.rotate((a0+a1)/2); ctx.fillStyle="#05060a"; ctx.font=`bold ${Math.max(16,Math.min(30,340/n+10))}px system-ui`; ctx.textAlign="right"; ctx.textBaseline="middle";
+    let t=pickGames[i].name; if(t.length>22) t=t.slice(0,21)+"…"; ctx.fillText(t,R-18,0); ctx.restore(); }
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(W/2,W/2,46,0,Math.PI*2); ctx.fillStyle="#0b0e18"; ctx.fill(); ctx.lineWidth=6; ctx.strokeStyle="#fff"; ctx.stroke();
+  ctx.fillStyle="#fff"; ctx.beginPath(); ctx.moveTo(W-6,W/2); ctx.lineTo(W-52,W/2-22); ctx.lineTo(W-52,W/2+22); ctx.closePath(); ctx.fill();
+}
+$("pickbtn").onclick=async()=>{
+  if(!steamList.length) await loadSteam(false);
+  let games=steamList.filter(g=>!NOT_GAME.test(g.name));
+  if(games.length<2){ toast("Need at least 2 Steam games installed"); return; }
+  games.sort(()=>Math.random()-.5); pickGames=games.slice(0,12); pickWinner=null;
+  $("pickname").textContent="Spin the wheel!"; $("pickimg").style.backgroundImage=""; $("pickplay").style.display="none";
+  $("picker").classList.add("show"); wheelDraw();
+};
+$("pickclose").onclick=()=>$("picker").classList.remove("show");
+$("picker").onclick=e=>{ if(e.target.id==="picker") $("picker").classList.remove("show"); };
+$("pickspin").onclick=()=>{
+  if(spinning) return; spinning=true; $("pickplay").style.display="none"; $("pickname").textContent="Spinning…";
+  const n=pickGames.length, win=Math.floor(Math.random()*n);
+  const target=-((win+0.5)/n*Math.PI*2)+(Math.random()-0.5)*(Math.PI*2/n)*0.6;
+  const TAU=Math.PI*2, start=pickAng, base=start+TAU*(6+Math.floor(Math.random()*3));
+  const end=target+TAU*Math.ceil((base-target)/TAU), dur=4200, t0=performance.now();
+  const step=now=>{ const k=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-k,4); pickAng=start+(end-start)*e; wheelDraw();
+    if(k<1) requestAnimationFrame(step); else { spinning=false; pickAng=target; wheelDraw(); pickWinner=pickGames[win];
+      $("pickname").textContent="🎉 "+pickWinner.name; $("pickimg").style.backgroundImage=`url("https://cdn.cloudflare.steamstatic.com/steam/apps/${pickWinner.appid}/header.jpg")`;
+      $("pickplay").style.display=""; if(navigator.vibrate) navigator.vibrate(80); } };
+  requestAnimationFrame(step);
+};
+$("pickplay").onclick=async()=>{ if(!pickWinner) return; toast("Launching "+pickWinner.name+"…"); await api("/api/steam/launch",{appid:pickWinner.appid}); $("picker").classList.remove("show"); };
+
+/* ---------- Home chips for v9 ---------- */
+const _homeState9=homeState; homeState=function(s){ _homeState9(s);
+  const box=$("hchips"), add=(html,go,cls)=>{ const c=el("button","hchip"+(cls?" "+cls:"")); c.innerHTML=html; c.onclick=e=>{ e.stopPropagation(); goTab(go); }; box.append(c); };
+  for(const sv of s.servers||[]) add(`⚠ <b>${esc(sv.name)}</b> ${SVC_TXT[sv.status]||"problems"}`,"news","bad");
+  if(s.power_timer) add(`⏻ <b>${PT_TXT[s.power_timer.action]}</b> at ${hhmm(s.power_timer.at)}`,"tools","hot");
+  if(s.awake) add("☕ Staying awake","tools","hot");
+  if(fs.running) add(`🍅 <b>${fmtClock(Math.max(0,fs.ends-Date.now()/1000))}</b> ${fs.phase==="focus"?"focus":"break"}`,"timer","hot");
+  visInfo(s.media);
+};
 </script>
 </body>
 </html>
