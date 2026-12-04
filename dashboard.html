@@ -17,7 +17,7 @@
 :root.noanim .card::before{animation:none}
 :root{
   --bg:#05060a; --panel:#0b0e17; --panel2:#111626; --track:#1a2033; --text:#eef1ff; --dim:#7c86ab;
-  --cyan:#00e5ff; --pink:#ff2bd6; --lime:#7cff4f; --amber:#ffb020; --red:#ff3b5c;
+  --cyan:#00e5ff; --pink:#ff2bd6; --lime:#7cff4f; --amber:#ffb020; --red:#ff3b5c; --green:#2bff88;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:var(--bg);color:var(--text);
@@ -146,7 +146,7 @@ main{position:relative;overflow:hidden}
 
 /* ---------- CONTROLS ---------- */
 #p-ctrl{grid-template-columns:1fr 1.15fr;grid-template-rows:auto 1fr}
-#powercard{grid-row:1}
+#powercard{}
 .powergrid{display:grid;grid-template-columns:1fr 1fr;gap:1.6vh 1.2vw;margin-top:2vh}
 .pbtn{background:var(--panel2);border:1px solid #1b2236;border-radius:18px;padding:2.2vh 1vw;display:flex;flex-direction:column;align-items:center;gap:1vh;font-size:2.1vh;font-weight:600;transition:transform .12s}
 .pbtn:active{transform:scale(.94)}
@@ -155,11 +155,11 @@ main{position:relative;overflow:hidden}
 #countdown{display:none;margin-top:2vh;padding:1.6vh 1.4vw;border-radius:16px;background:rgba(255,59,92,.12);align-items:center;gap:1vw;font-size:2.1vh}
 #countdown.show{display:flex}
 #countdown span{flex:1}
-#shotcard{grid-row:2;display:flex;flex-direction:column;gap:1.6vh;min-height:0}
+#shotcard{display:flex;flex-direction:column;gap:1.6vh}
 #shotprev{flex:1;min-height:0;border-radius:14px;background:var(--panel2) center/contain no-repeat;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:1.9vh;cursor:pointer;border:1px solid #1b2236}
 #shotprev.has{color:transparent}
 #shotfile{font-size:1.5vh;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mixcard{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;gap:1.6vh;min-height:0}
+#mixcard{display:flex;flex-direction:column;gap:1.6vh;min-height:0}
 #mixlist{flex:1;overflow:auto;display:flex;flex-direction:column;gap:1.2vh;padding-right:.4vw}
 .mix{display:flex;align-items:center;gap:1.2vw;background:var(--panel2);border-radius:16px;padding:1.3vh 1.2vw;border:1px solid #171d2f}
 .mix.master{background:linear-gradient(135deg,rgba(0,229,255,.1),rgba(255,43,214,.1));border-color:rgba(255,255,255,.08)}
@@ -301,17 +301,6 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
 
 /* ---------- v5 ---------- */
 .tab.gear{margin-top:.6vh}
-#lock{position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 30%,#121a2e,#05060a 70%);display:none;align-items:center;justify-content:center}
-#lock.show{display:flex}
-#lock .box{display:flex;flex-direction:column;align-items:center;gap:1.6vh}
-.lockico{font-size:7vh}
-#lock .q{font-size:3.4vh;font-weight:700}
-.pindots{display:flex;gap:1.4vh;height:2.4vh}
-.pindots span{width:2vh;height:2vh;border-radius:50%;background:var(--track)}
-.pindots span.f{background:linear-gradient(135deg,var(--cyan),var(--pink))}
-.pinpad{display:grid;grid-template-columns:repeat(3,10vh);gap:1.6vh;margin-top:1vh}
-.pinpad button{height:10vh;border-radius:50%;background:var(--panel2);font-size:4vh;font-weight:600;border:1px solid #1f2740}
-.pinpad button:active{background:#26314f;transform:scale(.94)}
 #alertover{position:fixed;inset:0;z-index:55;background:rgba(3,4,8,.88);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;text-align:center}
 #alertover.show{display:flex;animation:flash 1s ease-in-out infinite alternate}
 @keyframes flash{to{background:rgba(60,8,40,.88)}}
@@ -385,11 +374,468 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
 .prow canvas{width:9vh;height:3.4vh}
 /* settings sheet */
 #settings .box{gap:1.2vh}
+.sheet .box>*{flex:none}
 .sheet input[type=checkbox]{width:2.4vh;height:2.4vh;flex:none;padding:0}
 .sheet .live{flex-direction:row;color:var(--dim)}
 #settings .label{margin-top:1vh}
 .theme{width:7vh;height:7vh;border-radius:16px;border:3px solid transparent}
 .theme.on{border-color:#fff}
+
+/* ---------- v6 ---------- */
+/* sounds */
+#p-sounds{grid-template-rows:auto 1fr;align-content:start}
+#sndgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(19vh,1fr));gap:1.6vh 1.2vw;align-content:start;padding-bottom:2vh}
+.snd{position:relative;border-radius:20px;padding:2.4vh 1vw 2vh;display:flex;flex-direction:column;align-items:center;gap:1vh;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--c) 32%,#0b0e17),#0b0e17 80%);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);transition:transform .1s}
+.snd:active{transform:scale(.93)}
+.snd .em{font-size:5.4vh;line-height:1}
+.snd .nm{font-size:1.9vh;font-weight:700;text-align:center;word-break:break-word}
+.snd.hit{animation:fire .45s ease}
+.snd .edit{display:none;width:100%;flex-direction:column;gap:.8vh;margin-top:.6vh}
+#p-sounds.editing .snd .edit{display:flex}
+.snd .edit input[type=range]{height:1vh}
+.snd .edit .btn{padding:.8vh 0;font-size:1.6vh}
+/* notes */
+#p-notes{grid-template-columns:1.6fr 1fr}
+#notescard,#todocard{display:flex;flex-direction:column;gap:1.2vh;min-height:0}
+.notesplit{flex:1;display:grid;grid-template-columns:28vh 1fr;gap:1.2vw;min-height:0}
+#notelist .nbtn{text-align:left;background:var(--panel2);border:1px solid #1f2740;border-radius:12px;padding:1.1vh 1vw}
+#notelist .nbtn.on{border-color:var(--cyan)}
+#notelist .nbtn b{display:block;font-size:1.9vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#notelist .nbtn span{font-size:1.5vh;color:var(--dim)}
+.noteed{display:flex;flex-direction:column;gap:1vh;min-height:0}
+.noteed input,#todocard input,.selbox{background:var(--panel2);border:1px solid #1f2740;border-radius:12px;color:var(--text);font:inherit;font-size:2.1vh;padding:1.1vh 1vw;outline:none;user-select:text;-webkit-user-select:text}
+#notetitle{font-weight:700;font-size:2.4vh}
+#notetext{flex:1;resize:none}
+#todocard .frow input{flex:1}
+.todo{display:flex;align-items:center;gap:1vw;background:var(--panel2);border-radius:12px;padding:1vh 1vw}
+.todo .ck{width:3.6vh;height:3.6vh;border-radius:10px;border:2px solid #34405f;flex:none;display:flex;align-items:center;justify-content:center;font-size:2.2vh;color:#05060a}
+.todo.done .ck{background:linear-gradient(135deg,var(--cyan),var(--pink));border-color:transparent}
+.todo .tx{flex:1;font-size:2vh;word-break:break-word}
+.todo.done .tx{text-decoration:line-through;color:var(--dim)}
+.todo .x{color:var(--dim);font-size:2.2vh;padding:0 .6vw}
+/* deals */
+#p-deals{grid-template-rows:auto 1fr;align-content:start}
+.selbox{font-size:1.9vh;padding:1vh .8vw}
+.dsec{margin:1.4vh 0 1vh}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(30vh,1fr));gap:1.4vh 1.2vw}
+.deal{background:var(--panel);border:1px solid #161c2e;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.deal.free{border-color:rgba(124,255,79,.45);box-shadow:0 0 24px -10px #7cff4f}
+.deal .img{aspect-ratio:16/8;background:#141a2b center/cover}
+.deal .bd{padding:1.2vh 1vw;display:flex;flex-direction:column;gap:.5vh;flex:1}
+.deal .t{font-size:2vh;font-weight:700}
+.deal .p{font-size:1.6vh;color:var(--dim)}
+.deal .tag{display:inline-block;padding:.3vh .7vw;border-radius:8px;font-size:1.5vh;font-weight:800;background:#7cff4f;color:#05060a;margin-right:.5vw}
+.deal .tag.off{background:var(--pink);color:#fff}
+.deal .acts{display:flex;gap:.6vw;margin-top:auto;padding-top:.8vh}
+.deal .acts .btn{flex:1;padding:1vh .4vw;font-size:1.7vh;text-align:center;text-decoration:none;color:var(--text)}
+/* controls additions */
+#p-ctrl{grid-template-rows:auto;align-items:start}
+.ctrlcol{display:flex;flex-direction:column;gap:2.2vh;padding-bottom:2vh}
+.ctrlcol>.card{flex:none}
+#shotcard{min-height:38vh}
+#p-ctrl #mixcard{grid-column:2;grid-row:1;max-height:calc(100vh - 4.8vh);position:sticky;top:0}
+#gmreport{margin-top:.6vh}
+.gmstate{font-size:3vh;font-weight:800;margin-top:.4vh}
+.gmstate.on{background:linear-gradient(90deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+#gmapps .chip.on{background:linear-gradient(135deg,var(--cyan),var(--pink));color:#05060a;font-weight:700}
+#displist{display:flex;flex-direction:column;gap:1vh;margin:1vh 0}
+#dispcard .mix .ico{font-size:3vh}
+/* history */
+#p-run{grid-template-rows:auto auto auto auto 1fr}
+#histchart{width:100%;height:22vh;margin-top:1vh}
+.histstats{display:flex;flex-wrap:wrap;gap:.8vh 1.6vw;font-size:1.6vh;color:var(--dim);margin-top:.6vh}
+.histstats b{color:var(--text)}
+#histchips .chip{display:flex;align-items:center;gap:.5vw;opacity:.45}
+#histchips .chip.on{opacity:1}
+#histchips .chip i{width:1.4vh;height:1.4vh;border-radius:50%;display:inline-block}
+
+/* ---------- v7 ---------- */
+/* clipboard history */
+#cliplist{max-height:30vh;overflow:auto}
+.crow{display:flex;align-items:center;gap:.8vw;background:var(--panel2);border:1px solid #171d2f;border-radius:12px;padding:.9vh 1vw}
+.crow .tx{flex:1;min-width:0;font-size:1.8vh;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;white-space:pre-wrap}
+.crow .tm{font-size:1.4vh;color:var(--dim);white-space:nowrap}
+.crow .btn{padding:.9vh .9vw;font-size:1.6vh}
+/* fortnite */
+#p-fn{grid-template-rows:auto auto 1fr;align-content:start;gap:1.4vh}
+#fnsearch{width:22vh}
+#fnfilters .chip.on{background:linear-gradient(135deg,var(--cyan),var(--pink));color:#05060a;font-weight:700}
+.fnsec{margin:1.6vh 0 1vh}
+.fngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(19vh,1fr));gap:1.2vh 1vw}
+.fni{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:3/4;background:linear-gradient(180deg,var(--c1,#2a3150),var(--c2,#10131f));border:1px solid rgba(255,255,255,.08)}
+.fni img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fni .info{position:absolute;inset:auto 0 0;padding:3vh .7vw .8vh;background:linear-gradient(transparent,rgba(0,0,0,.92))}
+.fni .nm{font-size:1.75vh;font-weight:800;line-height:1.15;text-shadow:0 1px 3px #000}
+.fni .kd{font-size:1.35vh;color:#c9cfe6;margin-top:.2vh}
+.fni .pr{display:flex;align-items:center;gap:.4vw;margin-top:.5vh;font-size:1.8vh;font-weight:800}
+.fni .pr img{position:static;width:2.2vh;height:2.2vh}
+.fni .pr s{color:#9aa3c7;font-weight:600;font-size:1.5vh}
+.fni .left{position:absolute;top:.8vh;right:.6vw;font-size:1.3vh;font-weight:700;background:rgba(0,0,0,.6);padding:.3vh .6vw;border-radius:8px}
+.fni .sale{position:absolute;top:.8vh;left:.6vw;font-size:1.3vh;font-weight:800;background:var(--pink);padding:.3vh .6vw;border-radius:8px}
+/* ai chat */
+#p-ai{grid-template-rows:auto 1fr auto;gap:1.4vh}
+#aimodel{max-width:30vh}
+#aimsgs{overflow:auto;display:flex;flex-direction:column;gap:1.2vh;padding-right:.5vw;min-height:0}
+.msg{max-width:78%;padding:1.3vh 1.2vw;border-radius:16px;font-size:2vh;line-height:1.5;word-break:break-word;user-select:text;-webkit-user-select:text}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,rgba(0,229,255,.22),rgba(255,43,214,.22));border:1px solid rgba(255,255,255,.08)}
+.msg.ai{align-self:flex-start;background:var(--panel);border:1px solid #1b2236}
+.msg pre{background:#05070d;border:1px solid #1b2236;border-radius:10px;padding:1vh 1vw;overflow:auto;font-size:1.7vh;margin:.8vh 0}
+.msg code{font-family:Consolas,monospace;background:#05070d;padding:.1vh .4vw;border-radius:6px;font-size:.92em}
+.msg pre code{background:none;padding:0}
+.msg .meta{font-size:1.4vh;color:var(--dim);margin-top:.6vh}
+.typing::after{content:"▍";animation:blink 1s steps(1) infinite;color:var(--cyan)}
+@keyframes blink{50%{opacity:0}}
+.aiin{display:flex;gap:1vw;align-items:flex-end}
+.aiin textarea{flex:1}
+.aiin .btn{padding:1.8vh 2vw}
+
+
+/* ---------- v8 ---------- */
+.seg.small button{padding:.7vh 1vw;font-size:1.6vh}
+.badge{display:inline-block;font-size:1.3vh;font-weight:700;padding:.2vh .6vw;border-radius:8px;background:#1e263d;color:var(--dim);margin-left:.4vw;vertical-align:middle}
+.badge.hot{background:linear-gradient(135deg,var(--cyan),var(--pink));color:#05060a}
+/* windows + processes */
+#p-wm{grid-template-rows:auto auto 1fr;align-content:start;gap:1.4vh}
+#wmlist,#proclist{display:flex;flex-direction:column;gap:1vh;padding-bottom:2vh}
+.win.fg{border-color:rgba(0,229,255,.45);box-shadow:0 0 22px -10px var(--cyan)}
+.win.minned{opacity:.7}
+.win .acts{flex-wrap:wrap;justify-content:flex-end;max-width:55%}
+.win .btn.ic{padding:1.1vh .9vw;min-width:5vh}
+#procsum{display:flex;gap:2vw;align-items:center;font-size:1.8vh;color:var(--dim)}
+#procsum b{color:var(--text);font-size:2.2vh}
+.prc{display:grid;grid-template-columns:4.6vh 1fr 9vh 16vh auto;align-items:center;gap:1vw;background:var(--panel);border:1px solid #161c2e;border-radius:14px;padding:1vh 1vw}
+.prc .ico{width:4.2vh;height:4.2vh;display:flex;align-items:center;justify-content:center}
+.prc .ico img{max-width:100%;max-height:100%}
+.prc .ico .letter{font-size:2.2vh}
+.prc .nm{font-size:1.9vh;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prc .nm small{color:var(--dim);font-weight:500;margin-left:.4vw}
+.prc .cpu{font-size:1.9vh;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.prc .mem{font-size:1.6vh;color:var(--dim);font-variant-numeric:tabular-nums}
+.prc .mem .bar{height:.8vh;margin-top:.5vh}
+.prc .btn{padding:.9vh 1vw;font-size:1.6vh}
+/* files */
+#p-files{grid-template-columns:30vh 1fr;grid-template-rows:auto 1fr;gap:1.6vh 1.6vw}
+#p-files .pagehead{grid-column:1/-1}
+#fspath{flex:1;min-width:0;font-size:2vh;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:left}
+#fsside{display:flex;flex-direction:column;gap:.8vh;overflow:auto;min-height:0}
+.fsplace{display:flex;align-items:center;gap:.8vw;padding:1.1vh 1vw;border-radius:12px;background:var(--panel2);border:1px solid #171d2f;font-size:1.9vh;font-weight:600;text-align:left}
+.fsplace.on{border-color:rgba(0,229,255,.5)}
+.fsplace .e{font-size:2.4vh}
+.fsplace .sub{font-size:1.4vh;color:var(--dim);font-weight:500}
+.fsplace .bar{height:.7vh;margin-top:.5vh}
+.fsplace>div{flex:1;min-width:0}
+#fslist{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:.6vh;padding-bottom:2vh}
+.fsrow{display:flex;align-items:center;gap:1vw;padding:1vh 1vw;border-radius:12px;background:var(--panel);border:1px solid #161c2e;text-align:left;width:100%}
+.fsrow:active{background:var(--panel2)}
+.fsrow .e{font-size:2.6vh;width:3.6vh;text-align:center;flex:none}
+.fsrow .n{flex:1;min-width:0;font-size:1.9vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fsrow .m{font-size:1.5vh;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fsrow .btn{padding:.8vh .9vw;font-size:1.55vh}
+.fsacts{display:none;gap:.5vw;flex:none}
+.fsrow.open .fsacts{display:flex}
+/* camera */
+#p-cam{grid-template-rows:auto 1fr;gap:1.6vh}
+#camwrap{position:relative;border-radius:20px;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center;min-height:0}
+#camimg{max-width:100%;max-height:100%;display:none}
+#camwrap.live #camimg{display:block}
+#cammsg{color:var(--dim);font-size:2.2vh;text-align:center;padding:3vh;line-height:1.6;max-width:70vh}
+#camwrap.live #cammsg{display:none}
+#camdot{position:absolute;top:1.6vh;left:1.2vw;display:none;align-items:center;gap:.5vw;font-size:1.6vh;font-weight:700;background:rgba(0,0,0,.6);padding:.5vh .8vw;border-radius:99px}
+#camdot i{width:1.2vh;height:1.2vh;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red)}
+#camwrap.live #camdot{display:flex}
+/* news */
+#p-news{grid-template-rows:auto auto auto 1fr;align-content:start;gap:1.4vh}
+#newsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36vh,1fr));gap:1.6vh 1.2vw;padding-bottom:2vh;align-content:start}
+.news{background:var(--panel);border:1px solid #161c2e;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;text-align:left}
+.news:active{transform:scale(.98)}
+.news .img{aspect-ratio:16/8;background:#141a2b center/cover}
+.news .bd{padding:1.2vh 1vw 1.4vh;display:flex;flex-direction:column;gap:.6vh;flex:1}
+.news .tg{font-size:1.35vh;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.news .tg.fortnite{color:#c77dff}.news .tg.minecraft{color:#7cff4f}.news .tg.steam{color:#66c0f4}
+.news .t{font-size:2.05vh;font-weight:700;line-height:1.25}
+.news .x{font-size:1.65vh;color:#aab2d3;line-height:1.45;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.news .d{font-size:1.4vh;color:var(--dim);margin-top:auto;padding-top:.4vh}
+#newsfilters .chip.on,#fnstatseg .chip.on{background:linear-gradient(135deg,var(--cyan),var(--pink));color:#05060a;font-weight:700}
+/* fortnite stats */
+#fnstats{display:none;flex-direction:column;gap:1.6vh;padding-bottom:2vh}
+#p-fn.stats #fnstats{display:flex}
+#p-fn.stats #fnbody,#p-fn.stats #fnfilters,#p-fn.stats #fnsearch,#p-fn.stats #fndate{display:none}
+.fnhero{display:flex;align-items:center;gap:2vw;flex-wrap:wrap}
+.fnhero .who{font-size:3.4vh;font-weight:800}
+.fnlvl{display:flex;align-items:center;gap:1vw;font-size:1.8vh;color:var(--dim);min-width:30vh}
+.fnlvl .bar{flex:1}
+.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2vh 1vw}
+.stat{background:var(--panel2);border:1px solid #1b2236;border-radius:14px;padding:1.4vh 1vw}
+.stat .v{font-size:3.2vh;font-weight:800;font-variant-numeric:tabular-nums}
+.stat .k{font-size:1.45vh;color:var(--dim);letter-spacing:.14em;text-transform:uppercase;margin-top:.3vh}
+.stat.big .v{background:linear-gradient(90deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.modetbl{width:100%;border-collapse:collapse;font-size:1.85vh;font-variant-numeric:tabular-nums}
+.modetbl th{color:var(--dim);font-weight:600;font-size:1.5vh;letter-spacing:.1em;text-transform:uppercase;text-align:right;padding:.8vh .6vw}
+.modetbl td{padding:1vh .6vw;text-align:right;border-top:1px solid #1a2033}
+.modetbl th:first-child,.modetbl td:first-child{text-align:left;font-weight:700}
+/* websites */
+#sitegrid{display:none;grid-template-columns:repeat(auto-fill,minmax(15vh,1fr));gap:1.8vh 1.4vw;align-content:start;padding-bottom:2vh}
+.site{position:relative;background:var(--panel);border-radius:20px;padding:2.4vh 1vw 1.8vh;display:flex;flex-direction:column;align-items:center;gap:1.2vh;border:1px solid #161c2e;transition:transform .15s}
+.site:active{transform:scale(.93)}
+.site .fav{width:7vh;height:7vh;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.site .fav img{width:70%;height:70%;object-fit:contain}
+.site .nm{font-size:1.8vh;text-align:center;line-height:1.25;max-height:2.5em;overflow:hidden;width:100%;word-break:break-word}
+.site .x{position:absolute;top:.6vh;right:.5vw;width:3.8vh;height:3.8vh;border-radius:50%;background:rgba(255,59,92,.25);color:#ff8aa0;display:none;align-items:center;justify-content:center;font-size:1.8vh}
+.editing .site .x{display:flex}
+.site.add{border-style:dashed;color:var(--dim);justify-content:center}
+.site.add .fav{background:var(--panel2);color:var(--cyan);font-size:4vh}
+/* audio devices */
+#micbtn{display:flex;align-items:center;gap:1.2vw;width:100%;padding:1.6vh 1.4vw;border-radius:18px;background:var(--panel2);border:1px solid #1b2236;font-size:2.4vh;font-weight:800;margin:1.2vh 0}
+#micbtn .mi{width:6vh;height:6vh;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--cyan),var(--pink))}
+#micbtn .mi svg{width:55%;height:55%;fill:#05060a}
+#micbtn.muted{background:rgba(255,59,92,.14);border-color:rgba(255,59,92,.5);color:#ff8aa0}
+#micbtn.muted .mi{background:var(--red);box-shadow:0 0 22px var(--red);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 6px var(--red)}}
+#micbtn small{display:block;font-size:1.5vh;font-weight:500;color:var(--dim)}
+.devs{display:flex;flex-direction:column;gap:.7vh;margin-top:.8vh}
+.dev{display:flex;align-items:center;gap:.8vw;padding:1.1vh 1vw;border-radius:12px;background:var(--panel2);border:1px solid #171d2f;font-size:1.85vh;text-align:left;width:100%}
+.dev.on{border-color:rgba(0,229,255,.55);box-shadow:0 0 18px -8px var(--cyan)}
+.dev .e{font-size:2.3vh;flex:none !important}
+.dev span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+#micbtn>div:last-child{text-align:left;flex:1}
+.dev b{font-size:1.4vh;color:var(--cyan)}
+/* display modes + wallpaper */
+.modebox{display:flex;flex-direction:column;gap:.8vh;margin-top:1.2vh}
+.moderow{display:flex;align-items:center;gap:.7vw;flex-wrap:wrap;font-size:1.8vh}
+.moderow .nm{flex:1 1 100%;font-weight:600;color:var(--dim);font-size:1.6vh}
+.moderow select{flex:1}
+#modepend{display:none;align-items:center;gap:1vw;padding:1.2vh 1vw;border-radius:14px;background:rgba(255,176,32,.13);border:1px solid rgba(255,176,32,.4);font-size:1.9vh;margin-top:1vh}
+#modepend.show{display:flex}
+#modepend span{flex:1}
+#wallrow{display:flex;gap:.7vw;overflow-x:auto;margin-top:1vh;padding-bottom:.6vh}
+.wall{flex:none;width:15vh;aspect-ratio:16/10;border-radius:10px;background:#141a2b center/cover;border:2px solid transparent}
+.wall.on{border-color:var(--cyan)}
+.wall.add{display:flex;align-items:center;justify-content:center;font-size:3.4vh;color:var(--cyan);border:2px dashed #2a3150;background:var(--panel2)}
+/* speed test */
+.stgrid{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:1.6vw;align-items:center;margin-top:1.2vh}
+#stbtn{width:13vh;height:13vh;border-radius:50%;font-size:2.4vh;font-weight:800;background:linear-gradient(135deg,var(--cyan),var(--pink));color:#05060a;box-shadow:0 0 30px -6px var(--pink)}
+#stbtn:disabled{opacity:.6}
+.stv .v{font-size:4.4vh;font-weight:800;font-variant-numeric:tabular-nums}
+.stv .v small{font-size:1.8vh;color:var(--dim);font-weight:600;margin-left:.3vw}
+.stv .k{font-size:1.5vh;color:var(--dim);letter-spacing:.18em;text-transform:uppercase}
+.stv.act .v{color:var(--cyan)}
+#stprog{height:.8vh;margin-top:1.4vh}
+#sthist{font-size:1.55vh;color:var(--dim);margin-top:1vh;display:flex;flex-wrap:wrap;gap:.6vh 1.6vw}
+#sthist b{color:var(--text)}
+@media (orientation:portrait){
+  #p-files{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}
+  #fsside{flex-direction:row;overflow-x:auto}
+  .fsplace{flex:none}
+  .prc{grid-template-columns:4.2vh 1fr 7vh auto}
+  .prc .mem{display:none}
+  .stgrid{grid-template-columns:1fr 1fr 1fr}
+  #stbtn{grid-column:1/-1;justify-self:center}
+  .win .acts{max-width:none}
+  .win{flex-wrap:wrap}
+}
+
+
+/* ---------- v8 home ---------- */
+#p-home{grid-template-columns:1.12fr 1fr .98fr;grid-template-rows:1fr auto auto;gap:1.6vh 1.4vw;padding-top:2vh;padding-bottom:1.6vh}
+#p-home .card{padding:2vh 1.6vw}
+#p-home #clock{grid-column:1;grid-row:1;justify-content:center}
+#p-home #stats{grid-column:2;grid-row:1;gap:.8vh}
+#homeside{grid-column:3;grid-row:1/3;display:flex;flex-direction:column;gap:1.6vh;min-height:0}
+#p-home #media{grid-column:1/3;grid-row:2;padding:1.3vh 1.6vw;gap:1.4vw}
+#shortcuts{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);gap:.8vw}
+#p-home #hm{font-size:min(14vh,8vw)}
+#p-home #sec{font-size:min(4.4vh,2.6vw);margin-top:1.4vh}
+#p-home #date{font-size:2.3vh;margin-top:1vh}
+#p-home #weather{margin-top:1.2vh;font-size:1.9vh;padding:.4vh .8vw}
+#p-home #wicon,#p-home #wtemp{font-size:3.6vh}
+#p-home #wdays{margin-top:.8vh;gap:.8vw}
+#p-home .wday{padding:.6vh .8vw;font-size:1.45vh;min-width:7vh}
+#p-home .wday div:nth-child(2){font-size:2.2vh;margin:.2vh 0}
+#p-home #hint{display:none}
+#p-home .ring{height:min(17vh,8.4vw)}
+#p-home #media .label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#p-home .ring .num{font-size:min(4.2vh,2.4vw)}
+#p-home .ring .unit{font-size:1.2vh}
+#p-home .bar-row .big{font-size:2.3vh}
+#p-home #gpuname{font-size:1.8vh}
+#p-home #artwrap{height:8vh}
+#p-home #title{font-size:2.5vh}
+#p-home #artist{font-size:1.8vh}
+#p-home .round{width:5.8vh;height:5.8vh}
+#p-home .round.main{width:7.4vh;height:7.4vh}
+#p-home .sep{height:4.5vh}
+#hchips{display:flex;flex-wrap:wrap;justify-content:center;gap:.6vh .5vw;margin-top:1.4vh;max-width:100%}
+.hchip{display:flex;align-items:center;gap:.4vw;background:var(--panel2);border:1px solid #1b2236;border-radius:99px;padding:.6vh .9vw;font-size:1.55vh;color:#c9cfe6;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.hchip b{color:var(--text)}
+.hchip.hot{border-color:rgba(0,229,255,.45);box-shadow:0 0 14px -6px var(--cyan)}
+.hchip.bad{border-color:rgba(255,59,92,.55);color:#ff8aa0}
+#qacard,#peekcard{display:flex;flex-direction:column;gap:1vh}
+#qacard{flex:none}
+#qagrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8vh .6vw}
+.qa{display:flex;flex-direction:column;align-items:center;gap:.2vh;padding:1.1vh .3vw;border-radius:14px;background:var(--panel2);border:1px solid #1b2236;transition:transform .12s;min-width:0}
+.qa:active{transform:scale(.93)}
+.qa .qi{font-size:2.8vh;line-height:1.1}
+.qa .qn{font-size:1.55vh;font-weight:700;white-space:nowrap}
+.qa .qs{font-size:1.25vh;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.qa.on{border-color:rgba(0,229,255,.55);background:linear-gradient(135deg,rgba(0,229,255,.16),rgba(255,43,214,.16))}
+.qa.on .qs{color:var(--cyan)}
+.qa.bad{border-color:rgba(255,59,92,.6);background:rgba(255,59,92,.14)}
+.qa.bad .qs{color:#ff8aa0}
+#peekcard{flex:1;min-height:0}
+#peeks{display:flex;flex-direction:column;gap:.8vh;flex:1;min-height:0;justify-content:space-between}
+.peek{display:flex;align-items:center;gap:.8vw;text-align:left;padding:.7vh .6vw;border-radius:12px;background:var(--panel2);border:1px solid #1b2236;min-height:0;flex:1}
+.peek:active{transform:scale(.97)}
+.peek .pimg{width:8.5vh;height:6vh;flex:none;border-radius:9px;background:#141a2b center/cover}
+.peek .ptx{min-width:0;flex:1}
+.peek .ptag{font-size:1.2vh;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.peek .pt{font-size:1.6vh;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:.2vh}
+.sc{display:flex;flex-direction:column;align-items:center;gap:.4vh;padding:1vh 0 .9vh;border-radius:14px;background:var(--panel);border:1px solid #161c2e;font-size:1.4vh;color:#c9cfe6;transition:transform .12s;min-width:0}
+.sc:active{transform:scale(.92)}
+.sc svg{width:2.8vh;height:2.8vh;fill:url(#g)}
+.sc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media (orientation:portrait){
+  #p-home #hm{font-size:19vw}#p-home #sec{font-size:5.5vw}
+  #homeside{flex:none}
+  #peekcard{flex:none}
+  .peek{flex:none}
+  #shortcuts{grid-template-columns:repeat(4,1fr);gap:1vh 2vw;padding-bottom:2vh}
+  #p-home .ring{height:min(22vw,14vh)}
+  #p-home .ring .num{font-size:min(5.5vw,3.6vh)}
+  #qagrid{grid-template-columns:repeat(3,1fr)}
+}
+
+
+/* ---------- v9 ---------- */
+/* tools */
+#p-tools{grid-template-columns:1.15fr 1fr;grid-template-rows:auto 1fr;gap:1.6vh 1.4vw}
+#updcard{grid-row:1/3;display:flex;flex-direction:column;min-height:0}
+#updlist,#startlist{display:flex;flex-direction:column;gap:.7vh;overflow:auto;min-height:0;flex:1;margin-top:1vh}
+#toolscol{display:flex;flex-direction:column;gap:1.6vh;min-height:0;min-width:0}
+#updcard,#p-tools .card,#p-pc .card{min-width:0}
+#startcard{flex:1;display:flex;flex-direction:column;min-height:0}
+.urow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.4vh 1vw;padding:1.1vh 1vw;border-radius:12px;background:var(--panel2);border:1px solid #1b2236}
+.urow .n{font-size:1.9vh;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.urow .v{font-size:1.55vh;color:var(--dim);grid-column:1}
+.urow .v b{color:var(--cyan);font-weight:700}
+.urow .btn{grid-row:1/3;grid-column:2;padding:.9vh 1.1vw;font-size:1.6vh}
+.urow .st{grid-column:1/-1;font-size:1.5vh;color:var(--amber)}
+.urow .st.done{color:var(--green)}.urow .st.failed{color:#ff8aa0}
+.srow{display:flex;align-items:center;gap:.9vw;padding:.9vh 1vw;border-radius:12px;background:var(--panel2);border:1px solid #1b2236}
+.srow .ico{width:3.8vh;height:3.8vh;display:flex;align-items:center;justify-content:center;flex:none}
+.srow .ico img{max-width:100%;max-height:100%}
+.srow .mid{flex:1;min-width:0}
+.srow .n{font-size:1.8vh;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .c{font-size:1.3vh;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow.off .n{color:var(--dim)}
+.tgl{width:7vh;height:3.8vh;border-radius:99px;background:#232a40;position:relative;flex:none;transition:background .2s}
+.tgl::after{content:"";position:absolute;top:.45vh;left:.5vh;width:2.9vh;height:2.9vh;border-radius:50%;background:#8b93b3;transition:all .2s}
+.tgl.on{background:linear-gradient(135deg,var(--cyan),var(--pink))}
+.tgl.on::after{left:3.6vh;background:#fff}
+.ptrow{display:flex;gap:.6vw;flex-wrap:wrap;align-items:center;margin-top:1vh}
+.ptrow .chip.on{background:linear-gradient(135deg,var(--cyan),var(--pink));color:#05060a;font-weight:700}
+#ptstatus,#awstatus{margin-top:1vh;font-size:1.9vh;font-weight:700;display:flex;align-items:center;gap:1vw}
+#ptstatus span,#awstatus span{flex:1}
+#pttime{width:14vh}
+/* pc info */
+#p-pc{grid-template-columns:1fr 1fr;grid-auto-rows:min-content;gap:1.6vh 1.4vw;align-content:start;overflow:auto}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.9vh 1.4vw;margin-top:1.2vh;font-size:1.85vh}
+.kv .k{color:var(--dim);font-size:1.5vh;letter-spacing:.08em;text-transform:uppercase;padding-top:.3vh;white-space:nowrap}
+.kv .v{font-weight:600;word-break:break-word}
+.kv .v small{color:var(--dim);font-weight:500}
+#wifibig{display:flex;align-items:center;gap:1.6vw;margin-top:1.2vh}
+#wifibars{display:flex;align-items:flex-end;gap:.4vw;height:6vh}
+#wifibars i{width:1.2vh;border-radius:3px;background:#232a40}
+#wifibars i.on{background:linear-gradient(0deg,var(--cyan),var(--pink))}
+#wifissid{font-size:2.8vh;font-weight:800}
+#wifisub{font-size:1.7vh;color:var(--dim)}
+#sensorcard{grid-column:1/-1}
+#sensgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40vh,1fr));gap:1.2vh 1vw;margin-top:1.2vh}
+.shw{background:var(--panel2);border:1px solid #1b2236;border-radius:14px;padding:1.2vh 1vw}
+.shw .h{font-size:1.9vh;font-weight:700;margin-bottom:.6vh}
+.shw .grp{font-size:1.3vh;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:.8vh 0 .3vh}
+.shw .sr{display:flex;justify-content:space-between;gap:1vw;font-size:1.65vh;padding:.25vh 0;border-top:1px solid #1a2033}
+.shw .sr b{font-variant-numeric:tabular-nums}
+.shw .sr b.hot{color:var(--red)}.shw .sr b.warm{color:var(--amber)}
+#crashcard{grid-column:1/-1}
+#crashsum{display:flex;gap:.8vw;flex-wrap:wrap;margin-top:1vh}
+#crashlist{display:flex;flex-direction:column;gap:.7vh;margin-top:1.2vh}
+.crow{display:flex;gap:1vw;padding:1vh 1vw;border-radius:12px;background:var(--panel2);border:1px solid #1b2236;align-items:flex-start}
+.crow .e{font-size:2.6vh}
+.crow .mid{flex:1;min-width:0}
+.crow .t{font-size:1.85vh;font-weight:700}
+.crow .d{font-size:1.55vh;color:#aab2d3;margin-top:.3vh;line-height:1.4}
+.crow .w{font-size:1.4vh;color:var(--dim);white-space:nowrap}
+.crow.k-bsod{border-color:rgba(70,120,255,.5)}.crow.k-power{border-color:rgba(255,176,32,.4)}.crow.k-gpu{border-color:rgba(124,255,79,.35)}
+/* vibe */
+#p-vibe{grid-template-rows:auto 1fr;gap:1.4vh}
+#viswrap{position:relative;border-radius:20px;overflow:hidden;background:#04050a;min-height:0}
+#viscv{position:absolute;inset:0;width:100%;height:100%}
+#visinfo{position:absolute;left:2vw;bottom:2.4vh;text-shadow:0 2px 12px #000;pointer-events:none}
+#visinfo .t{font-size:3.4vh;font-weight:800}
+#visinfo .a{font-size:2.2vh;color:#c9cfe6}
+#vismsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:2.2vh;text-align:center;padding:4vh;pointer-events:none}
+/* focus timer */
+#focusbox{display:none;flex-direction:column;align-items:center;gap:1.2vh;margin-top:1vh}
+#swcard.focus #focusbox{display:flex}
+#swcard.focus .swonly{display:none}
+#fring{position:relative;width:min(30vh,22vw);aspect-ratio:1}
+#fring svg{width:100%;height:100%;transform:rotate(-90deg)}
+#fring circle{fill:none;stroke-width:12;stroke-linecap:round}
+#fring .bg{stroke:#1c2236}
+#fring .fg{stroke:url(#g);transition:stroke-dashoffset .5s linear}
+#fring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#ftime{font-size:5.4vh;font-weight:800;font-variant-numeric:tabular-nums}
+#fphase{font-size:1.5vh;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+#swcard.brk #fphase{color:var(--green)}
+#fcycles{font-size:1.6vh;color:var(--dim)}
+/* calc */
+#p-calc{grid-template-columns:1fr 1.1fr;gap:1.6vh 1.4vw}
+#calcdisp{background:#070910;border:1px solid #1b2236;border-radius:16px;padding:1.4vh 1.2vw;text-align:right;margin-top:1vh}
+#calcexpr{font-size:2vh;color:var(--dim);min-height:2.6vh;word-break:break-all}
+#calcres{font-size:5.4vh;font-weight:800;font-variant-numeric:tabular-nums;word-break:break-all;line-height:1.1}
+#calckeys{display:grid;grid-template-columns:repeat(4,1fr);gap:1vh .7vw;margin-top:1.4vh;flex:1}
+#calckeys button{border-radius:16px;background:var(--panel2);border:1px solid #1b2236;font-size:3vh;font-weight:700;min-height:7.4vh}
+#calckeys button:active{transform:scale(.94)}
+#calckeys .op{color:var(--cyan)}
+#calckeys .eq{background:linear-gradient(135deg,var(--cyan),var(--pink));color:#05060a}
+#calckeys .fn{color:var(--dim);font-size:2.4vh}
+#calccard,#convcard{display:flex;flex-direction:column;min-height:0}
+#convcats{margin-top:1vh}
+#convcats .chip.on{background:linear-gradient(135deg,var(--cyan),var(--pink));color:#05060a;font-weight:700}
+.convrow{display:flex;gap:.8vw;align-items:center;margin-top:1.4vh}
+.convrow input{flex:1;font-size:3.4vh;font-weight:800;min-width:0;background:#070910;border:1px solid #1b2236;border-radius:14px;padding:1.2vh 1vw;color:var(--text)}
+.convrow select{font-size:2vh;max-width:22vh}
+#convswap{align-self:center;margin-top:1.2vh;font-size:2.6vh;width:6vh;height:6vh;border-radius:50%}
+#convnote{font-size:1.5vh;color:var(--dim);margin-top:1.2vh}
+#convall{display:grid;grid-template-columns:1fr 1fr;gap:.6vh 1vw;margin-top:1.4vh;font-size:1.7vh;overflow:auto;min-height:0}
+#convall div{background:var(--panel2);border-radius:10px;padding:.8vh .8vw;display:flex;justify-content:space-between;gap:.6vw}
+#convall b{font-variant-numeric:tabular-nums}
+/* news status strip */
+#statusrow{display:flex;gap:.8vw;flex-wrap:wrap;align-items:center}
+.svc{display:flex;align-items:center;gap:.6vw;padding:.8vh 1.1vw;border-radius:99px;background:var(--panel2);border:1px solid #1b2236;font-size:1.75vh;font-weight:600}
+.svc i{width:1.2vh;height:1.2vh;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.svc.warn i{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.svc.bad i{background:var(--red);box-shadow:0 0 8px var(--red)}
+.svc.unk i{background:#555}
+.svc small{color:var(--dim);font-weight:500}
+/* game picker */
+#picker{position:fixed;inset:0;background:rgba(3,4,8,.86);display:none;align-items:center;justify-content:center;z-index:60;backdrop-filter:blur(6px)}
+#picker.show{display:flex}
+#pickbox{display:flex;align-items:center;gap:3vw;padding:3vh 3vw}
+#wheel{width:min(70vh,52vw);height:min(70vh,52vw)}
+#pickside{display:flex;flex-direction:column;gap:1.4vh;width:34vh;align-items:stretch}
+#pickimg{width:100%;aspect-ratio:460/215;border-radius:14px;background:#141a2b center/cover;box-shadow:0 0 40px -10px var(--pink)}
+#pickname{font-size:3vh;font-weight:800;min-height:4vh}
+#pickside .btn{font-size:2.1vh;padding:1.5vh}
+@media (orientation:portrait){
+  #p-tools,#p-pc,#p-calc{grid-template-columns:1fr;grid-template-rows:none;overflow:auto}
+  #updcard{grid-row:auto;max-height:60vh}
+  #startcard{max-height:60vh}
+  #sensorcard,#crashcard{grid-column:auto}
+  #pickbox{flex-direction:column}
+  #wheel{width:80vw;height:80vw}
+}
 
 /* ---------- overlays ---------- */
 #toast{position:fixed;left:50%;bottom:4vh;transform:translate(-50%,300%);opacity:0;background:#151b2d;border:1px solid rgba(255,255,255,.1);
@@ -428,7 +874,13 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
   #p-share>.card{flex:none}
   #filelist{overflow:visible}
   #weather{flex-wrap:wrap;justify-content:center}
-  #p-play.on,#p-voice.on,#p-timer.on{display:flex;flex-direction:column}
+  #p-play.on,#p-voice.on,#p-timer.on,#p-home.on,#p-notes.on,#p-ctrl.on{display:flex;flex-direction:column}
+  #p-notes>.card{flex:none}
+  .msg{max-width:92%}
+  .notesplit{grid-template-columns:1fr;grid-template-rows:auto 40vh}
+  #notelist{flex-direction:row;overflow-x:auto}
+  #p-home>.card{flex:none}
+  #stats{min-height:52vh}
   #p-voice>.card,#p-timer>.card{flex:none}
   .netgrid{grid-template-columns:1fr 1fr}
   #nchart{grid-column:1/-1}
@@ -446,14 +898,27 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
 <nav>
   <button class="tab on" data-page="home"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg>Home</button>
   <button class="tab" data-page="apps"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg>Apps</button>
+  <button class="tab" data-page="wm"><svg viewBox="0 0 24 24"><path d="M3 4h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 4v10h7V8H4zm9 0v4h7V8h-7zm0 6v4h7v-4h-7z"/></svg>Windows</button>
+  <button class="tab" data-page="files"><svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg>Files</button>
   <button class="tab" data-page="deck"><svg viewBox="0 0 24 24"><path d="M3 3h5v5H3zm6.5 0h5v5h-5zM16 3h5v5h-5zM3 9.5h5v5H3zm6.5 0h5v5h-5zm6.5 0h5v5h-5zM3 16h5v5H3zm6.5 0h5v5h-5zm6.5 0h5v5h-5z"/></svg>Deck</button>
+  <button class="tab" data-page="sounds"><svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6zM4 9h2v6H4zm-3 1.5h2v3H1z"/></svg>Sounds</button>
   <button class="tab" data-page="voice"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5.3-3a5.3 5.3 0 0 1-10.6 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-1.7z"/></svg>Voice</button>
   <button class="tab" data-page="live"><svg viewBox="0 0 24 24"><path d="M21 3H3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5v2h8v-2h5a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 14H3V5h18v12zM10 8v6l5-3z"/></svg>Live</button>
+  <button class="tab" data-page="cam"><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg>Cam</button>
   <button class="tab" data-page="pad"><svg viewBox="0 0 24 24"><path d="M20 3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H4V5h16v14zM6 15h5v2H6zm7 0h5v2h-5z"/></svg>Touchpad</button>
   <button class="tab" data-page="share"><svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0 0 21 5a3 3 0 1 0-5.91.7L8.04 9.81A3 3 0 1 0 6 15a2.99 2.99 0 0 0 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08z"/></svg>Share</button>
+  <button class="tab" data-page="notes"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-9 14-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>Notes</button>
+  <button class="tab" data-page="ai"><svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73A2 2 0 0 1 12 2zM7.5 13a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>AI</button>
   <button class="tab" data-page="play"><svg viewBox="0 0 24 24"><path d="M21.58 16.09 20.21 6.54A3 3 0 0 0 17.24 4H6.76a3 3 0 0 0-2.97 2.54l-1.37 9.55A2.5 2.5 0 0 0 4.89 19c.66 0 1.29-.26 1.76-.73L9 16h6l2.34 2.27c.47.47 1.11.73 1.77.73a2.5 2.5 0 0 0 2.47-2.91zM11 11H9v2H8v-2H6v-1h2V8h1v2h2v1zm4-1a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm2 3a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>Play</button>
+  <button class="tab" data-page="news"><svg viewBox="0 0 24 24"><path d="M20 3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM11 17H5v-2h6v2zm0-4H5v-2h6v2zm8 4h-6V9h6v8zm0-10H5V5h14v2z"/></svg>News</button>
+  <button class="tab" data-page="deals"><svg viewBox="0 0 24 24"><path d="M21.41 11.58 12.41 2.58A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.59-1.42zM5.5 7A1.5 1.5 0 1 1 7 5.5 1.5 1.5 0 0 1 5.5 7z"/></svg>Free games</button>
+  <button class="tab" data-page="fn"><svg viewBox="0 0 24 24"><path d="M5 2h11l-1 4H9.5l-.4 3H14l-1 4H8.6L7.5 22H3z"/></svg>Fortnite</button>
   <button class="tab" data-page="timer"><svg viewBox="0 0 24 24"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.96 8.96 0 0 0 12 4a9 9 0 1 0 9 9c0-2.12-.74-4.07-1.97-5.61zM12 20a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg>Timer</button>
+  <button class="tab" data-page="calc"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-5.97 4.06L14.09 6l1.41 1.41L16.91 6l1.06 1.06-1.41 1.41 1.41 1.41-1.06 1.06-1.41-1.4-1.41 1.41-1.06-1.06 1.41-1.41-1.41-1.42zM6.25 7.72h5v1.5h-5v-1.5zM11.5 16h-2v2H8v-2H6v-1.5h2v-2h1.5v2h2V16zm6.5 1.25h-5v-1.5h5v1.5zm0-2.5h-5v-1.5h5v1.5z"/></svg>Calc</button>
+  <button class="tab" data-page="vibe"><svg viewBox="0 0 24 24"><path d="M4 18h2V6H4v12zm4 4h2V2H8v20zm4-6h2V8h-2v8zm4 3h2V5h-2v14zm4-6h2v-2h-2v2z"/></svg>Vibe</button>
   <button class="tab" data-page="ctrl"><svg viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>Controls</button>
+  <button class="tab" data-page="tools"><svg viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>Tools</button>
+  <button class="tab" data-page="pc"><svg viewBox="0 0 24 24"><path d="M15 9H9v6h6V9zm-2 4h-2v-2h2v2zm8-2V9h-2V7a2 2 0 0 0-2-2h-2V3h-2v2h-2V3H9v2H7a2 2 0 0 0-2 2v2H3v2h2v2H3v2h2v2a2 2 0 0 0 2 2h2v2h2v-2h2v2h2v-2h2a2 2 0 0 0 2-2v-2h2v-2h-2v-2h2zm-4 6H7V7h10v10z"/></svg>PC info</button>
   <button class="tab" data-page="run"><svg viewBox="0 0 24 24"><path d="M3 5v14h18V5H3zm16 12H5V9h14v8zM6 6.5h2v1H6zm3 0h2v1H9z"/></svg>System</button>
   <div class="spacer"></div>
   <button class="tab gear" id="gearbtn"><svg viewBox="0 0 24 24"><path d="M19.14 12.94a7.5 7.5 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54A.5.5 0 0 0 13.9 2h-3.84a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.5.5 0 0 0-.6.22L2.68 8.48a.5.5 0 0 0 .12.61l2.03 1.58a7.5 7.5 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.13.22.39.3.6.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.25.42.49.42h3.84c.24 0 .45-.18.49-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.61l-2.03-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg>Settings</button>
@@ -468,6 +933,7 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
       <div id="date"></div>
       <div id="weather"><span id="wicon">📍</span><span id="wtemp"></span><span id="wdesc">Tap to set your city for weather</span></div>
       <div id="wdays"></div>
+      <div id="hchips"></div>
       <div id="hint">Tap the clock for fullscreen</div>
     </div>
     <div class="card" id="stats">
@@ -482,6 +948,27 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
         <div class="bar-row"><span class="label">RAM</span><span class="big" id="ramtxt">-- <small>/ -- GB</small></span></div>
         <div class="bar"><div id="rambar"></div></div>
         <div id="vram"></div>
+      </div>
+    </div>
+    <div id="homeside">
+      <div class="card" id="qacard">
+        <div class="label">Quick actions</div>
+        <div id="qagrid">
+          <button class="qa" id="qa-mic"><span class="qi">🎙️</span><span class="qn">Mic</span><span class="qs">on</span></button>
+          <button class="qa" id="qa-gm"><span class="qi">🎮</span><span class="qn">Game mode</span><span class="qs">off</span></button>
+          <button class="qa" id="qa-shot"><span class="qi">📸</span><span class="qn">Screenshot</span><span class="qs">save on PC</span></button>
+          <button class="qa" id="qa-lock"><span class="qi">🔒</span><span class="qn">Lock PC</span><span class="qs">Win+L</span></button>
+          <button class="qa" id="qa-out"><span class="qi">🎧</span><span class="qn">Sound out</span><span class="qs">…</span></button>
+          <button class="qa" id="qa-speed"><span class="qi">⚡</span><span class="qn">Speed test</span><span class="qs">tap to run</span></button>
+        </div>
+      </div>
+      <div class="card" id="peekcard">
+        <div class="label">Right now</div>
+        <div id="peeks">
+          <button class="peek" data-go="news"><div class="pimg"></div><div class="ptx"><div class="ptag">📰 Game news</div><div class="pt">Loading…</div></div></button>
+          <button class="peek" data-go="fn"><div class="pimg"></div><div class="ptx"><div class="ptag">🛒 Fortnite shop</div><div class="pt">Loading…</div></div></button>
+          <button class="peek" data-go="deals"><div class="pimg"></div><div class="ptx"><div class="ptag">🎁 Free on Epic</div><div class="pt">Loading…</div></div></button>
+        </div>
       </div>
     </div>
     <div class="card" id="media">
@@ -501,21 +988,25 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
         <button class="round" data-media="vol_up"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></button>
       </div>
     </div>
+    <div id="shortcuts"></div>
   </section>
 
   <!-- APPS -->
   <section class="page" id="p-apps">
     <div class="pagehead">
       <div class="h1">Launch <span class="grad">a game</span></div>
-      <div class="seg" id="appseg"><button data-src="desk" class="on">Desktop</button><button data-src="steam">Steam</button></div>
+      <button class="btn" id="pickbtn">🎲 Pick a game</button>
+      <div class="seg" id="appseg"><button data-src="desk" class="on">Desktop</button><button data-src="steam">Steam</button><button data-src="sites">Websites</button></div>
       <button class="btn" id="editbtn">Edit</button>
     </div>
     <div id="appgrid"><div class="empty">Loading your Desktop shortcuts…</div></div>
     <div id="steamgrid" style="display:none"></div>
+    <div id="sitegrid"></div>
   </section>
 
   <!-- CONTROLS -->
   <section class="page" id="p-ctrl">
+    <div class="ctrlcol">
     <div class="card" id="powercard">
       <div class="label">Power</div>
       <div class="powergrid">
@@ -526,10 +1017,36 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
       </div>
       <div id="countdown"><span id="cdtext"></span><button class="btn primary" id="cdcancel">Cancel</button></div>
     </div>
+    <div class="card" id="audiocard">
+      <div class="label">Microphone & sound output</div>
+      <button id="micbtn"><div class="mi"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5.3-3a5.3 5.3 0 0 1-10.6 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-1.7z"/></svg></div><div><span id="mictxt">Mic is on</span><small id="micsub">Tap to mute every microphone</small></div></button>
+      <div class="label" style="font-size:1.5vh">Play sound through</div>
+      <div id="outdevs" class="devs"><div class="empty">Loading…</div></div>
+      <div class="label" style="font-size:1.5vh;margin-top:1.2vh">Default microphone</div>
+      <div id="indevs" class="devs"></div>
+    </div>
+    <div class="card" id="gmcard">
+      <div class="pagehead"><div style="flex:1"><div class="label">Game mode</div><div id="gmstate" class="gmstate">Off</div></div><button class="switch" id="gmswitch"></button></div>
+      <div id="gmreport" class="hintline wrap"></div>
+      <div class="label" style="margin-top:1vh">Close these apps when it turns on</div>
+      <div id="gmapps" class="chips"></div>
+    </div>
+    <div class="card" id="dispcard">
+      <div class="label">Display</div>
+      <div id="displist"></div>
+      <div class="mix"><div class="ico">🌙</div><div class="mid"><div class="nm"><span>Warm screen (easier on the eyes)</span><b id="warmpct">0%</b></div><input type="range" id="warm" min="0" max="100" value="0"></div></div>
+      <div class="label" style="font-size:1.5vh;margin-top:1.6vh">Resolution & refresh rate</div>
+      <div id="modebox" class="modebox"><div class="hintline">Loading…</div></div>
+      <div id="modepend"><span id="modetxt">Keep these settings?</span><button class="btn" id="moderevert">Change back</button><button class="btn primary" id="modekeep">Keep</button></div>
+      <div class="label" style="font-size:1.5vh;margin-top:1.6vh">Wallpaper</div>
+      <div id="wallrow"></div>
+      <input type="file" id="wallinput" accept="image/*" hidden>
+    </div>
     <div class="card" id="shotcard">
       <div class="pagehead"><div class="label" style="flex:1">Screenshot</div><button class="btn primary" id="shotbtn">Take screenshot</button></div>
       <div id="shotprev">No screenshot yet</div>
       <div id="shotfile"></div>
+    </div>
     </div>
     <div class="card" id="mixcard">
       <div class="label">Volume mixer</div>
@@ -544,6 +1061,17 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
       <button class="btn" id="deckedit">Edit</button>
     </div>
     <div id="deckgrid"></div>
+  </section>
+
+  <!-- SOUNDS -->
+  <section class="page" id="p-sounds">
+    <div class="pagehead">
+      <div class="h1">Sound<span class="grad">board</span></div>
+      <label class="btn" id="sndupl"><input type="file" id="sndfile" accept=".mp3,.wav,.wma,.m4a,audio/*" multiple hidden>＋ Add sounds</label>
+      <button class="btn" id="sndedit">Edit</button>
+      <button class="btn danger" id="sndstop">■ Stop all</button>
+    </div>
+    <div id="sndgrid"></div>
   </section>
 
   <!-- VOICE -->
@@ -565,7 +1093,7 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
   <section class="page" id="p-live">
     <div class="livebar">
       <div id="monbtns" class="seg"></div>
-      <div class="seg" id="qualseg"><button data-q="smooth" class="on">Smooth</button><button data-q="sharp">Sharp</button></div>
+      <div class="seg" id="qualseg"><button data-q="saver">Data saver</button><button data-q="smooth" class="on">Smooth</button><button data-q="sharp">Sharp</button></div>
       <div class="hintline livehint">Tap = click · Double-tap = double-click · Hold = right-click</div>
       <button class="btn" id="livefull">Fullscreen</button>
     </div>
@@ -608,12 +1136,68 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
       </label>
     </div>
     <div class="card" id="getcard">
-      <div class="pagehead"><div class="label" style="flex:1">From PC</div><button class="btn" id="getclip">Get PC clipboard</button></div>
-      <div id="clipbox" class="clipbox">Tap "Get PC clipboard" to see what's copied on the PC.</div>
+      <div class="pagehead"><div class="label" style="flex:1">PC clipboard history</div><button class="btn" id="clippause">Pause</button><button class="btn" id="clipclear">Clear</button></div>
+      <div id="cliplist" class="glist"><div class="empty">Copy something on the PC and it shows up here.</div></div>
       <div class="pagehead"><div class="label" style="flex:1">Share folder</div><button class="btn" id="openfolder">Open on PC</button></div>
       <div id="folderpath" class="hintline"></div>
       <div id="filelist"><div class="empty">Loading…</div></div>
     </div>
+  </section>
+
+  <!-- NOTES -->
+  <section class="page" id="p-notes">
+    <div class="card" id="notescard">
+      <div class="pagehead"><div class="label" style="flex:1">Notes</div><button class="btn" id="notenew">＋ New note</button></div>
+      <div class="notesplit">
+        <div id="notelist" class="glist"></div>
+        <div class="noteed">
+          <input id="notetitle" placeholder="Title">
+          <textarea id="notetext" placeholder="Write anything… it saves by itself"></textarea>
+          <div class="kbrow"><span id="notesaved" class="hintline" style="flex:1;margin:0"></span><button class="btn danger" id="notedel">Delete note</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="todocard">
+      <div class="label">To-do</div>
+      <div class="frow"><input id="todoin" placeholder="Add a task…"><button class="btn primary" id="todoadd">Add</button></div>
+      <div id="todolist" class="glist"></div>
+      <div class="kbrow"><span id="todocount" class="hintline" style="flex:1;margin:0"></span><button class="btn" id="todoclear">Clear done</button></div>
+    </div>
+  </section>
+
+  <!-- AI CHAT -->
+  <section class="page" id="p-ai">
+    <div class="pagehead">
+      <div class="h1">AI <span class="grad">chat</span></div>
+      <select id="aimodel" class="selbox"></select>
+      <button class="btn" id="aisettings">⚙</button>
+      <button class="btn" id="ainew">New chat</button>
+    </div>
+    <div id="aimsgs"></div>
+    <div class="aiin"><textarea id="aitext" rows="2" placeholder="Ask anything… (runs on your PC with Ollama)"></textarea><button class="btn primary" id="aisend">Send</button></div>
+  </section>
+
+  <!-- FORTNITE -->
+  <section class="page" id="p-fn">
+    <div class="pagehead">
+      <div class="h1"><span id="fnh">Item <span class="grad">shop</span></span> <span id="fndate" class="hintline" style="font-size:1.8vh"></span></div>
+      <div class="seg" id="fnseg"><button data-v="shop" class="on">Shop</button><button data-v="stats">My stats</button></div>
+      <input id="fnsearch" class="selbox" placeholder="Search…">
+      <button class="btn" id="fnrefresh">Refresh</button>
+    </div>
+    <div id="fnfilters" class="chips"></div>
+    <div id="fnbody"><div class="empty">Loading today's shop…</div></div>
+    <div id="fnstats"></div>
+  </section>
+
+  <!-- FREE GAMES -->
+  <section class="page" id="p-deals">
+    <div class="pagehead">
+      <div class="h1">Free <span class="grad">games</span> & deals</div>
+      <select id="dealcc" class="selbox"><option>US</option><option>IL</option><option>GB</option><option>DE</option><option>FR</option><option>CA</option><option>AU</option></select>
+      <button class="btn" id="dealrefresh">Refresh</button>
+    </div>
+    <div id="dealbody"><div class="empty">Loading deals…</div></div>
   </section>
 
   <!-- PLAY TIME -->
@@ -642,10 +1226,17 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
       <div id="tlist" class="glist"></div>
     </div>
     <div class="card" id="swcard">
-      <div class="label">Stopwatch</div>
-      <div id="swtime" class="swtime">0:00.0</div>
-      <div class="kbrow"><button class="btn primary" id="swgo">Start</button><button class="btn" id="swlap">Lap</button><button class="btn" id="swreset">Reset</button></div>
-      <div id="swlaps" class="glist"></div>
+      <div class="seg small" id="swseg"><button data-v="sw" class="on">Stopwatch</button><button data-v="focus">Focus</button></div>
+      <div id="swtime" class="swtime swonly">0:00.0</div>
+      <div class="kbrow swonly"><button class="btn primary" id="swgo">Start</button><button class="btn" id="swlap">Lap</button><button class="btn" id="swreset">Reset</button></div>
+      <div id="swlaps" class="glist swonly"></div>
+      <div id="focusbox">
+        <div class="seg small" id="fplan"><button data-p="25,5" class="on">25 / 5</button><button data-p="50,10">50 / 10</button><button data-p="15,3">15 / 3</button></div>
+        <div id="fring"><svg viewBox="0 0 200 200"><circle class="bg" cx="100" cy="100" r="88"/><circle class="fg" id="ffg" cx="100" cy="100" r="88"/></svg>
+          <div class="in"><div id="fphase">Focus</div><div id="ftime">25:00</div><div id="fcycles">0 done today</div></div></div>
+        <div class="kbrow"><button class="btn primary" id="fgo">Start</button><button class="btn" id="fskip">Skip</button><button class="btn" id="freset">Reset</button></div>
+        <label class="live"><input type="checkbox" id="fpopup" checked> Pop up on the PC when a phase ends</label>
+      </div>
     </div>
     <div class="card" id="alcard">
       <div class="pagehead"><div class="label" style="flex:1">Alarms</div><button class="btn" id="aladd">＋ Add</button></div>
@@ -655,6 +1246,13 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
 
   <!-- RUNNING -->
   <section class="page" id="p-run">
+    <div class="card" id="histcard">
+      <div class="pagehead"><div class="label" style="flex:1">Stats history</div>
+        <div class="seg" id="histrange"><button data-m="10">10 min</button><button data-m="30">30 min</button><button data-m="60" class="on">1 hour</button></div></div>
+      <div id="histchips" class="chips"></div>
+      <canvas id="histchart"></canvas>
+      <div id="histstats" class="histstats"></div>
+    </div>
     <div class="card" id="netcard">
       <div class="netgrid">
         <div><div class="label">Download</div><div class="nbig" id="ndown">--</div></div>
@@ -664,13 +1262,131 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
       <div class="pagehead" style="margin-top:1.4vh"><div class="label" style="flex:1">Ping</div><button class="btn" id="pingedit">Edit servers</button></div>
       <div id="pinglist"></div>
     </div>
-    <div class="pagehead">
-      <div class="h1">Open <span class="grad">apps</span></div>
-      <button class="btn" id="winrefresh">Refresh</button>
+    <div class="card" id="stcard">
+      <div class="pagehead"><div class="label" style="flex:1">Internet speed test</div><span class="hintline" style="margin:0">Measured from the PC · Cloudflare</span></div>
+      <div class="stgrid">
+        <button id="stbtn">GO</button>
+        <div class="stv" id="stping"><div class="k">Ping</div><div class="v">--<small>ms</small></div></div>
+        <div class="stv" id="stdown"><div class="k">Download</div><div class="v">--<small>Mbps</small></div></div>
+        <div class="stv" id="stup"><div class="k">Upload</div><div class="v">--<small>Mbps</small></div></div>
+      </div>
+      <div class="bar" id="stprog"><div></div></div>
+      <div id="sthist"></div>
     </div>
-    <div id="winlist"><div class="empty">Loading…</div></div>
+  </section>
+  <!-- WINDOWS -->
+  <section class="page" id="p-wm">
+    <div class="pagehead">
+      <div class="h1" id="wmh">Open <span class="grad">windows</span></div>
+      <input id="procsearch" class="selbox" placeholder="Search…" style="display:none;width:20vh">
+      <div class="seg" id="procsort" style="display:none"><button data-s="cpu" class="on">CPU</button><button data-s="mem">RAM</button><button data-s="name">Name</button></div>
+      <div class="seg" id="wmseg"><button data-v="win" class="on">Windows</button><button data-v="proc">Processes</button></div>
+      <button class="btn" id="wmrefresh">Refresh</button>
+    </div>
+    <div id="procsum" style="display:none"></div>
+    <div id="wmlist"><div class="empty">Loading…</div></div>
+    <div id="proclist" style="display:none"></div>
+  </section>
+
+  <!-- FILES -->
+  <section class="page" id="p-files">
+    <div class="pagehead">
+      <button class="btn" id="fsup">⬆ Up</button>
+      <div id="fspath">This PC</div>
+      <button class="btn" id="fshidden">Show hidden</button>
+      <button class="btn" id="fsrefresh">Refresh</button>
+    </div>
+    <div id="fsside"></div>
+    <div id="fslist"><div class="empty">Pick a drive or folder.</div></div>
+  </section>
+
+  <!-- CAMERA -->
+  <section class="page" id="p-cam">
+    <div class="pagehead">
+      <div class="h1">Web<span class="grad">cam</span></div>
+      <select id="camsel" class="selbox" style="display:none"></select>
+      <button class="btn" id="camsnap">📸 Snapshot</button>
+      <button class="btn" id="camfull">Fullscreen</button>
+    </div>
+    <div id="camwrap"><img id="camimg" alt=""><div id="camdot"><i></i>LIVE</div><div id="cammsg">Starting the camera…</div></div>
+  </section>
+
+  <!-- NEWS -->
+  <section class="page" id="p-news">
+    <div class="pagehead">
+      <div class="h1">Game <span class="grad">news</span></div>
+      <button class="btn" id="newsrefresh">Refresh</button>
+    </div>
+    <div id="statusrow"><span class="hintline" style="margin:0">Checking game servers…</span></div>
+    <div id="newsfilters" class="chips"></div>
+    <div id="newsgrid"><div class="empty">Loading the latest news…</div></div>
+  </section>
+  <!-- TOOLS -->
+  <section class="page" id="p-tools">
+    <div class="card" id="updcard">
+      <div class="pagehead"><div class="label" style="flex:1">App updates</div><button class="btn" id="updall">Update all</button><button class="btn primary" id="updcheck">Check</button></div>
+      <div class="hintline" id="updinfo">Uses winget, Windows' own updater. Some apps ask for permission on the PC.</div>
+      <div id="updlist"><div class="empty">Tap Check to look for updates.</div></div>
+    </div>
+    <div id="toolscol">
+      <div class="card" id="ptcard">
+        <div class="label">Power timer</div>
+        <div class="ptrow" id="ptact"><button class="chip on" data-a="shutdown">Shut down</button><button class="chip" data-a="restart">Restart</button><button class="chip" data-a="sleep">Sleep</button><button class="chip" data-a="lock">Lock</button></div>
+        <div class="ptrow" id="ptmins"><button class="chip" data-m="15">15 min</button><button class="chip" data-m="30">30 min</button><button class="chip" data-m="60">1 h</button><button class="chip" data-m="90">1.5 h</button><button class="chip" data-m="120">2 h</button><span class="hintline" style="margin:0">or at</span><input type="time" id="pttime" class="selbox"><button class="btn" id="ptat">Set</button></div>
+        <div id="ptstatus"><span>No timer set</span></div>
+      </div>
+      <div class="card" id="awcard">
+        <div class="pagehead"><div class="label" style="flex:1">Keep PC awake</div><button class="tgl" id="awtgl"></button></div>
+        <div class="ptrow" id="awmins"><button class="chip on" data-m="0">Until I turn it off</button><button class="chip" data-m="60">1 h</button><button class="chip" data-m="180">3 h</button><button class="chip" data-m="480">8 h</button>
+          <label class="live" style="margin-left:auto"><input type="checkbox" id="awdisp"> Keep screen on too</label></div>
+        <div id="awstatus"><span>PC can sleep normally</span></div>
+      </div>
+      <div class="card" id="startcard">
+        <div class="pagehead"><div class="label" style="flex:1">Start with Windows</div><button class="btn" id="startrefresh">Refresh</button></div>
+        <div id="startlist"><div class="empty">Loading…</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PC INFO -->
+  <section class="page" id="p-pc">
+    <div class="card" id="specard"><div class="pagehead"><div class="label" style="flex:1">This PC</div><button class="btn" id="pcrefresh">Refresh</button></div><div class="kv" id="speckv"><div class="empty">Loading…</div></div></div>
+    <div class="card" id="wificard"><div class="label">Wi-Fi</div><div id="wifibig"><div id="wifibars"><i style="height:25%"></i><i style="height:50%"></i><i style="height:75%"></i><i style="height:100%"></i></div><div><div id="wifissid">…</div><div id="wifisub"></div></div></div><div class="kv" id="wifikv"></div></div>
+    <div class="card" id="crashcard"><div class="pagehead"><div class="label" style="flex:1">Crash history · last 30 days</div><button class="btn" id="crashrefresh">Refresh</button></div><div id="crashsum"></div><div id="crashlist"><div class="empty">Loading…</div></div></div>
+    <div class="card" id="sensorcard"><div class="label">All sensors &amp; fans</div><div id="sensgrid"><div class="empty">Loading…</div></div></div>
+  </section>
+
+  <!-- VIBE -->
+  <section class="page" id="p-vibe">
+    <div class="pagehead">
+      <div class="h1">Vibe <span class="grad">mode</span></div>
+      <div class="seg" id="visseg"><button data-v="bars" class="on">Bars</button><button data-v="circle">Circle</button><button data-v="wave">Wave</button></div>
+      <button class="btn" id="visfull">Fullscreen</button>
+    </div>
+    <div id="viswrap"><canvas id="viscv"></canvas><div id="visinfo"><div class="t" id="vistitle"></div><div class="a" id="visartist"></div></div><div id="vismsg"></div></div>
+  </section>
+
+  <!-- CALC -->
+  <section class="page" id="p-calc">
+    <div class="card" id="calccard">
+      <div class="label">Calculator</div>
+      <div id="calcdisp"><div id="calcexpr"></div><div id="calcres">0</div></div>
+      <div id="calckeys"></div>
+    </div>
+    <div class="card" id="convcard">
+      <div class="label">Converter</div>
+      <div id="convcats" class="chips"></div>
+      <div class="convrow"><input id="convin" type="text" inputmode="decimal" value="1"><select id="convfrom" class="selbox"></select></div>
+      <button class="btn" id="convswap">⇅</button>
+      <div class="convrow"><input id="convout" type="text" readonly><select id="convto" class="selbox"></select></div>
+      <div id="convnote"></div>
+      <div id="convall"></div>
+    </div>
   </section>
 </main>
+<div id="picker"><div id="pickbox"><canvas id="wheel" width="800" height="800"></canvas>
+  <div id="pickside"><div id="pickimg"></div><div id="pickname">Spin the wheel!</div>
+    <button class="btn primary" id="pickspin">🎲 Spin</button><button class="btn" id="pickplay" style="display:none">▶ Play it</button><button class="btn" id="pickclose">Close</button></div></div></div>
 
 <div id="toast"></div>
 <div id="modal"><div class="box"><div class="q" id="mq"></div><div class="sub" id="ms"></div>
@@ -682,13 +1398,13 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
   <div class="frow"><label>Action<select id="dmtype">
     <option value="keys">Press keys</option><option value="url">Open a link</option><option value="app">Launch a Desktop app</option>
     <option value="text">Type text</option><option value="media">Music control</option><option value="steam">Launch a Steam game</option>
-    <option value="macro">Macro (several steps)</option></select></label></div>
+    <option value="sound">Play a sound</option><option value="macro">Macro (several steps)</option></select></label></div>
   <div class="frow" id="dmvrow"><label id="dmvlabel">Keys<input id="dmvalue"></label></div>
   <div id="macrobox" style="display:none">
     <div id="msteps" class="glist"></div>
     <div class="frow"><select id="mstype"><option value="app">Launch Desktop app</option><option value="steam">Launch Steam game (id)</option>
       <option value="keys">Press keys</option><option value="url">Open link</option><option value="text">Type text</option>
-      <option value="media">Music control</option><option value="volume">Set volume %</option><option value="wait">Wait (seconds)</option></select>
+      <option value="media">Music control</option><option value="volume">Set volume %</option><option value="sound">Play sound</option><option value="wait">Wait (seconds)</option></select>
       <input id="msvalue" placeholder="Value"><button class="btn" id="msadd">Add step</button></div>
   </div>
   <div id="dmhelp" class="hintline wrap"></div>
@@ -703,25 +1419,20 @@ textarea:focus{border-color:rgba(0,229,255,.5)}
   <div class="row"><button class="btn danger" id="cityclear">Turn off weather</button><span style="flex:1"></span><button class="btn" id="cityclose">Close</button></div>
 </div></div>
 <div id="breakover"><div class="box"><div style="font-size:9vh">⏸️</div><div class="q">Time for a break!</div><div class="sub" id="breaktext"></div><button class="btn primary" id="breakok">OK</button></div></div>
-<div id="lock"><div class="box">
-  <div class="lockico">🔒</div><div class="q">Enter PIN</div>
-  <div id="pindots" class="pindots"></div><div id="pinmsg" class="hintline"></div>
-  <div class="pinpad" id="pinpad"></div>
-</div></div>
 <div id="settings" class="sheet"><div class="box">
   <div class="pagehead"><div class="q" style="flex:1">Settings</div><button class="btn" id="setclose">Done</button></div>
   <div class="label">Theme</div><div id="themes" class="swatches"></div>
   <div class="kbrow"><label class="live"><input type="checkbox" id="setclock"> 24-hour clock</label><label class="live"><input type="checkbox" id="setanim"> RGB border animation</label></div>
-  <div class="label">PIN lock</div>
-  <div class="hintline wrap" id="pinstate"></div>
-  <div class="frow"><input id="pinold" type="password" inputmode="numeric" placeholder="Current PIN"><input id="pinnew" type="password" inputmode="numeric" placeholder="New PIN (4-8 digits)"></div>
-  <div class="kbrow"><button class="btn primary" id="pinsave">Save PIN</button><button class="btn danger" id="pinremove">Remove PIN</button></div>
   <div class="label">Start with Windows</div>
   <div class="kbrow"><label class="live"><input type="checkbox" id="setauto"> Start PC Control Panel hidden when Windows starts</label></div>
   <div class="label">Discord voice panel</div>
   <div class="hintline wrap">One-time setup: go to discord.com/developers/applications → New Application → OAuth2: copy the Client ID and Client Secret, and add the redirect <b>http://localhost</b>. Paste them here, then click Authorize in the Discord popup on your PC.</div>
   <div class="frow"><input id="dcid" inputmode="numeric" placeholder="Client ID"><input id="dcsecret" type="password" placeholder="Client Secret"><button class="btn primary" id="dcsave">Connect</button></div>
   <div class="kbrow"><button class="btn danger" id="dcclear">Disconnect Discord</button></div>
+  <div class="label">Fortnite stats</div>
+  <div class="hintline wrap">Get a free API key: go to <b>dashboard.fortnite-api.com</b>, sign in with Discord, copy your key. Your stats must be public (Fortnite → Settings → Account and Privacy → Show on Career Leaderboard).</div>
+  <div class="frow"><input id="fnname" class="selbox" placeholder="Epic name" style="flex:1 1 60%;min-width:0;width:auto"><select id="fnplat" class="selbox" style="flex:0 0 auto;width:auto"><option value="epic">PC / Epic</option><option value="psn">PlayStation</option><option value="xbl">Xbox</option></select></div>
+  <div class="frow"><input id="fnkey" class="selbox" type="password" placeholder="API key" style="flex:1"><button class="btn primary" id="fnsave">Save</button></div>
   <div class="label">Server</div>
   <div class="kbrow"><button class="btn danger" id="quitbtn">Stop PC Control Panel</button></div>
 </div></div>
@@ -745,7 +1456,6 @@ function iconEl(iconId, name){
 async function api(path, body){
   const opt = body === undefined ? {cache:"no-store"} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)};
   const r = await fetch(path, opt);
-  if (r.status === 401) { showLock(); throw new Error("locked"); }
   return r.json();
 }
 let toastT;
@@ -763,14 +1473,30 @@ document.querySelectorAll(".tab[data-page]").forEach(b => b.addEventListener("cl
   document.querySelectorAll(".tab[data-page]").forEach(t => t.classList.toggle("on", t === b));
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === "p-" + page));
   if (page === "apps") loadApps();
-  if (page === "run") loadWindows();
   if (page === "ctrl") loadAudio();
   if (page === "share") loadFiles();
   if (page === "deck") loadDeck();
   if (page === "play") loadPlay();
   if (page === "timer") loadAlarms();
-  if (page === "run") loadNet();
+  if (page === "run") { loadNet(); loadHistory(); }
+  if (page === "sounds") loadSounds();
+  if (page === "notes") loadNotes();
+  if (page === "deals") loadDeals();
+  if (page === "fn") loadFortnite();
+  if (page === "ai") loadModels();
+  if (page === "share") loadClipHist();
+  if (page === "ctrl") { loadGameMode(); loadDisplays(); }
+  if (page === "wm") loadWM();
+  if (page === "files") loadFS();
+  if (page === "news") loadNews();
+  if (page === "ctrl") { loadAudioDevs(); loadModes(); loadWalls(); }
+  if (page === "run") loadSpeed();
+  if (page === "tools") { loadUpdates(); loadStartup(); loadTools(); }
+  if (page === "pc") loadPC();
+  if (page === "calc") convSetup();
+  setVibe(page === "vibe");
   setLive(page === "live");
+  setCam(page === "cam");
 }));
 
 /* ---------- clock ---------- */
@@ -795,7 +1521,6 @@ async function poll(){
   try{
     const ctrl=new AbortController(); const t=setTimeout(()=>ctrl.abort(),2500);
     const resp=await fetch("/api/state",{signal:ctrl.signal,cache:"no-store"}); clearTimeout(t);
-    if(resp.status===401){ showLock(); return; }
     const s=await resp.json();
     fails=0; $("netdot").classList.remove("off");
     const g=s.gpu;
@@ -814,6 +1539,7 @@ async function poll(){
     renderVoice(s.discord); renderTimers(s.timers||[]); handleAlerts(s.alerts||[]);
     if(s.net){ $("netdot").title=`PC connection · ping ${s.net.ping??"--"} ms`; }
     renderPower(s.power);
+    if(window.homeState) homeState(s);
   }catch(e){ if(++fails>=3) $("netdot").classList.add("off"); }
 }
 function renderMedia(){
@@ -922,25 +1648,6 @@ async function loadAudio(){
   for(const a of d.apps) mixRows[a.name].set(Math.round(a.level*100),a.muted);
 }
 setInterval(()=>{ if(page==="ctrl"&&!dragging) loadAudio(); },2000);
-
-/* ---------- RUNNING ---------- */
-async function loadWindows(){
-  let wins; try{ wins=await api("/api/windows"); }catch(e){ return; }
-  const list=$("winlist"); list.replaceChildren();
-  if(!wins.length){ list.append(el("div","empty","No open windows.")); return; }
-  for(const w of wins){
-    const card=el("div","win"), mid=el("div","mid");
-    mid.append(el("div","t",w.title), el("div","p",w.process));
-    const acts=el("div","acts"), close=el("button","btn","Close"), force=el("button","btn danger","Force");
-    close.onclick=async()=>{ const r=await api("/api/window/close",{hwnd:w.hwnd,pid:w.pid,force:false}); toast(r.message||"Done"); card.classList.add("closing"); setTimeout(loadWindows,1500); };
-    force.onclick=async()=>{ if(!(await confirmBox("Force-close "+w.process+"?","Anything unsaved in it will be lost.","Force close"))) return;
-      const r=await api("/api/window/close",{hwnd:w.hwnd,pid:w.pid,force:true}); toast(r.message||"Done"); setTimeout(loadWindows,800); };
-    acts.append(close); if(!w.protected) acts.append(force);
-    card.append(iconEl(w.icon,w.process), mid, acts); list.append(card);
-  }
-}
-$("winrefresh").onclick=loadWindows;
-setInterval(()=>{ if(page==="run") loadWindows(); },5000);
 
 /* ---------- WEATHER (your city, from open-meteo.com) ---------- */
 const WMO={0:["☀️","Clear"],1:["🌤️","Mostly clear"],2:["⛅","Partly cloudy"],3:["☁️","Cloudy"],45:["🌫️","Fog"],48:["🌫️","Fog"],
@@ -1080,15 +1787,6 @@ $("fileinput").onchange=async()=>{
   $("fileinput").value=""; setTimeout(()=>{ wrap.classList.remove("show"); bar.style.width="0"; $("droptext").textContent="Tap to send photos or files to the PC"; },3000);
   loadFiles();
 };
-$("getclip").onclick=async()=>{
-  const r=await api("/api/clipboard"); const box=$("clipbox");
-  if(r.text){ box.textContent=r.text; box.classList.add("has");
-    // copy onto the tablet too
-    const ta=el("textarea"); ta.value=r.text; ta.style.position="fixed"; ta.style.opacity="0"; document.body.append(ta); ta.select();
-    let ok=false; try{ ok=document.execCommand("copy"); }catch(e){} ta.remove();
-    toast(ok?"PC clipboard copied to the tablet":"Here's the PC clipboard — long-press to copy"); }
-  else { box.textContent="The PC clipboard has no text right now."; box.classList.remove("has"); }
-};
 $("openfolder").onclick=()=>{ api("/api/files/reveal",{}); toast("Opened the Share folder on the PC"); };
 async function loadFiles(){
   let d; try{ d=await api("/api/files"); }catch(e){ return; }
@@ -1137,6 +1835,7 @@ const TYPE_INFO={keys:["Keys","e.g. ctrl+shift+m · win+g · alt+f4 · f12 · ct
   text:["Text","This text gets typed on the PC — handy for messages you send a lot",[]],
   media:["Action","play_pause · next · prev · vol_up · vol_down · mute",["play_pause","next","prev","vol_up","vol_down","mute"]],
   steam:["Steam game","Start typing a game name and pick it from the list (it stores the game's id)",[]],
+  sound:["Sound","Pick a sound from your Soundboard",[]],
   macro:["Steps","Runs the steps in order — e.g. open Discord, wait 5s, open Spotify, launch Fortnite, set volume 40%",[]]};
 let deck=[], deckEditing=false, editIdx=-1, editColor=SWATCHES[0];
 async function loadDeck(){ try{ deck=await api("/api/deck"); }catch(e){ return; } renderDeck(); }
@@ -1158,7 +1857,7 @@ $("deckedit").onclick=()=>{ deckEditing=!deckEditing; $("p-deck").classList.togg
 function setTypeUI(){
   const ty=$("dmtype").value, isMacro=ty==="macro";
   $("dmvrow").style.display=isMacro?"none":""; $("macrobox").style.display=isMacro?"":"none";
-  $("dmvalue").setAttribute("list",ty==="steam"?"steamdl":ty==="app"?"appdl":"");
+  $("dmvalue").setAttribute("list",ty==="steam"?"steamdl":ty==="app"?"appdl":ty==="sound"?"sounddl":"");
   if(isMacro){ renderSteps(); $("mstype").onchange(); }
   const [lab,help,chips]=TYPE_INFO[ty];
   $("dmvlabel").firstChild.textContent=lab; $("dmhelp").textContent=help;
@@ -1169,7 +1868,7 @@ function setTypeUI(){
 }
 $("dmtype").onchange=()=>{ $("dmvalue").value=""; setTypeUI(); };
 let editSteps=[];
-const STEP_NAMES={app:"Open",steam:"Play",keys:"Press",url:"Open link",text:"Type",media:"Music:",volume:"Set volume to",wait:"Wait"};
+const STEP_NAMES={sound:"Play sound",app:"Open",steam:"Play",keys:"Press",url:"Open link",text:"Type",media:"Music:",volume:"Set volume to",wait:"Wait"};
 const STEP_SUFFIX={volume:"%",wait:" seconds"};
 function renderSteps(){
   const box=$("msteps"); box.replaceChildren();
@@ -1184,7 +1883,7 @@ function renderSteps(){
 }
 $("msadd").onclick=()=>{ const t=$("mstype").value; let v=$("msvalue").value.trim(); if(!v) return toast("Fill in a value for the step");
   if(t==="steam"&&!/^\d+$/.test(v)){ const g=steamList.find(g=>g.name.toLowerCase()===v.toLowerCase()); if(!g) return toast("Pick the game from the list"); v=g.appid; } editSteps.push({type:t,value:v}); $("msvalue").value=""; renderSteps(); };
-$("mstype").onchange=()=>{ const t=$("mstype").value; $("msvalue").setAttribute("list",t==="steam"?"steamdl":t==="app"?"appdl":""); $("msvalue").placeholder={wait:"e.g. 5",volume:"0-100",keys:"e.g. ctrl+shift+m",media:"play_pause / next / prev",steam:"Pick a game",app:"Desktop shortcut name",url:"https://…",text:"Text to type"}[t]; };
+$("mstype").onchange=()=>{ const t=$("mstype").value; $("msvalue").setAttribute("list",t==="steam"?"steamdl":t==="app"?"appdl":t==="sound"?"sounddl":""); $("msvalue").placeholder={wait:"e.g. 5",volume:"0-100",keys:"e.g. ctrl+shift+m",media:"play_pause / next / prev",steam:"Pick a game",app:"Desktop shortcut name",url:"https://…",text:"Text to type"}[t]; };
 function openDeckEditor(i){
   editIdx=i; const b=i>=0?deck[i]:{label:"",icon:"⭐",color:SWATCHES[0],type:"keys",value:""};
   $("dmtitle").textContent=i>=0?"Edit button":"New button";
@@ -1211,7 +1910,7 @@ $("dmleft").onclick=moveBtn(-1); $("dmright").onclick=moveBtn(1);
 
 /* ---------- LIVE SCREEN ---------- */
 let liveMon=0, liveQ="smooth", liveOn=false;
-const QUAL={smooth:{w:1100,q:50,fps:12},sharp:{w:1800,q:75,fps:6}};
+const QUAL={saver:{w:800,q:40,fps:4},smooth:{w:1100,q:50,fps:12},sharp:{w:1800,q:75,fps:6}};
 async function loadMonitors(){
   let mons=[]; try{ mons=await api("/api/monitors"); }catch(e){}
   const box=$("monbtns"); box.replaceChildren();
@@ -1285,22 +1984,6 @@ function renderPlay(pl){
 $("breakok").onclick=()=>$("breakover").classList.remove("show");
 
 /* ================= v5 ================= */
-/* ---------- PIN LOCK ---------- */
-let pinBuf="";
-function showLock(){ if($("lock").classList.contains("show")) return; pinBuf=""; drawPin(); $("pinmsg").textContent=""; $("lock").classList.add("show"); }
-function drawPin(){ const d=$("pindots"); d.replaceChildren(); for(let i=0;i<Math.max(4,pinBuf.length);i++){ d.append(el("span",i<pinBuf.length?"f":"")); } }
-(function(){ const pp=$("pinpad"); ["1","2","3","4","5","6","7","8","9","⌫","0","✓"].forEach(k=>{ const b=el("button","",k);
-  b.onclick=async()=>{
-    if(k==="⌫") pinBuf=pinBuf.slice(0,-1);
-    else if(k==="✓"){ if(pinBuf.length<4) return;
-      const r=await fetch("/api/auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pin:pinBuf})});
-      const j=await r.json().catch(()=>({}));
-      if(j.ok){ location.reload(); return; } $("pinmsg").textContent=j.message||"Wrong PIN"; pinBuf=""; }
-    else if(pinBuf.length<8) pinBuf+=k;
-    drawPin(); };
-  pp.append(b); }); })();
-fetch("/api/auth",{cache:"no-store"}).then(r=>r.json()).then(a=>{ if(a.pin&&!a.authed) showLock(); }).catch(()=>{});
-
 /* ---------- SETTINGS + THEMES ---------- */
 const THEMES={rgb:["#00e5ff","#ff2bd6"],red:["#ff5a3c","#ff1f4f"],blue:["#3cc8ff","#4f6bff"],purple:["#b47cff","#ff4fd8"],green:["#3cff9e","#00c2a8"],gold:["#ffd166","#ff8c42"],mono:["#ffffff","#9aa3c7"]};
 let settings={};
@@ -1318,8 +2001,6 @@ function renderSettings(){
   for(const [k,[a,b]] of Object.entries(THEMES)){ const d=el("button","theme"+(k===(settings.theme||"rgb")?" on":"")); d.style.background=`linear-gradient(135deg,${a},${b})`; d.title=k;
     d.onclick=async()=>{ settings.theme=k; applyTheme(); renderSettings(); await api("/api/settings",{theme:k}); }; th.append(d); }
   $("setclock").checked=settings.clock24!==false; $("setanim").checked=settings.rgb_anim!==false; $("setauto").checked=!!settings.autostart;
-  $("pinstate").textContent=settings.pin?"PIN is ON — the tablet asks for it once, then remembers.":"No PIN yet — anyone on your Wi-Fi can use this. Set one below.";
-  $("pinold").style.display=$("pinremove").style.display=settings.pin?"":"none";
   $("dcclear").style.display=settings.discord_app?"":"none";
 }
 $("gearbtn").onclick=()=>{ loadSettings(); $("settings").classList.add("show"); };
@@ -1327,11 +2008,6 @@ $("setclose").onclick=()=>$("settings").classList.remove("show");
 $("setclock").onchange=async()=>{ settings.clock24=$("setclock").checked; applyTheme(); await api("/api/settings",{clock24:settings.clock24}); };
 $("setanim").onchange=async()=>{ settings.rgb_anim=$("setanim").checked; applyTheme(); await api("/api/settings",{rgb_anim:settings.rgb_anim}); };
 $("setauto").onchange=async()=>{ try{ const r=await api("/api/autostart",{on:$("setauto").checked}); toast(r.on?"Will start hidden with Windows":"Won't start with Windows"); $("setauto").checked=r.on; }catch(e){ toast("Couldn't change that"); } };
-$("pinsave").onclick=async()=>{ const r=await fetch("/api/pin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({old:$("pinold").value,new:$("pinnew").value})});
-  const j=await r.json().catch(()=>({})); if(j.ok){ toast("PIN saved — other devices will need it now"); $("pinold").value=$("pinnew").value=""; loadSettings(); } else toast(j.message||"Couldn't save the PIN"); };
-$("pinremove").onclick=async()=>{ if(!(await confirmBox("Remove the PIN?","Anyone on your Wi-Fi will be able to control the PC again.","Remove"))) return;
-  const r=await fetch("/api/pin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({old:$("pinold").value,new:""})});
-  const j=await r.json().catch(()=>({})); toast(j.ok?"PIN removed":(j.message||"Enter the current PIN first")); loadSettings(); };
 $("dcsave").onclick=async()=>{ const r=await api("/api/discord",{client_id:$("dcid").value.trim(),client_secret:$("dcsecret").value.trim()});
   toast(r.ok?"Connecting… click Authorize in Discord on the PC":(r.message||"Check the Client ID")); $("dcsecret").value=""; loadSettings(); };
 $("dcclear").onclick=async()=>{ await api("/api/discord",{client_id:""}); toast("Discord disconnected"); loadSettings(); };
@@ -1483,6 +2159,1042 @@ $("pingedit").onclick=async()=>{
   const v=prompt("Servers to ping, as Name=host, separated by commas:",cur); if(v==null) return;
   const tg=v.split(",").map(x=>x.trim()).filter(Boolean).map(x=>{ const [n,h]=x.split("="); return [(n||"").trim(),(h||n||"").trim(),443]; });
   const r=await api("/api/settings",{ping_targets:tg}); toast(r.ok?"Saved":"Couldn't save"); setTimeout(loadNet,2500);
+};
+
+/* ================= v6 ================= */
+/* ---------- SOUNDBOARD ---------- */
+const SND_EMOJI=[["horn","📯"],["air","📯"],["trombone","🎺"],["sad","😢"],["drum","🥁"],["ding","🔔"],["bell","🔔"],["laser","🔫"],["win","🏆"],["victory","🏆"],["laugh","😂"],["clap","👏"],["boom","💥"],["bruh","😐"],["wow","😮"],["fail","💀"]];
+const sndEmoji=n=>{ const l=n.toLowerCase(); const m=SND_EMOJI.find(([k])=>l.includes(k)); return m?m[1]:"🔊"; };
+let sounds=[];
+async function loadSounds(){
+  try{ sounds=await api("/api/sounds"); }catch(e){ return; }
+  const d=dl("sounddl"); d.replaceChildren(); sounds.forEach(x=>{ const o=document.createElement("option"); o.value=x.name; d.append(o); });
+  const g=$("sndgrid"); if(!g) return; g.replaceChildren();
+  if(!sounds.length){ g.append(el("div","empty","No sounds yet — tap ＋ Add sounds to upload MP3 or WAV files.")); return; }
+  sounds.forEach((x,i)=>{
+    const b=el("div","snd"); b.style.setProperty("--c",COLORS[i%COLORS.length]);
+    b.append(el("div","em",sndEmoji(x.name)), el("div","nm",x.name));
+    const ed=el("div","edit"), sl=el("input"); sl.type="range"; sl.min=0; sl.max=100; sl.value=x.volume; sl.style.setProperty("--p",x.volume+"%");
+    sl.oninput=()=>sl.style.setProperty("--p",sl.value+"%"); sl.onchange=()=>api("/api/sounds/volume",{name:x.file,volume:+sl.value});
+    sl.onclick=e=>e.stopPropagation();
+    const del=el("button","btn danger","Delete"); del.onclick=async e=>{ e.stopPropagation(); if(await confirmBox("Delete "+x.name+"?","The sound file is removed from the PC.","Delete")){ await api("/api/sounds/delete",{name:x.file}); loadSounds(); } };
+    ed.append(el("div","p","Volume"),sl,del); b.append(ed);
+    b.onclick=async()=>{ if($("p-sounds").classList.contains("editing")) return; b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit");
+      try{ const r=await api("/api/sounds/play",{name:x.file}); if(!r.ok) toast("Couldn't play it"); }catch(e){ toast("PC not reachable"); } };
+    g.append(b);
+  });
+}
+$("sndstop").onclick=()=>api("/api/sounds/stop",{}).catch(()=>{});
+$("sndedit").onclick=()=>{ const on=$("p-sounds").classList.toggle("editing"); $("sndedit").textContent=on?"Done":"Edit"; };
+$("sndfile").onchange=async()=>{
+  const files=[...$("sndfile").files]; let ok=0;
+  for(const f of files){ toast("Uploading "+f.name+"…");
+    const r=await fetch("/api/sounds/upload?name="+encodeURIComponent(f.name),{method:"POST",body:f}).then(r=>r.json()).catch(()=>({}));
+    if(r.ok) ok++; else toast(r.message||("Couldn't add "+f.name)); }
+  $("sndfile").value=""; if(ok) toast(`Added ${ok} sound${ok>1?"s":""}`); loadSounds();
+};
+loadSounds();
+
+/* ---------- NOTES & TO-DO ---------- */
+let notesData={notes:[],todo:[]}, curNote=null, notesT=null;
+async function loadNotes(){ try{ notesData=await api("/api/notes"); }catch(e){ return; } if(!notesData.notes.length) newNote(false); curNote=curNote&&notesData.notes.find(n=>n.id===curNote.id)||notesData.notes[0]; renderNotes(); renderTodo(); }
+function saveNotes(){ clearTimeout(notesT); $("notesaved").textContent="Saving…"; notesT=setTimeout(async()=>{ try{ await api("/api/notes",notesData); $("notesaved").textContent="Saved ✓"; }catch(e){ $("notesaved").textContent="Not saved — PC unreachable"; } },600); }
+function newNote(focus=true){ const n={id:"n"+Date.now(),title:"",text:"",t:Date.now()/1000}; notesData.notes.unshift(n); curNote=n; renderNotes(); if(focus){ $("notetitle").focus(); saveNotes(); } }
+function renderNotes(){
+  const l=$("notelist"); l.replaceChildren();
+  for(const n of notesData.notes){ const b=el("button","nbtn"+(n===curNote?" on":"")); b.append(el("b","",n.title||"Untitled"),el("span","",(n.text||"").slice(0,40)||"Empty"));
+    b.onclick=()=>{ curNote=n; renderNotes(); }; l.append(b); }
+  $("notetitle").value=curNote?curNote.title:""; $("notetext").value=curNote?curNote.text:"";
+}
+$("notetitle").oninput=()=>{ if(!curNote) return; curNote.title=$("notetitle").value; curNote.t=Date.now()/1000; const b=$("notelist").querySelector(".nbtn.on b"); if(b) b.textContent=curNote.title||"Untitled"; saveNotes(); };
+$("notetext").oninput=()=>{ if(!curNote) return; curNote.text=$("notetext").value; curNote.t=Date.now()/1000; const sp=$("notelist").querySelector(".nbtn.on span"); if(sp) sp.textContent=curNote.text.slice(0,40)||"Empty"; saveNotes(); };
+$("notenew").onclick=()=>newNote(true);
+$("notedel").onclick=async()=>{ if(!curNote) return; if(!(await confirmBox("Delete this note?",curNote.title||"Untitled","Delete"))) return;
+  notesData.notes=notesData.notes.filter(n=>n!==curNote); if(!notesData.notes.length) newNote(false); curNote=notesData.notes[0]; renderNotes(); saveNotes(); };
+function renderTodo(){
+  const l=$("todolist"); l.replaceChildren();
+  if(!notesData.todo.length) l.append(el("div","empty","Nothing to do 🎉"));
+  notesData.todo.forEach((t,i)=>{ const r=el("div","todo"+(t.done?" done":"")), ck=el("button","ck",t.done?"✓":""), x=el("button","x","✕");
+    ck.onclick=()=>{ t.done=!t.done; renderTodo(); saveNotes(); }; x.onclick=()=>{ notesData.todo.splice(i,1); renderTodo(); saveNotes(); };
+    r.append(ck,el("div","tx",t.text),x); l.append(r); });
+  const left=notesData.todo.filter(t=>!t.done).length; $("todocount").textContent=notesData.todo.length?`${left} left of ${notesData.todo.length}`:"";
+}
+function addTodo(){ const v=$("todoin").value.trim(); if(!v) return; notesData.todo.push({id:"t"+Date.now(),text:v,done:false}); $("todoin").value=""; renderTodo(); saveNotes(); }
+$("todoadd").onclick=addTodo; $("todoin").addEventListener("keydown",e=>{ if(e.key==="Enter") addTodo(); });
+$("todoclear").onclick=()=>{ notesData.todo=notesData.todo.filter(t=>!t.done); renderTodo(); saveNotes(); };
+
+/* ---------- FREE GAMES & DEALS ---------- */
+(function(){ let cc=null; try{ cc=localStorage.getItem("pcp-cc"); }catch(e){}
+  if(!cc){ const m=(navigator.language||"").match(/-([A-Z]{2})$/i); cc=m?m[1].toUpperCase():"US"; }
+  const sel=$("dealcc"); if(![...sel.options].some(o=>o.value===cc)){ const o=document.createElement("option"); o.textContent=cc; sel.append(o); } sel.value=cc; })();
+$("dealcc").onchange=()=>{ try{ localStorage.setItem("pcp-cc",$("dealcc").value); }catch(e){} loadDeals(); };
+$("dealrefresh").onclick=()=>loadDeals();
+const fmtDate=s=>{ try{ return new Date(s.replace(" ","T")).toLocaleDateString("en-GB",{day:"numeric",month:"short"}); }catch(e){ return ""; } };
+function dealCard(d,kind){
+  const c=el("div","deal"+(kind==="free"?" free":"")), im=el("div","img"); if(d.img) im.style.backgroundImage=`url("${d.img}")`;
+  const bd=el("div","bd"); bd.append(el("div","t",d.title||""));
+  const p=el("div","p");
+  if(kind==="free"){ const tg=el("span","tag","FREE"); p.append(tg, (d.store||"")+(d.until?" · until "+fmtDate(d.until):"")+(d.worth&&d.worth!=="N/A"?" · worth "+d.worth:"")); }
+  else if(kind==="next"){ p.append((d.store||"")+" · free from "+fmtDate(d.starts)); }
+  else { const tg=el("span","tag off","-"+d.discount+"%"); let price="";
+    try{ price=(d.price/100).toLocaleString(undefined,{style:"currency",currency:d.currency||"USD"}); }catch(e){ price=(d.price/100).toFixed(2); }
+    p.append(tg, price); }
+  bd.append(p);
+  const acts=el("div","acts"), here=el("a","btn","Open"); here.href=d.url; here.target="_blank"; here.rel="noopener";
+  const pc=el("button","btn","Open on PC"); pc.onclick=async()=>{ const r=await api("/api/open-url",{url:d.url}); toast(r.ok?"Opened on the PC":"Couldn't open it"); };
+  acts.append(here,pc); bd.append(acts); c.append(im,bd); return c;
+}
+async function loadDeals(){
+  const body=$("dealbody"); body.replaceChildren(el("div","empty","Loading deals…"));
+  let d; try{ d=await api("/api/deals?cc="+$("dealcc").value); }catch(e){ body.replaceChildren(el("div","empty","PC not reachable")); return; }
+  body.replaceChildren();
+  const sec=(title,items,kind)=>{ if(!items||!items.length) return; body.append(el("div","label dsec",title)); const g=el("div","dgrid"); items.forEach(x=>g.append(dealCard(x,kind))); body.append(g); };
+  sec("Free on Epic right now",d.epic_now,"free"); sec("Free on Epic next",d.epic_next,"next");
+  sec("Giveaways (Steam · Epic · GOG)",d.giveaways,"free"); sec("Steam deals",d.steam,"deal");
+  if(!body.children.length) body.append(el("div","empty","Couldn't load deals right now — is the PC online?"));
+}
+
+/* ---------- GAME MODE ---------- */
+let gmClose=[];
+async function loadGameMode(){
+  let d; try{ d=await api("/api/gamemode"); }catch(e){ return; }
+  gmClose=d.close||[]; renderGM(d.gamemode);
+  const box=$("gmapps"); box.replaceChildren();
+  const names=[...new Set([...gmClose,...(d.running||[])])];
+  if(!names.length) box.append(el("div","hintline","Open the apps you'd want closed (e.g. Chrome, OneDrive), then come back."));
+  names.forEach(n=>{ const b=el("button","chip"+(gmClose.includes(n)?" on":""),n.replace(/\.exe$/i,""));
+    b.onclick=async()=>{ gmClose=gmClose.includes(n)?gmClose.filter(x=>x!==n):[...gmClose,n]; b.classList.toggle("on"); await api("/api/gamemode",{close:gmClose}); }; box.append(b); });
+}
+function renderGM(gm){ const on=!!(gm&&gm.on); $("gmswitch").classList.toggle("on",on); $("gmstate").textContent=on?"ON 🎮":"Off"; $("gmstate").classList.toggle("on",on);
+  $("gmreport").textContent=(gm&&gm.report||[]).join(" · "); }
+$("gmswitch").onclick=async()=>{ const on=!$("gmswitch").classList.contains("on"); $("gmstate").textContent=on?"Turning on…":"Turning off…";
+  try{ const r=await api("/api/gamemode",{on}); renderGM(r.gamemode); toast(on?"Game mode on — good luck!":"Game mode off"); }catch(e){ toast("Couldn't change game mode"); } };
+
+/* ---------- DISPLAY ---------- */
+async function loadDisplays(){
+  const box=$("displist"); let d; try{ d=await api("/api/displays"); }catch(e){ return; }
+  box.replaceChildren();
+  for(const m of d.displays){
+    const row=el("div","mix"), mid=el("div","mid"), nm=el("div","nm"), pct=el("b","",m.brightness==null?"":m.brightness+"%");
+    nm.append(el("span","",m.name+(m.primary?" ★":"")),pct); mid.append(nm);
+    if(m.brightness==null){ mid.append(el("div","hintline wrap","This screen doesn't allow brightness control from the PC (turn on DDC/CI in the monitor's own menu)."));
+      row.style.opacity=".7"; }
+    else { const sl=el("input"); sl.type="range"; sl.min=0; sl.max=100; sl.value=m.brightness; sl.style.setProperty("--p",m.brightness+"%");
+      sl.oninput=()=>{ sl.style.setProperty("--p",sl.value+"%"); pct.textContent=sl.value+"%"; };
+      sl.onchange=async()=>{ const r=await api("/api/displays/brightness",{i:m.i,level:+sl.value}); if(!r.ok) toast("The screen didn't accept that"); };
+      mid.append(sl); }
+    const ic=el("div","ico","☀️"); row.append(ic,mid); box.append(row);
+  }
+  $("warm").value=d.warm; $("warm").style.setProperty("--p",d.warm+"%"); $("warmpct").textContent=d.warm+"%";
+}
+$("warm").oninput=()=>{ $("warm").style.setProperty("--p",$("warm").value+"%"); $("warmpct").textContent=$("warm").value+"%"; };
+$("warm").onchange=async()=>{ const r=await api("/api/displays/warm",{level:+$("warm").value}); if(!r.ok&&+$("warm").value>0) toast("Your graphics driver blocked the warm filter"); };
+
+/* ---------- STATS HISTORY ---------- */
+const HSER=[["GPU %",1,"#00e5ff",100],["GPU °C",2,"#ffb020",100],["CPU %",3,"#a98bff",100],["CPU °C",4,"#ff6b6b",100],["FPS",5,"#7cff4f",null],["RAM %",6,"#ff2bd6",100]];
+let histOn=new Set([0,1,4]), histMin=60, histData=[];
+(function(){ const box=$("histchips"); HSER.forEach(([n,,c],i)=>{ const b=el("button","chip"+(histOn.has(i)?" on":"")); const dot=el("i"); dot.style.background=c; b.append(dot,n);
+  b.onclick=()=>{ histOn.has(i)?histOn.delete(i):histOn.add(i); b.classList.toggle("on"); drawHistory(); }; box.append(b); }); })();
+$("histrange").querySelectorAll("button").forEach(b=>b.onclick=()=>{ histMin=+b.dataset.m; $("histrange").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); drawHistory(); });
+async function loadHistory(){ try{ histData=await api("/api/history"); }catch(e){ return; } drawHistory(); }
+function drawHistory(){
+  const cv=$("histchart"), r=window.devicePixelRatio||1, w=cv.clientWidth, h=cv.clientHeight; if(!w) return;
+  cv.width=w*r; cv.height=h*r; const c=cv.getContext("2d"); c.scale(r,r); c.clearRect(0,0,w,h);
+  const now=Date.now()/1000, t0=now-histMin*60, pts=histData.filter(p=>p[0]>=t0);
+  c.strokeStyle="rgba(255,255,255,.07)"; c.lineWidth=1; c.font="11px system-ui"; c.fillStyle="rgba(124,134,171,.8)";
+  for(const v of [25,50,75]){ const y=h-(v/100)*(h-6)-3; c.beginPath(); c.moveTo(0,y); c.lineTo(w,y); c.stroke(); c.fillText(v,2,y-2); }
+  const stats=$("histstats"); stats.replaceChildren();
+  if(pts.length<2){ c.fillText("Collecting data… (a point every 5 seconds)",w/2-110,h/2); return; }
+  for(const i of histOn){ const [name,idx,col,fixedMax]=HSER[i]; const vals=pts.map(p=>p[idx]).filter(v=>v!=null);
+    if(!vals.length){ stats.append(el("span","",name+": no data")); continue; }
+    const mx=fixedMax||Math.max(...vals)*1.1||1;
+    c.beginPath(); c.strokeStyle=col; c.lineWidth=2; let started=false;
+    pts.forEach(p=>{ const v=p[idx]; if(v==null){ started=false; return; } const x=(p[0]-t0)/(histMin*60)*w, y=h-3-(v/mx)*(h-6); if(!started){ c.moveTo(x,y); started=true; } else c.lineTo(x,y); });
+    c.stroke();
+    const avg=vals.reduce((a,b)=>a+b,0)/vals.length, sp=el("span"); sp.innerHTML=`<i style="display:inline-block;width:1.2vh;height:1.2vh;border-radius:50%;background:${col}"></i> ${name}${fixedMax?"":" (scaled)"}: min <b>${Math.round(Math.min(...vals))}</b> · avg <b>${Math.round(avg)}</b> · max <b>${Math.round(Math.max(...vals))}</b>`;
+    stats.append(sp); }
+}
+setInterval(()=>{ if(page==="run") loadHistory(); },5000);
+
+/* ================= v7 ================= */
+/* ---------- CLIPBOARD HISTORY ---------- */
+let clipPaused=false;
+const ago=t=>{ const s=Math.max(0,Date.now()/1000-t); return s<60?"now":s<3600?Math.floor(s/60)+"m ago":s<86400?Math.floor(s/3600)+"h ago":Math.floor(s/86400)+"d ago"; };
+function copyToTablet(text){
+  const ta=el("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0"; document.body.append(ta); ta.select();
+  let ok=false; try{ ok=document.execCommand("copy"); }catch(e){} ta.remove(); return ok;
+}
+async function loadClipHist(){
+  let d; try{ d=await api("/api/cliphist"); }catch(e){ return; }
+  clipPaused=d.paused; $("clippause").textContent=clipPaused?"Resume":"Pause";
+  const box=$("cliplist"); box.replaceChildren();
+  if(!d.items.length){ box.append(el("div","empty",clipPaused?"Paused — not recording what you copy.":"Copy something on the PC and it shows up here.")); return; }
+  for(const c of d.items){
+    const r=el("div","crow"), tx=el("div","tx",c.text), cp=el("button","btn","Copy"), back=el("button","btn","To PC");
+    cp.onclick=()=>toast(copyToTablet(c.text)?"Copied to the tablet":"Long-press the text to copy it");
+    back.onclick=async()=>{ const x=await api("/api/cliphist/copy",{id:c.id}); toast(x.ok?"Back on the PC clipboard":"Couldn't set the PC clipboard"); };
+    r.append(tx,el("div","tm",ago(c.t)),cp,back); box.append(r);
+  }
+}
+$("clippause").onclick=async()=>{ const r=await api("/api/cliphist/pause",{on:!clipPaused}); toast(r.paused?"Clipboard history paused":"Clipboard history on"); loadClipHist(); };
+$("clipclear").onclick=async()=>{ await api("/api/cliphist/clear",{}); loadClipHist(); };
+setInterval(()=>{ if(page==="share") loadClipHist(); },3000);
+
+/* ---------- FORTNITE ITEM SHOP ---------- */
+const FN_KINDS=["All","Outfit","Emote","Bundle","Pickaxe","Back Bling","Glider","Wrap","Jam Track","Other"];
+let fnData=null, fnKind="All";
+(function(){ const box=$("fnfilters"); FN_KINDS.forEach(k=>{ const b=el("button","chip"+(k===fnKind?" on":""),k);
+  b.onclick=()=>{ fnKind=k; box.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b)); renderFortnite(); }; box.append(b); }); })();
+$("fnsearch").oninput=()=>renderFortnite();
+$("fnrefresh").onclick=()=>{ fnData=null; loadFortnite(); };
+async function loadFortnite(){
+  if(fnData){ renderFortnite(); return; }
+  $("fnbody").replaceChildren(el("div","empty","Loading today's shop…"));
+  try{ fnData=await api("/api/fortnite"); }catch(e){ $("fnbody").replaceChildren(el("div","empty","Couldn't load the shop — is the PC online?")); return; }
+  if(fnData.date) $("fndate").textContent=new Date(fnData.date).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+  renderFortnite();
+}
+function leftTxt(out){ const h=(new Date(out)-Date.now())/36e5; return h<1?"<1h":h<24?Math.floor(h)+"h":Math.floor(h/24)+"d"; }
+function renderFortnite(){
+  if(!fnData) return;
+  const q=$("fnsearch").value.trim().toLowerCase(), main=["Outfit","Emote","Bundle","Pickaxe","Back Bling","Glider","Wrap","Jam Track"];
+  const items=fnData.items.filter(i=>(fnKind==="All"?(i.kind!=="Jam Track"||q):fnKind==="Other"?!main.includes(i.kind):i.kind===fnKind)
+    &&(!q||i.name.toLowerCase().includes(q)||i.section.toLowerCase().includes(q)));
+  const body=$("fnbody"); body.replaceChildren();
+  if(!items.length){ body.append(el("div","empty","Nothing matches.")); return; }
+  const groups=new Map(); for(const i of items){ const k=fnKind==="Jam Track"?"Jam Tracks":i.section; if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(i); }
+  if(fnKind==="All"&&!q) body.append(el("div","hintline","Jam Tracks are hidden here — tap the Jam Track filter to see them."));
+  for(const [sec,list] of groups){
+    body.append(el("div","label fnsec",sec)); const g=el("div","fngrid");
+    for(const i of list){
+      const t=el("div","fni"); if(i.c1) t.style.setProperty("--c1",i.c1); if(i.c2) t.style.setProperty("--c2",i.c2);
+      const im=new Image(); im.loading="lazy"; im.alt=""; im.src=i.img; t.append(im);
+      if(i.regular>i.price) t.append(el("div","sale","-"+Math.round(100-100*i.price/i.regular)+"%"));
+      if(i.out) t.append(el("div","left","⏳ "+leftTxt(i.out)));
+      const inf=el("div","info"); inf.append(el("div","nm",i.name), el("div","kd",[i.kind,i.rarity].filter(Boolean).join(" · ")+(i.count>1&&i.kind==="Bundle"?` · ${i.count} items`:"")));
+      const pr=el("div","pr"); if(fnData.vbuck){ const v=new Image(); v.src=fnData.vbuck; v.alt="V"; pr.append(v); } pr.append(String(i.price));
+      if(i.regular>i.price){ const st=el("s","",String(i.regular)); pr.append(st); }
+      inf.append(pr); t.append(inf); g.append(t);
+    }
+    body.append(g);
+  }
+}
+
+/* ---------- AI CHAT (Ollama) ---------- */
+let aiMsgs=[], aiAbort=null, aiModels=[];
+try{ aiMsgs=JSON.parse(localStorage.getItem("pcp-ai")||"[]"); }catch(e){}
+const escHtml=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function mdLite(t){
+  const parts=t.split(/```/); let out="";
+  parts.forEach((p,i)=>{ if(i%2){ const nl=p.indexOf("\n"); const code=nl>=0&&/^[\w+#-]*$/.test(p.slice(0,nl).trim())?p.slice(nl+1):p; out+="<pre><code>"+escHtml(code.replace(/\n$/,""))+"</code></pre>"; }
+    else out+=escHtml(p).replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>"); });
+  return out;
+}
+function saveAi(){ try{ localStorage.setItem("pcp-ai",JSON.stringify(aiMsgs.slice(-40))); }catch(e){} }
+function renderAi(){
+  const box=$("aimsgs"); box.replaceChildren();
+  if(!aiMsgs.length){ box.append(el("div","empty",aiModels.length?"Ask me anything — homework help, game tips, code, ideas…":"")); }
+  for(const m of aiMsgs){ const d=el("div","msg "+(m.role==="user"?"user":"ai")); d.innerHTML=m.role==="user"?escHtml(m.content).replace(/\n/g,"<br>"):mdLite(m.content); box.append(d); }
+  box.scrollTop=box.scrollHeight;
+}
+async function loadModels(){
+  let d; try{ d=await api("/api/ai/models"); }catch(e){ return; }
+  aiModels=d.models; const sel=$("aimodel"); sel.replaceChildren();
+  d.models.forEach(m=>{ const o=document.createElement("option"); o.value=o.textContent=m; sel.append(o); });
+  let saved=null; try{ saved=localStorage.getItem("pcp-aimodel"); }catch(e){}
+  if(saved&&d.models.includes(saved)) sel.value=saved;
+  renderAi();
+  if(!d.ok){ $("aimsgs").replaceChildren(el("div","empty","Ollama isn't running on the PC. Install it from ollama.com, then open Command Prompt and run:  ollama pull llama3.2  — then come back here.")); }
+  else if(!d.models.length){ $("aimsgs").replaceChildren(el("div","empty","Ollama is running but has no models yet. On the PC, open Command Prompt and run:  ollama pull llama3.2")); }
+}
+$("aimodel").onchange=()=>{ try{ localStorage.setItem("pcp-aimodel",$("aimodel").value); }catch(e){} };
+$("ainew").onclick=()=>{ if(aiAbort) aiAbort.abort(); aiMsgs=[]; saveAi(); renderAi(); };
+$("aisettings").onclick=async()=>{ const cur=(await api("/api/ai/models")).url; const v=prompt("Ollama address (on the PC it's http://localhost:11434):",cur); if(!v) return;
+  const r=await api("/api/ai/settings",{url:v.trim()}); toast(r.ok?"Saved":(r.message||"Couldn't save")); loadModels(); };
+async function aiSend(){
+  if(aiAbort){ aiAbort.abort(); return; }
+  const text=$("aitext").value.trim(), model=$("aimodel").value; if(!text) return; if(!model) return toast("No AI model available yet");
+  aiMsgs.push({role:"user",content:text}); $("aitext").value=""; const reply={role:"assistant",content:""}; aiMsgs.push(reply); renderAi();
+  const bubble=$("aimsgs").lastChild; bubble.classList.add("typing");
+  aiAbort=new AbortController(); $("aisend").textContent="Stop"; const t0=performance.now(); let tokens=0;
+  try{
+    const r=await fetch("/api/ai/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model,messages:aiMsgs.slice(0,-1)}),signal:aiAbort.signal});
+    if(!r.ok){ const j=await r.json().catch(()=>({})); throw new Error(j.error||"Ollama error"); }
+    const rd=r.body.getReader(), dec=new TextDecoder(); let buf="";
+    for(;;){ const {done,value}=await rd.read(); if(done) break; buf+=dec.decode(value,{stream:true}); let nl;
+      while((nl=buf.indexOf("\n"))>=0){ const line=buf.slice(0,nl); buf=buf.slice(nl+1); if(!line.trim()) continue;
+        try{ const j=JSON.parse(line); if(j.error) throw new Error(j.error); if(j.message){ reply.content+=j.message.content||""; tokens++; } if(j.eval_count) tokens=j.eval_count; }catch(e){ if(e.message&&!e.message.startsWith("Unexpected")) throw e; }
+        bubble.innerHTML=mdLite(reply.content); $("aimsgs").scrollTop=$("aimsgs").scrollHeight; } }
+  }catch(e){ if(e.name!=="AbortError"){ reply.content+=(reply.content?"\n\n":"")+"⚠️ "+e.message; bubble.innerHTML=mdLite(reply.content); } }
+  bubble.classList.remove("typing");
+  const secs=(performance.now()-t0)/1000; const meta=el("div","meta",`${model} · ${secs.toFixed(1)}s`); bubble.append(meta);
+  aiAbort=null; $("aisend").textContent="Send"; saveAi();
+}
+$("aisend").onclick=aiSend;
+$("aitext").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); aiSend(); } });
+
+/* ================= v8 ================= */
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function fmtBytes(b){ if(b==null) return ""; const u=["B","KB","MB","GB","TB"]; let i=0; while(b>=1024&&i<4){ b/=1024; i++; } return (i?b.toFixed(b<10?1:0):b)+" "+u[i]; }
+function fmtAgo(t){ const d=new Date(t), s=(Date.now()-d)/1000; if(isNaN(s)) return "";
+  if(s<3600) return Math.max(1,Math.round(s/60))+" min ago"; if(s<86400) return Math.round(s/3600)+" h ago"; if(s<86400*7){ const d=Math.round(s/86400); return d+(d===1?" day ago":" days ago"); }
+  return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:d.getFullYear()!==new Date().getFullYear()?"numeric":undefined}); }
+function segOn(seg,b){ seg.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); }
+
+/* ---------- WINDOWS + PROCESSES ---------- */
+let wmView="win", procSort="cpu", procData=null;
+$("wmseg").querySelectorAll("button").forEach(b=>b.onclick=()=>{ wmView=b.dataset.v; segOn($("wmseg"),b);
+  const pv=wmView==="proc"; $("wmlist").style.display=pv?"none":""; $("proclist").style.display=pv?"":"none"; $("procsum").style.display=pv?"":"none";
+  $("procsearch").style.display=pv?"":"none"; $("procsort").style.display=pv?"":"none";
+  $("wmh").innerHTML=pv?'Running <span class="grad">processes</span>':'Open <span class="grad">windows</span>'; loadWM(); });
+$("procsort").querySelectorAll("button").forEach(b=>b.onclick=()=>{ procSort=b.dataset.s; segOn($("procsort"),b); renderProcs(); });
+$("procsearch").oninput=()=>renderProcs();
+$("wmrefresh").onclick=()=>loadWM();
+function loadWM(){ return wmView==="proc"?loadProcs():loadWins(); }
+setInterval(()=>{ if(page==="wm") loadWM(); },3000);
+async function loadWins(){
+  let d; try{ d=await api("/api/wm"); }catch(e){ return; }
+  const list=$("wmlist"); list.replaceChildren();
+  if(!d.windows.length){ list.append(el("div","empty","No open windows.")); return; }
+  for(const w of d.windows){
+    const card=el("div","win"+(w.fg?" fg":"")+(w.min?" minned":"")), mid=el("div","mid");
+    const t=el("div","t",w.title);
+    const p=el("div","p",w.process); if(w.fg) p.append(el("span","badge hot","active")); if(w.min) p.append(el("span","badge","minimized")); else if(w.max) p.append(el("span","badge","maximized"));
+    if(d.monitors>1) p.append(el("span","badge","screen "+(w.mon+1)));
+    mid.append(t,p);
+    const acts=el("div","acts");
+    const act=async(action,to)=>{ try{ const r=await api("/api/wm/action",{hwnd:w.hwnd,action,to}); if(!r.ok) toast(r.message||"Couldn't do that"); }catch(e){ toast("PC not reachable"); } setTimeout(loadWins,350); };
+    const b=(txt,cls,fn,title)=>{ const x=el("button","btn "+(cls||""),txt); if(title) x.title=title; x.onclick=fn; acts.append(x); return x; };
+    b("Focus","primary",()=>act("focus"));
+    b("—","ic",()=>act("min"),"Minimize");
+    b(w.max?"❐":"☐","ic",()=>act(w.max?"restore":"max"),w.max?"Restore":"Maximize");
+    if(d.monitors>1) for(let i=0;i<d.monitors;i++) if(i!==w.mon) b("→ "+(i+1),"",()=>act("monitor",i),"Move to screen "+(i+1));
+    b("Close","",async()=>{ const r=await api("/api/window/close",{hwnd:w.hwnd,pid:w.pid,force:false}); toast(r.message||"Done"); setTimeout(loadWins,1200); });
+    card.append(iconEl(w.icon,w.process), mid, acts); list.append(card);
+  }
+}
+async function loadProcs(){ try{ procData=await api("/api/procs"); }catch(e){ return; } renderProcs(); }
+function renderProcs(){
+  if(!procData) return;
+  $("procsum").innerHTML=`<span>CPU <b>${Math.round(procData.cpu)}%</b></span><span>RAM <b>${Math.round(procData.ram_pct)}%</b></span><span>${procData.procs.length} programs</span>`;
+  const q=$("procsearch").value.trim().toLowerCase();
+  let ps=procData.procs.filter(p=>!q||p.name.toLowerCase().includes(q));
+  ps.sort(procSort==="cpu"?(a,b)=>b.cpu-a.cpu||b.mem_mb-a.mem_mb:procSort==="mem"?(a,b)=>b.mem_mb-a.mem_mb:(a,b)=>a.label.localeCompare(b.label));
+  const list=$("proclist"); list.replaceChildren();
+  const maxMem=Math.max(1,...ps.map(p=>p.mem_mb));
+  for(const p of ps.slice(0,120)){
+    const r=el("div","prc"), nm=el("div","nm",p.label); if(p.count>1) nm.append(el("small","","×"+p.count));
+    if(p.self) nm.append(el("span","badge","this panel"));
+    const cpu=el("div","cpu",p.cpu.toFixed(1)+"%"); cpu.style.color=p.cpu>50?"var(--red)":p.cpu>15?"var(--amber)":"";
+    const mem=el("div","mem",p.mem_mb>=1024?(p.mem_mb/1024).toFixed(1)+" GB":p.mem_mb+" MB"), bar=el("div","bar"), fill=el("div"); fill.style.width=(p.mem_mb/maxMem*100)+"%"; bar.append(fill); mem.append(bar);
+    const end=el("button","btn danger","End task");
+    if(p.protected||p.self) end.style.visibility="hidden";
+    end.onclick=async()=>{ if(!(await confirmBox("End "+p.label+"?",(p.count>1?`All ${p.count} of its processes will be closed. `:"")+"Anything unsaved in it will be lost.","End task"))) return;
+      const res=await api("/api/procs/kill",{name:p.name}); toast(res.message||"Done"); setTimeout(loadProcs,800); };
+    r.append(iconEl(p.icon,p.label),nm,cpu,mem,end); list.append(r);
+  }
+  if(!ps.length) list.append(el("div","empty","Nothing matches."));
+}
+
+/* ---------- FILES ---------- */
+let fsPath="", fsHidden=false, fsRoots=null;
+const FS_ICON=[[/\.(png|jpe?g|gif|webp|bmp|heic|svg)$/,"🖼️"],[/\.(mp4|mkv|webm|mov|avi)$/,"🎬"],[/\.(mp3|wav|m4a|ogg|flac|wma)$/,"🎵"],[/\.(zip|rar|7z|tar|gz)$/,"🗜️"],
+  [/\.pdf$/,"📕"],[/\.(docx?|odt|rtf)$/,"📝"],[/\.(xlsx?|csv)$/,"📊"],[/\.(pptx?)$/,"📽️"],[/\.(exe|msi|bat|lnk)$/,"⚙️"],[/\.(py|java|js|html|css|json|c|cpp|cs|lua|md|txt|log|ini)$/,"📄"],[/\.(jar)$/,"☕"]];
+const fsIcon=n=>{ for(const [r,e] of FS_ICON) if(r.test(n.toLowerCase())) return e; return "📄"; };
+const PREVIEW=/\.(png|jpe?g|gif|webp|bmp|mp4|webm|mp3|wav|m4a|ogg|pdf|txt|log|json|md|csv|py|java|ini)$/i;
+const fsJoin=(a,b)=>a.replace(/[\\\/]+$/,"")+(a.includes("/")&&!a.includes("\\")?"/":"\\")+b;
+$("fsup").onclick=()=>{ if(fsParent!=null&&fsParent!=="") openDir(fsParent); else { fsPath=""; renderFsHome(); } };
+$("fsrefresh").onclick=()=>fsPath?openDir(fsPath):loadFS(true);
+$("fshidden").onclick=()=>{ fsHidden=!fsHidden; $("fshidden").textContent=fsHidden?"Hide hidden":"Show hidden"; if(fsPath) openDir(fsPath); };
+let fsParent=null;
+async function loadFS(force){
+  if(!fsRoots||force){ try{ fsRoots=await api("/api/fs/roots"); }catch(e){ return; } }
+  renderFsSide(); if(!fsPath) renderFsHome();
+}
+function renderFsSide(){
+  const side=$("fsside"); side.replaceChildren();
+  const EM={Desktop:"🖥️",Downloads:"⬇️",Documents:"📄",Pictures:"🖼️",Videos:"🎬",Music:"🎵","Share folder":"📤",Home:"🏠"};
+  for(const pl of fsRoots.places){ const b=el("button","fsplace"+(fsPath===pl.path?" on":"")); b.append(el("span","e",EM[pl.name]||"📁"),el("div","",pl.name)); b.onclick=()=>openDir(pl.path); side.append(b); }
+  for(const d of fsRoots.drives){ const b=el("button","fsplace"+(fsPath===d.path?" on":"")), mid=el("div");
+    mid.append(el("div","",(d.label||"Local Disk")+" ("+d.path.replace(/\\$/,"")+")"), el("div","sub",fmtBytes(d.free)+" free of "+fmtBytes(d.total)));
+    const bar=el("div","bar"), f=el("div"); f.style.width=d.used_pct+"%"; if(d.used_pct>90) f.style.background="var(--red)"; bar.append(f); mid.append(bar);
+    b.append(el("span","e","💽"),mid); b.onclick=()=>openDir(d.path); side.append(b); }
+}
+function renderFsHome(){ $("fspath").textContent="This PC"; fsParent=null; $("fslist").replaceChildren(el("div","empty","Pick a drive or a folder on the left.")); renderFsSide(); }
+async function openDir(path){
+  let d; try{ d=await api("/api/fs/list?path="+encodeURIComponent(path)+(fsHidden?"&hidden=1":"")); }catch(e){ return toast("PC not reachable"); }
+  if(d.error) return toast(d.error);
+  fsPath=d.path; fsParent=d.parent; $("fspath").textContent="\u200E"+d.path+"\u200E"; renderFsSide();
+  const list=$("fslist"); list.replaceChildren(); list.scrollTop=0;
+  if(!d.entries.length) list.append(el("div","empty","This folder is empty"+(d.hidden_count?` (${d.hidden_count} hidden items)`:"")+"."));
+  for(const e of d.entries){
+    const full=fsJoin(d.path,e.name), row=el("div","fsrow");
+    const meta=e.dir?"":fmtBytes(e.size)+" · "+new Date(e.mtime*1000).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"2-digit"});
+    row.append(el("span","e",e.dir?"📁":fsIcon(e.name)), el("div","n",e.name), el("div","m",meta));
+    if(e.dir){ row.onclick=()=>openDir(full); }
+    else {
+      const acts=el("div","fsacts");
+      const mk=(t,cls,fn)=>{ const b=el("button","btn "+cls,t); b.onclick=ev=>{ ev.stopPropagation(); fn(); }; acts.append(b); };
+      if(PREVIEW.test(e.name)) mk("Preview","",()=>preview(full,e.name));
+      mk("Open on PC","",async()=>{ const r=await api("/api/fs/open",{path:full}); toast(r.ok?"Opened on the PC":(r.message||"Couldn't open it")); });
+      mk("Show in folder","",()=>api("/api/fs/reveal",{path:full}).then(()=>toast("Opened in File Explorer on the PC")));
+      mk("Download","primary",()=>{ const a=document.createElement("a"); a.href="/api/fs/get?path="+encodeURIComponent(full); a.download=e.name; document.body.append(a); a.click(); a.remove(); toast("Downloading "+e.name+"…"); });
+      row.append(acts);
+      row.onclick=()=>{ const open=row.classList.contains("open"); list.querySelectorAll(".fsrow.open").forEach(x=>x.classList.remove("open")); if(!open) row.classList.add("open"); };
+    }
+    list.append(row);
+  }
+  if(d.capped) list.append(el("div","hintline","Showing the first 3000 items."));
+}
+function preview(path,name){
+  const url="/api/fs/get?inline=1&path="+encodeURIComponent(path);
+  if(/\.(png|jpe?g|gif|webp|bmp)$/i.test(name)){ $("viewimg").src=url; $("viewer").classList.add("show"); }
+  else window.open(url,"_blank");
+}
+
+/* ---------- WEBCAM ---------- */
+let camOn=false, camIdx=0, camInfoT=null;
+try{ camIdx=+(localStorage.getItem("pcp-cam")||0); }catch(e){}
+function camMsg(html){ $("camwrap").classList.remove("live"); $("cammsg").innerHTML=html; }
+async function camInfo(){ try{ return await api("/api/cam/info"); }catch(e){ return null; } }
+async function setCam(on){
+  if(on===camOn) return; camOn=on;
+  const img=$("camimg");
+  if(!on){ img.onload=img.onerror=null; img.removeAttribute("src"); $("camwrap").classList.remove("live"); clearInterval(camInfoT); return; }
+  camMsg("Starting the camera…");
+  const info=await camInfo(); if(!camOn) return;
+  if(!info) return camMsg("PC not reachable.");
+  const sel=$("camsel"); sel.replaceChildren();
+  (info.cameras.length?info.cameras:["Camera 1"]).forEach((n,i)=>{ const o=document.createElement("option"); o.value=i; o.textContent=n; sel.append(o); });
+  sel.style.display=info.cameras.length>1?"":"none"; if(camIdx>=sel.options.length) camIdx=0; sel.value=camIdx;
+  if(!info.backend){
+    if(info.setup.running) return camSetupWait(info.setup.message);
+    camMsg(`Camera support isn't installed yet.<br><br><button class="btn primary" id="camsetup">Set up camera</button><br><br><span style="font-size:1.6vh">${esc(info.setup.message||"This downloads a free add-on (OpenCV, about 40 MB) on the PC. Only needed once.")}</span>`);
+    $("camsetup").onclick=async()=>{ await api("/api/cam/setup",{}); camSetupWait("Downloading camera support (about 40 MB)…"); };
+    return;
+  }
+  startCamStream();
+}
+function camSetupWait(msg){
+  camMsg(esc(msg)+"<br><br>This takes a minute.");
+  clearInterval(camInfoT);
+  camInfoT=setInterval(async()=>{ const i=await camInfo(); if(!i||!camOn) return; if(!i.setup.running){ clearInterval(camInfoT);
+    if(i.backend){ toast("Camera ready"); startCamStream(); } else camMsg(esc(i.setup.message||"Setup failed")); } },2500);
+}
+function startCamStream(){
+  const img=$("camimg");
+  img.onload=()=>$("camwrap").classList.add("live");
+  img.onerror=async()=>{ if(!camOn) return; const i=await camInfo(); camMsg(esc((i&&i.error)||"The camera isn't sending a picture. Is another app (Discord, Zoom…) using it?")+'<br><br><button class="btn" id="camretry">Try again</button>');
+    $("camretry").onclick=()=>{ camMsg("Starting the camera…"); startCamStream(); }; };
+  img.src="/api/cam.mjpg?i="+camIdx+"&t="+Date.now();
+}
+$("camsel").onchange=()=>{ camIdx=+$("camsel").value; try{ localStorage.setItem("pcp-cam",camIdx); }catch(e){} if(camOn){ camMsg("Switching camera…"); startCamStream(); } };
+$("camsnap").onclick=async()=>{
+  toast("Taking a picture…");
+  try{ const r=await fetch("/api/cam.jpg?i="+camIdx+"&t="+Date.now()); if(!r.ok) throw 0; const b=await r.blob();
+    const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="Webcam "+new Date().toISOString().slice(0,19).replace(/[T:]/g,"-")+".jpg"; document.body.append(a); a.click(); a.remove();
+    toast("Saved to your tablet"); }catch(e){ toast("Couldn't get a picture"); }
+};
+$("camfull").onclick=()=>{ const w=$("camwrap"); if(w.requestFullscreen) w.requestFullscreen().catch(()=>{}); };
+
+/* ---------- NEWS ---------- */
+let newsData=null, newsSrc="all";
+(function(){ const box=$("newsfilters"); [["all","All"],["fortnite","Fortnite"],["minecraft","Minecraft"],["steam","Your Steam games"]].forEach(([k,n])=>{
+  const b=el("button","chip"+(k===newsSrc?" on":""),n); b.onclick=()=>{ newsSrc=k; box.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b)); renderNews(); }; box.append(b); }); })();
+async function loadNews(force){
+  if(newsData&&!force){ renderNews(); return; }
+  if(!newsData) $("newsgrid").replaceChildren(el("div","empty","Loading the latest news…"));
+  try{ newsData=await api("/api/news"+(force?"?force=1":"")); }catch(e){ $("newsgrid").replaceChildren(el("div","empty","Couldn't load news — is the PC online?")); return; }
+  renderNews();
+}
+$("newsrefresh").onclick=()=>{ toast("Refreshing…"); loadNews(true); };
+function renderNews(){
+  const g=$("newsgrid"); g.replaceChildren();
+  const items=newsData.items.filter(i=>newsSrc==="all"||i.src===newsSrc);
+  if(!items.length){ g.append(el("div","empty",newsSrc==="steam"?"No news for the Steam games you played recently.":"No news right now.")); return; }
+  for(const n of items.slice(0,90)){
+    const c=el("button","news"), img=el("div","img"); if(n.image) img.style.backgroundImage=`url("${n.image.replace(/"/g,"%22")}")`; else img.style.display="none";
+    const bd=el("div","bd"); bd.append(el("div","tg "+n.src,n.game+(n.tag?" · "+n.tag:"")), el("div","t",n.title));
+    if(n.text) bd.append(el("div","x",n.text));
+    bd.append(el("div","d",(n.date?fmtAgo(n.date):"")+"  ·  tap to open on the PC"));
+    c.append(img,bd);
+    c.onclick=async()=>{ if(!n.url) return; const r=await api("/api/open-url",{url:n.url}); toast(r.ok?"Opened on the PC":"Couldn't open it"); };
+    g.append(c);
+  }
+  if(newsData.errors&&newsData.errors.length) g.append(el("div","hintline","Couldn't load: "+newsData.errors.join(", ")));
+}
+
+/* ---------- FORTNITE STATS ---------- */
+let fnView="shop", fnWin="lifetime", fnStats={};
+$("fnseg").querySelectorAll("button").forEach(b=>b.onclick=()=>{ fnView=b.dataset.v; segOn($("fnseg"),b); $("p-fn").classList.toggle("stats",fnView==="stats");
+  $("fnh").innerHTML=fnView==="stats"?'My <span class="grad">stats</span>':'Item <span class="grad">shop</span>'; if(fnView==="stats") loadFnStats(); });
+const _fnRefresh=$("fnrefresh").onclick;
+$("fnrefresh").onclick=(e)=>{ if(fnView==="stats"){ fnStats={}; loadFnStats(); } else if(_fnRefresh) _fnRefresh(e); };
+async function loadFnStats(){
+  const box=$("fnstats");
+  if(!fnStats[fnWin]){ box.replaceChildren(el("div","empty","Loading your stats…"));
+    try{ fnStats[fnWin]=await api("/api/fortnite/stats?w="+fnWin); }catch(e){ box.replaceChildren(el("div","empty","PC not reachable")); return; } }
+  renderFnStats(fnStats[fnWin]);
+}
+function renderFnStats(d){
+  const box=$("fnstats"); box.replaceChildren();
+  if(d.setup||d.error){
+    const c=el("div","card"); c.append(el("div","label","Fortnite stats"));
+    c.append(el("div","empty",d.setup?"Add your Epic name and a free API key in Settings (⚙ at the bottom of the menu).":d.error));
+    const b=el("button","btn primary","Open Settings"); b.onclick=()=>$("gearbtn").click(); c.append(b); box.append(c); return;
+  }
+  const fmt=(v,dec=0)=>v==null?"--":Number(v).toLocaleString("en-US",{maximumFractionDigits:dec,minimumFractionDigits:dec});
+  const hero=el("div","fnhero"); hero.append(el("div","who",d.name));
+  const ws=el("div","seg small"); [["lifetime","All time"],["season","This season"]].forEach(([k,n])=>{ const b=el("button",k===fnWin?"on":"",n); b.onclick=()=>{ fnWin=k; loadFnStats(); }; ws.append(b); });
+  hero.append(ws);
+  if(d.level!=null){ const lv=el("div","fnlvl"); lv.append(el("b","","Level "+d.level)); const bar=el("div","bar"), f=el("div"); f.style.width=(d.progress||0)+"%"; bar.append(f); lv.append(bar,el("span","",(d.progress||0)+"%")); hero.append(lv); }
+  box.append(hero);
+  const o=d.modes.overall||{};
+  const grid=el("div","statgrid");
+  const st=(v,k,big)=>{ const s=el("div","stat"+(big?" big":"")); s.append(el("div","v",v),el("div","k",k)); grid.append(s); };
+  st(fmt(o.wins),"Wins",true); st(fmt(o.winRate,1)+"%","Win rate"); st(fmt(o.kd,2),"K/D",true); st(fmt(o.kills),"Kills");
+  st(fmt(o.matches),"Matches"); st(fmt(o.killsPerMatch,2),"Kills / match"); st(fmt(o.top10),"Top 10"); st(o.minutesPlayed!=null?fmt(o.minutesPlayed/60)+" h":"--","Time played");
+  box.append(grid);
+  const MODES=[["solo","Solo"],["duo","Duos"],["trio","Trios"],["squad","Squads"],["ltm","Other modes"]];
+  const rows=MODES.filter(([k])=>d.modes[k]);
+  if(rows.length){
+    const card=el("div","card"), t=el("table","modetbl");
+    t.innerHTML="<tr><th>Mode</th><th>Matches</th><th>Wins</th><th>Win %</th><th>Kills</th><th>K/D</th></tr>"+
+      rows.map(([k,n])=>{ const m=d.modes[k]; return `<tr><td>${n}</td><td>${fmt(m.matches)}</td><td>${fmt(m.wins)}</td><td>${fmt(m.winRate,1)}%</td><td>${fmt(m.kills)}</td><td>${fmt(m.kd,2)}</td></tr>`; }).join("");
+    card.append(el("div","label","By mode"),t); box.append(card);
+  }
+  const INP={keyboardMouse:"Keyboard & mouse",gamepad:"Controller",touch:"Touch"};
+  const ins=Object.entries(d.inputs||{});
+  if(ins.length>1){ const card=el("div","card"), t=el("table","modetbl");
+    t.innerHTML="<tr><th>Input</th><th>Matches</th><th>Wins</th><th>Win %</th><th>K/D</th></tr>"+ins.map(([k,m])=>`<tr><td>${INP[k]||k}</td><td>${fmt(m.matches)}</td><td>${fmt(m.wins)}</td><td>${fmt(m.winRate,1)}%</td><td>${fmt(m.kd,2)}</td></tr>`).join("");
+    card.append(el("div","label","By input"),t); box.append(card); }
+}
+$("fnsave").onclick=async()=>{ const body={name:$("fnname").value.trim(),platform:$("fnplat").value}; if($("fnkey").value.trim()) body.key=$("fnkey").value.trim();
+  const r=await api("/api/fortnite/settings",body); $("fnkey").value=""; fnStats={}; toast(r.ok?"Saved":"Couldn't save"); loadSettings(); };
+const _renderSettings=renderSettings; renderSettings=function(){ _renderSettings(); $("fnname").value=settings.fn_name||""; $("fnplat").value=settings.fn_platform||"epic";
+  $("fnkey").placeholder=settings.fn_key_set?"API key saved ✓ (paste a new one to change)":"API key"; };
+
+/* ---------- WEBSITES ---------- */
+let sites=[];
+async function loadSites(){ try{ sites=await api("/api/websites"); }catch(e){ return; } renderSites(); }
+function siteHost(u){ try{ return new URL(u).hostname; }catch(e){ return ""; } }
+function renderSites(){
+  const g=$("sitegrid"); g.replaceChildren();
+  sites.forEach((s,i)=>{
+    const c=el("div","site"), fav=el("div","fav"), img=new Image(); img.alt="";
+    img.src="https://www.google.com/s2/favicons?sz=128&domain="+encodeURIComponent(siteHost(s.url));
+    img.onerror=()=>fav.replaceChildren(letterTile(s.name)); fav.append(img);
+    const x=el("button","x","✕"); x.onclick=async ev=>{ ev.stopPropagation(); sites.splice(i,1); await api("/api/websites",{items:sites}); renderSites(); };
+    c.append(fav,el("div","nm",s.name),x);
+    c.onclick=async()=>{ if($("p-apps").classList.contains("editing")) return; c.classList.remove("launching"); void c.offsetWidth; c.classList.add("launching");
+      const r=await api("/api/open-url",{url:s.url}); toast(r.ok?"Opened "+s.name+" on the PC":"Couldn't open it"); };
+    g.append(c);
+  });
+  const add=el("button","site add"); add.append(el("div","fav","＋"),el("div","nm","Add website"));
+  add.onclick=async()=>{ const url=prompt("Website address (for example youtube.com):"); if(!url) return;
+    const host=siteHost(/^https?:/i.test(url)?url:"https://"+url.trim()); const def=host.replace(/^www\./,"").split(".")[0];
+    const name=prompt("Name for the button:",def?def[0].toUpperCase()+def.slice(1):""); if(!name) return;
+    const r=await api("/api/websites",{items:[...sites,{name,url:url.trim()}]}); if(r.ok){ sites=r.items; renderSites(); if(sites.length&&sites.at(-1).name!==name.trim().slice(0,40)) toast("That address didn't look right"); } };
+  g.append(add);
+}
+$("appseg").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ $("sitegrid").style.display=b.dataset.src==="sites"?"grid":"none";
+  if(b.dataset.src==="sites"){ $("editbtn").style.display=""; loadSites(); } }));
+
+/* ---------- MIC + AUDIO DEVICES ---------- */
+let micMuted=null;
+function renderMic(m){
+  if(!m){ return; }
+  micMuted=m.muted; const b=$("micbtn"); b.classList.toggle("muted",!!m.muted);
+  $("mictxt").textContent=!m.has?"No microphone found":m.muted?"Mic is MUTED":"Mic is on";
+  $("micsub").textContent=!m.has?"Plug one in on the PC":m.muted?"Tap to unmute":"Tap to mute every microphone";
+}
+$("micbtn").onclick=async()=>{ const want=!micMuted; renderMic({has:true,muted:want});
+  try{ const r=await api("/api/mic",{muted:want}); if(!r.ok) toast("Couldn't change the mic"); renderMic(r.mic); }catch(e){ toast("PC not reachable"); } };
+setInterval(async()=>{ if(page!=="ctrl") return; try{ const s=await (await fetch("/api/state",{cache:"no-store"})).json(); renderMic(s.mic); }catch(e){} },2000);
+async function loadAudioDevs(){
+  let d; try{ d=await api("/api/audio/devices"); }catch(e){ return; }
+  const outs=$("outdevs"), ins=$("indevs");
+  if(d.unavailable){ outs.replaceChildren(el("div","hintline wrap","Device switching needs pycaw — run:  py -m pip install -U pycaw comtypes")); ins.replaceChildren(); $("micbtn").style.display="none"; return; }
+  $("micbtn").style.display=""; renderMic({has:d.has_mic,muted:d.mic_muted});
+  const draw=(box,list,emoji)=>{ box.replaceChildren();
+    if(!list.length){ box.append(el("div","hintline","None found")); return; }
+    for(const dv of list){ const b=el("button","dev"+(dv.default?" on":"")); b.append(el("span","e",emoji(dv.name)),el("span","",dv.name)); if(dv.default) b.append(el("b","","IN USE"));
+      b.onclick=async()=>{ if(dv.default) return; const r=await api("/api/audio/default",{id:dv.id}); toast(r.ok?"Switched to "+dv.name:"Windows didn't allow that"); loadAudioDevs(); };
+      box.append(b); } };
+  const outEmoji=n=>/head|earphone|airpods|buds|arctis|hyperx|cloud|kraken/i.test(n)?"🎧":/tv|hdmi|display|monitor|nvidia|lg|samsung/i.test(n)?"📺":"🔊";
+  draw(outs,d.outputs,outEmoji); draw(ins,d.inputs,()=>"🎙️");
+}
+
+/* ---------- RESOLUTION / REFRESH + WALLPAPER ---------- */
+let modeT=null;
+async function loadModes(){
+  let d; try{ d=await api("/api/display/modes"); }catch(e){ return; }
+  const box=$("modebox"); box.replaceChildren();
+  for(const s of d.screens){
+    const row=el("div","moderow"); row.append(el("div","nm",s.name+(s.primary?" ★":"")+` — now ${s.w}×${s.h} @ ${s.hz} Hz`));
+    const rs=el("select","selbox"), hs=el("select","selbox");
+    s.modes.forEach((m,i)=>{ const o=document.createElement("option"); o.value=i; o.textContent=`${m.w} × ${m.h}`; if(m.w===s.w&&m.h===s.h) o.selected=true; rs.append(o); });
+    const fillHz=()=>{ const m=s.modes[+rs.value]; hs.replaceChildren(); (m?m.hz:[]).forEach(h=>{ const o=document.createElement("option"); o.value=h; o.textContent=h+" Hz"; if(h===s.hz) o.selected=true; hs.append(o); }); };
+    rs.onchange=fillHz; fillHz();
+    const ap=el("button","btn primary","Apply");
+    ap.onclick=async()=>{ const m=s.modes[+rs.value]; if(!m) return; if(m.w===s.w&&m.h===s.h&&+hs.value===s.hz) return toast("That's already the setting");
+      const r=await api("/api/display/mode",{i:s.i,w:m.w,h:m.h,hz:+hs.value}); toast(r.message||"Done"); if(r.ok) modePending(15); };
+    row.append(rs,hs,ap); box.append(row);
+  }
+  if(!d.screens.length) box.append(el("div","hintline","Not available on this PC."));
+  if(d.pending) modePending(d.pending);
+}
+function modePending(sec){
+  clearInterval(modeT); $("modepend").classList.add("show"); let left=sec;
+  const upd=()=>{ $("modetxt").textContent=`Keep these settings? Changing back in ${left}s`; if(left--<=0){ clearInterval(modeT); $("modepend").classList.remove("show"); loadModes(); } };
+  upd(); modeT=setInterval(upd,1000);
+}
+$("modekeep").onclick=async()=>{ clearInterval(modeT); $("modepend").classList.remove("show"); await api("/api/display/keep",{}); toast("Kept"); loadModes(); };
+$("moderevert").onclick=async()=>{ clearInterval(modeT); $("modepend").classList.remove("show"); await api("/api/display/revert",{}); toast("Changed back"); setTimeout(loadModes,800); };
+async function loadWalls(){
+  let d; try{ d=await api("/api/wallpapers"); }catch(e){ return; }
+  const row=$("wallrow"); row.replaceChildren();
+  const add=el("button","wall add","＋"); add.title="Pick a photo from the tablet"; add.onclick=()=>$("wallinput").click(); row.append(add);
+  for(const w of d.items){ const b=el("button","wall"+(w.current?" on":"")); b.style.backgroundImage=`url("/api/wallpaper/img?name=${encodeURIComponent(w.name)}")`;
+    b.onclick=async()=>{ const r=await api("/api/wallpaper/set",{name:w.name}); toast(r.ok?"Wallpaper changed":"Couldn't set it"); loadWalls(); }; row.append(b); }
+  if(!d.items.length) row.append(el("div","hintline","Tap ＋ to send a photo from the tablet and make it the PC wallpaper."));
+}
+$("wallinput").onchange=()=>{ const f=$("wallinput").files[0]; if(!f) return; toast("Sending "+f.name+"…");
+  const x=new XMLHttpRequest(); x.open("POST","/api/wallpaper/upload?name="+encodeURIComponent(f.name));
+  x.onload=()=>{ let r={}; try{ r=JSON.parse(x.responseText); }catch(e){} toast(r.applied?"Wallpaper changed":(r.message||"Couldn't set it")); $("wallinput").value=""; loadWalls(); };
+  x.onerror=()=>toast("Upload failed"); x.send(f); };
+
+/* ---------- SPEED TEST ---------- */
+let stT=null;
+function stVal(id,v){ $(id).querySelector(".v").firstChild.textContent=v==null?"--":v; }
+function renderSpeed(d){
+  stVal("stping",d.ping); stVal("stdown",d.phase==="down"&&d.running?(d.live??"…"):d.down); stVal("stup",d.phase==="up"&&d.running?(d.live??"…"):d.up);
+  ["stping","stdown","stup"].forEach(id=>$(id).classList.toggle("act",d.running&&{stping:"ping",stdown:"down",stup:"up"}[id]===d.phase));
+  $("stbtn").disabled=d.running; $("stbtn").textContent=d.running?({ping:"PING",down:"DOWN",up:"UP"}[d.phase]||"…"):(d.down!=null?"AGAIN":"GO");
+  const ph={ping:0,down:1,up:2}[d.phase]; $("stprog").firstElementChild.style.width=d.running?(((ph??0)+(d.progress||0))/3*100)+"%":(d.down!=null?"100%":"0");
+  if(d.error) toast(d.error);
+  const h=$("sthist"); h.replaceChildren();
+  (d.history||[]).slice(0,6).forEach(x=>{ const s=el("span"); s.innerHTML=`${new Date(x.at*1000).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}: <b>↓${x.down}</b> <b>↑${x.up}</b> Mbps · ${x.ping} ms`; h.append(s); });
+}
+async function loadSpeed(){ let d; try{ d=await api("/api/speedtest"); }catch(e){ return; } renderSpeed(d); if(d.running) watchSpeed(); }
+function watchSpeed(){ clearInterval(stT); stT=setInterval(async()=>{ let d; try{ d=await api("/api/speedtest"); }catch(e){ return; } renderSpeed(d); if(!d.running) clearInterval(stT); },400); }
+$("stbtn").onclick=async()=>{ const r=await api("/api/speedtest/start",{}); if(!r.ok) toast("A test is already running"); watchSpeed(); };
+
+/* ---------- v8 HOME: chips, quick actions, peeks, shortcuts ---------- */
+const goTab=name=>{ const t=document.querySelector(`.tab[data-page="${name}"]`); if(t) t.click(); };
+(function(){ const box=$("shortcuts");
+  ["wm","files","cam","news","fn","ai","deck","sounds","live","pad","notes","timer"].forEach(k=>{ const src=document.querySelector(`.tab[data-page="${k}"]`); if(!src) return;
+    const b=el("button","sc"); const svg=src.querySelector("svg").cloneNode(true); b.append(svg, el("span","",src.textContent.trim())); b.onclick=()=>goTab(k); box.append(b); }); })();
+let homeAlarms=[], homeAlarmT=0;
+async function homeAlarmsLoad(){ if(Date.now()-homeAlarmT<60000) return; homeAlarmT=Date.now(); try{ homeAlarms=(await api("/api/alarms")).alarms||[]; }catch(e){} }
+function nextAlarm(){
+  const now=new Date(); let best=null;
+  for(const a of homeAlarms){ if(!a.on) continue; const [h,m]=a.time.split(":").map(Number);
+    for(let d=0; d<8; d++){ const t=new Date(now); t.setDate(now.getDate()+d); t.setHours(h,m,0,0); if(t<=now) continue;
+      const wd=(t.getDay()+6)%7; if(a.days&&a.days.length&&!a.days.includes(wd)) continue; if(!best||t<best.t) best={t,a}; break; } }
+  return best;
+}
+let homeS={};
+function homeState(s){
+  homeS=s; homeAlarmsLoad();
+  const box=$("hchips"); box.replaceChildren();
+  const chip=(html,go,cls)=>{ const c=el("button","hchip"+(cls?" "+cls:"")); c.innerHTML=html; if(go) c.onclick=e=>{ e.stopPropagation(); goTab(go); }; box.append(c); };
+  const pl=s.play; if(pl) chip(pl.game?`🎮 <b>${esc(pl.game)}</b> ${fmtMin(pl.session_min)}`:`🎮 Played <b>${fmtMin(pl.today_min)}</b> today`,"play",pl.game?"hot":"");
+  if(s.net&&s.net.ping!=null) chip(`📶 <b>${Math.round(s.net.ping)}</b> ms`,"run",s.net.ping>100?"bad":"");
+  const t=(s.timers||[]).slice().sort((a,b)=>a.left-b.left)[0];
+  if(t) chip(`⏱ <b>${fmtClock(t.left)}</b> ${esc(t.label||"Timer")}`,"timer","hot");
+  else { const n=nextAlarm(); if(n) chip(`⏰ <b>${n.a.time}</b> ${esc(n.a.label||"Alarm")}`,"timer"); }
+  const v=s.discord; if(v&&v.channel) chip(`🔊 <b>${esc(v.channel.name)}</b> · ${(v.members||[]).length}`,"voice","hot");
+  if(s.mic&&s.mic.has) chip(s.mic.muted?"🎙️ <b>Mic muted</b>":"🎙️ Mic on","ctrl",s.mic.muted?"bad":"");
+  // quick action states
+  if(s.mic){ const q=$("qa-mic"); q.classList.toggle("bad",!!s.mic.muted); q.querySelector(".qs").textContent=!s.mic.has?"no mic":s.mic.muted?"MUTED":"on"; }
+}
+$("qa-mic").onclick=async()=>{ const want=!(homeS.mic&&homeS.mic.muted);
+  try{ const r=await api("/api/mic",{muted:want}); toast(r.ok?(want?"Mic muted":"Mic on"):"Couldn't change the mic"); if(r.mic){ homeS.mic=r.mic; homeState(homeS); renderMic&&renderMic(r.mic); } }catch(e){ toast("PC not reachable"); } };
+async function qaGameMode(){ try{ const d=await api("/api/gamemode"); const on=!!(d.gamemode&&d.gamemode.on); $("qa-gm").classList.toggle("on",on); $("qa-gm").querySelector(".qs").textContent=on?"ON":"off"; }catch(e){} }
+$("qa-gm").onclick=async()=>{ const on=!$("qa-gm").classList.contains("on"); $("qa-gm").querySelector(".qs").textContent="…";
+  try{ const r=await api("/api/gamemode",{on}); toast(on?"Game mode on — good luck!":"Game mode off"); renderGM&&renderGM(r.gamemode); }catch(e){ toast("Couldn't change game mode"); } qaGameMode(); };
+$("qa-shot").onclick=async()=>{ $("qa-shot").querySelector(".qs").textContent="capturing…";
+  try{ const r=await api("/api/screenshot",{}); if(r.ok){ const url="/api/screenshot.png?t="+Date.now(); $("viewimg").src=url; $("viewer").classList.add("show"); toast("Screenshot saved on the PC"); } else toast(r.message||"Screenshot failed"); }
+  catch(e){ toast("PC not reachable"); } $("qa-shot").querySelector(".qs").textContent="save on PC"; };
+$("qa-lock").onclick=async()=>{ try{ const r=await api("/api/power/lock",{}); toast(r.ok?"PC locked":"That didn't work"); }catch(e){ toast("PC not reachable"); } };
+let qaOuts=[];
+const shortDev=n=>(n||"").replace(/\s*\(.*$/,"").trim()||n;
+async function qaOutLoad(){ try{ const d=await api("/api/audio/devices"); if(d.unavailable){ $("qa-out").querySelector(".qs").textContent="n/a"; return; }
+  qaOuts=d.outputs||[]; const cur=qaOuts.find(o=>o.default); $("qa-out").querySelector(".qs").textContent=cur?shortDev(cur.name):"none";
+  $("qa-out").querySelector(".qi").textContent=cur&&/head|earphone|airpods|buds|arctis|hyperx|cloud|kraken/i.test(cur.name)?"🎧":"🔊"; }catch(e){} }
+$("qa-out").onclick=async()=>{ if(qaOuts.length<2) return toast(qaOuts.length?"Only one sound device found":"No sound devices found");
+  const i=qaOuts.findIndex(o=>o.default), nx=qaOuts[(i+1)%qaOuts.length];
+  const r=await api("/api/audio/default",{id:nx.id}); toast(r.ok?"Sound now plays on "+shortDev(nx.name):"Windows didn't allow that"); qaOutLoad(); };
+let qaSpeedT=null;
+$("qa-speed").onclick=async()=>{ const r=await api("/api/speedtest/start",{}); if(!r.ok) toast("A test is already running"); else toast("Speed test started (about 20 s)");
+  clearInterval(qaSpeedT); qaSpeedT=setInterval(async()=>{ let d; try{ d=await api("/api/speedtest"); }catch(e){ return; }
+    const qs=$("qa-speed").querySelector(".qs");
+    if(d.running){ qs.textContent=d.phase==="ping"?"ping…":(d.phase==="down"?"↓ ":"↑ ")+(d.live??"…")+" Mbps"; $("qa-speed").classList.add("on"); }
+    else { clearInterval(qaSpeedT); $("qa-speed").classList.remove("on"); qs.textContent=d.down!=null?`↓${Math.round(d.down)} ↑${Math.round(d.up)}`:"tap to run";
+      if(d.down!=null) toast(`Download ${d.down} Mbps · Upload ${d.up} Mbps · Ping ${d.ping} ms`); if(d.error) toast(d.error); } },500); };
+(async()=>{ try{ const d=await api("/api/speedtest"); const h=(d.history||[])[0]; if(h) $("qa-speed").querySelector(".qs").textContent=`↓${Math.round(h.down)} ↑${Math.round(h.up)}`; }catch(e){} })();
+// peeks
+function setPeek(i,title,img,sub){ const p=$("peeks").children[i]; p.querySelector(".pt").textContent=title; const im=p.querySelector(".pimg");
+  if(img){ im.style.backgroundImage=`url("${String(img).replace(/"/g,"%22")}")`; im.style.display=""; } else im.style.display="none";
+  if(sub) p.querySelector(".ptag").textContent=sub; }
+document.querySelectorAll(".peek").forEach(p=>p.onclick=()=>goTab(p.dataset.go));
+async function loadPeeks(){
+  api("/api/news").then(d=>{ newsData=newsData||d; const n=d.items[0]; if(n) setPeek(0,n.title,n.image,"📰 "+n.game+" news"); else setPeek(0,"No news right now"); }).catch(()=>setPeek(0,"Couldn't load news"));
+  api("/api/fortnite").then(d=>{ fnData=fnData||d; const items=(d.items||[]).filter(i=>i.kind!=="Jam Track");
+    const pick=items.filter(i=>/Outfit|Bundle/.test(i.kind)).sort((a,b)=>(b.price||0)-(a.price||0))[0]||items[0];
+    if(pick) setPeek(1,pick.name+" · "+pick.price+" V-Bucks",pick.img,"🛒 Fortnite shop today"); else setPeek(1,"Shop not available"); }).catch(()=>setPeek(1,"Couldn't load the shop"));
+  api("/api/deals?cc="+encodeURIComponent($("dealcc").value||"US")).then(d=>{ const g=(d.epic_now||[])[0];
+    if(g) setPeek(2,g.title+(g.until?" · until "+fmtDate(g.until):""),g.img,"🎁 Free on Epic now"); else setPeek(2,"No free Epic game right now"); }).catch(()=>setPeek(2,"Couldn't load free games"));
+}
+function homeRefresh(){ qaGameMode(); qaOutLoad(); }
+loadPeeks(); homeRefresh();
+setInterval(()=>{ if(page==="home") homeRefresh(); },10000);
+setInterval(loadPeeks,30*60*1000);
+
+/* ================= v9 ================= */
+const fmtDur=s=>{ s=Math.max(0,Math.floor(s)); const d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60);
+  return (d?d+"d ":"")+(d||h?h+"h ":"")+m+"m"; };
+const hhmm=t=>new Date(t*1000).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+
+/* ---------- SERVER STATUS (News + Home chip) ---------- */
+const SVC_TXT={operational:"Up",degraded_performance:"Slow",partial_outage:"Problems",major_outage:"Down",under_maintenance:"Maintenance",unknown:"Unknown"};
+async function loadStatus(force){
+  let d; try{ d=await api("/api/status"+(force?"?force=1":"")); }catch(e){ return; }
+  const row=$("statusrow"); row.replaceChildren();
+  for(const s of d.services){ const c=el("div","svc"+(s.status==="operational"?"":s.status==="unknown"?" unk":/major/.test(s.status)?" bad":" warn"));
+    c.title=(s.problems||[]).join(", "); c.append(el("i"),el("span","",s.name+": "+(SVC_TXT[s.status]||s.status)));
+    if(s.problems&&s.problems.length) c.append(el("small","",s.problems.slice(0,2).join(", ")));
+    row.append(c); }
+  for(const i of d.incidents||[]) row.append(el("span","hintline",`⚠ ${i.src}: ${i.name}`));
+  row.append(el("span","hintline","checked "+hhmm(d.checked)));
+}
+const _loadNews9=loadNews; loadNews=function(force){ loadStatus(force); return _loadNews9(force); };
+
+/* ---------- TOOLS: updates ---------- */
+let updT=null;
+async function loadUpdates(){
+  let d; try{ d=await api("/api/updates"); }catch(e){ return; }
+  const list=$("updlist"); list.replaceChildren();
+  $("updcheck").textContent=d.checking?"Checking…":"Check"; $("updcheck").disabled=d.checking;
+  if(!d.available&&d.available!==undefined&&!d.items){ list.append(el("div","empty","winget isn't available on this PC. Install \"App Installer\" from the Microsoft Store.")); }
+  if(d.error) list.append(el("div","empty",d.error));
+  const jobs=d.jobs||{};
+  if(d.items){
+    $("updinfo").textContent=d.items.length?`${d.items.length} update${d.items.length>1?"s":""} available · checked ${hhmm(d.checked)}`:"Everything is up to date ✓  (checked "+hhmm(d.checked)+")";
+    for(const it of d.items){ const r=el("div","urow"), j=jobs[it.id];
+      r.append(el("div","n",it.name)); const v=el("div","v"); v.innerHTML=`${esc(it.version)} → <b>${esc(it.available)}</b>`; r.append(v);
+      const b=el("button","btn primary",j&&/queued|running/.test(j.state)?"…":"Update"); b.disabled=!!(j&&/queued|running/.test(j.state));
+      b.onclick=async()=>{ b.disabled=true; b.textContent="…"; await api("/api/updates/install",{id:it.id}); watchUpdates(); };
+      r.append(b); if(j) r.append(el("div","st "+j.state,j.message)); list.append(r); }
+    for(const [id,j] of Object.entries(jobs)) if(j.state==="done"&&!d.items.some(i=>i.id===id)){ const r=el("div","urow"); r.append(el("div","n",id),el("div","st done",j.message)); list.append(r); }
+    $("updall").style.display=d.items.length>1?"":"none";
+  } else if(!d.checking&&!d.error) list.append(el("div","empty","Tap Check to look for updates."));
+  if(d.checking) list.append(el("div","empty","Asking winget which apps have updates… (can take a minute)"));
+  const busy=d.checking||Object.values(jobs).some(j=>/queued|running/.test(j.state));
+  if(!busy){ clearInterval(updT); updT=null; }
+}
+function watchUpdates(){ if(updT) return; updT=setInterval(()=>{ if(page==="tools") loadUpdates(); },2000); loadUpdates(); }
+$("updcheck").onclick=async()=>{ await api("/api/updates/check",{}); watchUpdates(); };
+$("updall").onclick=async()=>{ if(!(await confirmBox("Update everything?","Apps update one after another. Close them first if you can. Some may ask for permission on the PC.","Update all"))) return;
+  await api("/api/updates/install",{all:true}); watchUpdates(); };
+
+/* ---------- TOOLS: startup apps ---------- */
+async function loadStartup(){
+  let d; try{ d=await api("/api/startup"); }catch(e){ return; }
+  const list=$("startlist"); list.replaceChildren();
+  if(!d.items.length) list.append(el("div","empty","Nothing starts with Windows."));
+  for(const it of d.items){ const r=el("div","srow"+(it.on?"":" off")), mid=el("div","mid");
+    mid.append(el("div","n",it.name+(it.self?"  (this panel)":"")), el("div","c",it.who+" · "+it.command));
+    const t=el("button","tgl"+(it.on?" on":""));
+    t.onclick=async()=>{ const r2=await api("/api/startup/set",{id:it.id,on:!it.on}); toast(r2.message||(r2.ok?"Done":"Couldn't change it")); if(r2.ok) loadStartup(); };
+    r.append(iconEl(it.icon,it.name),mid,t); list.append(r); }
+}
+$("startrefresh").onclick=loadStartup;
+
+/* ---------- TOOLS: power timer + keep awake ---------- */
+let ptAction="shutdown", awMins=0;
+$("ptact").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ ptAction=b.dataset.a; $("ptact").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b)); });
+const PT_TXT={shutdown:"Shut down",restart:"Restart",sleep:"Sleep",lock:"Lock"};
+async function ptSet(at){ const r=await api("/api/powertimer",{action:ptAction,at}); toast(r.ok?`${PT_TXT[ptAction]} at ${hhmm(at)}`:"Couldn't set the timer"); loadTools(); }
+$("ptmins").querySelectorAll(".chip").forEach(b=>b.onclick=()=>ptSet(Date.now()/1000+ +b.dataset.m*60));
+$("ptat").onclick=()=>{ const v=$("pttime").value; if(!v) return toast("Pick a time first"); const [h,m]=v.split(":").map(Number);
+  const t=new Date(); t.setHours(h,m,0,0); if(t<new Date()) t.setDate(t.getDate()+1); ptSet(t.getTime()/1000); };
+$("awmins").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ awMins=+b.dataset.m; $("awmins").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b)); if($("awtgl").classList.contains("on")) awSet(true); });
+async function awSet(on){ const r=await api("/api/awake",{on,display:$("awdisp").checked,minutes:awMins}); renderAwake(r.awake); toast(on?"PC will stay awake":"PC can sleep again"); }
+$("awtgl").onclick=()=>awSet(!$("awtgl").classList.contains("on"));
+$("awdisp").onchange=()=>{ if($("awtgl").classList.contains("on")) awSet(true); };
+function renderAwake(a){ $("awtgl").classList.toggle("on",!!a.on);
+  $("awstatus").innerHTML=`<span>${a.on?"☕ Staying awake"+(a.until?" until "+hhmm(a.until):"")+(a.display?" · screen stays on":""):"PC can sleep normally"}</span>`; }
+async function loadTools(){
+  let d; try{ d=await api("/api/tools"); }catch(e){ return; }
+  renderAwake(d.awake); $("awdisp").checked=!!d.awake.display;
+  const st=$("ptstatus"); st.replaceChildren();
+  if(d.power_timer){ const p=d.power_timer; st.append(el("span","",`⏻ ${PT_TXT[p.action]} at ${hhmm(p.at)} (in ${fmtDur(p.at-Date.now()/1000)})`));
+    const c=el("button","btn danger","Cancel"); c.onclick=async()=>{ await api("/api/powertimer",{cancel:true}); toast("Timer cancelled"); loadTools(); }; st.append(c); }
+  else st.append(el("span","","No timer set"));
+}
+
+/* ---------- PC INFO ---------- */
+function kv(box,rows){ box.replaceChildren(); for(const [k,v] of rows){ if(v==null||v==="") continue; box.append(el("div","k",k)); const d=el("div","v"); d.innerHTML=v; box.append(d); } }
+async function loadPC(force){
+  api("/api/specs").then(d=>{
+    const ram=(d.ram||[]); const ramTxt=`${d.ram_total_gb} GB`+(ram.length?` <small>(${ram.map(r=>r.gb+" GB").join(" + ")}${ram[0]&&ram[0].speed?" @ "+ram[0].speed+" MT/s":""})</small>`:"");
+    const gpus=d.nvidia?[`${esc(d.nvidia.name)} <small>${d.nvidia.vram_gb} GB · driver ${esc(d.nvidia.driver)}</small>`]:(d.gpus||[]).map(g=>`${esc(g.name)} <small>driver ${esc(g.driver||"?")}</small>`);
+    const types={};(d.disktype||[]).forEach(t=>types[t.model]=t);
+    const disks=(d.disks||[]).map(x=>{ const t=types[x.model]; return `${esc(x.model)} <small>${x.gb>=1000?(x.gb/1000).toFixed(1)+" TB":x.gb+" GB"}${t?" · "+esc(t.type==="SSD"&&t.bus==="NVMe"?"NVMe SSD":t.type||""):""}</small>`; });
+    kv($("speckv"),[["PC name",esc(d.pcname)],["CPU",`${esc(d.cpu)} <small>${d.cores} cores / ${d.threads} threads${d.cpuclock?" · "+(d.cpuclock/1000).toFixed(2)+" GHz":""}</small>`],
+      ["GPU",gpus.join("<br>")],["RAM",ramTxt],["Board",esc(d.board)],["BIOS",esc(d.bios)],["Disks",disks.join("<br>")],
+      ["Windows",`${esc(d.windows)} <small>build ${esc(d.build||"")}</small>`],["Uptime",`${fmtDur(d.uptime_s)} <small>since ${new Date(d.boot*1000).toLocaleString("en-GB",{weekday:"short",hour:"2-digit",minute:"2-digit"})}</small>`],
+      ["IP address",esc(d.ip)],["Python",esc(d.python)]]);
+  }).catch(()=>{});
+  api("/api/wifi").then(w=>{
+    const bars=$("wifibars").children, lvl=w.signal==null?0:w.signal>=80?4:w.signal>=60?3:w.signal>=40?2:1;
+    [...bars].forEach((b,i)=>b.classList.toggle("on",i<lvl));
+    if(w.ssid){ $("wifissid").textContent=w.ssid; $("wifisub").textContent=[w.signal!=null?w.signal+"% signal":"",w.band,w.radio].filter(Boolean).join(" · "); }
+    else if(w.ethernet&&w.ethernet.length){ $("wifissid").textContent="Wired (Ethernet)"; $("wifisub").textContent=w.ethernet.join(", "); }
+    else { $("wifissid").textContent="Not on Wi-Fi"; $("wifisub").textContent=""; }
+    const known=[["Speed",w.rx?`↓ ${esc(w.rx)} · ↑ ${esc(w.tx||"?")} Mbps`:null],["Channel",esc(w.channel)],["Security",esc(w.auth)],["State",esc(w.state)]];
+    kv($("wifikv"),known.some(k=>k[1])?known:(w.pairs||[]).slice(0,10).map(([k,v])=>[esc(k),esc(v)]));
+  }).catch(()=>{});
+  api("/api/crashes"+(force?"?force=1":"")).then(d=>{
+    const ICON={bsod:"🟦",power:"⚡",gpu:"🖥️",app:"💥",hang:"🧊"}, NAME={bsod:"blue screens",power:"sudden shutdowns",gpu:"GPU driver resets",app:"app crashes",hang:"frozen apps"};
+    const sum=$("crashsum"); sum.replaceChildren();
+    const c=d.counts||{}; const any=Object.values(c).some(x=>x);
+    if(!any) sum.append(el("div","empty","No crashes in the last 30 days 🎉"));
+    for(const k of ["bsod","power","gpu","app","hang"]) if(c[k]) sum.append(el("span","badge"+(k==="bsod"?" hot":""),`${ICON[k]} ${c[k]} ${NAME[k]}`));
+    const list=$("crashlist"); list.replaceChildren();
+    for(const e of (d.events||[]).slice(0,40)){ const r=el("div","crow k-"+e.kind), mid=el("div","mid");
+      mid.append(el("div","t",e.title),el("div","d",e.detail)); r.append(el("span","e",ICON[e.kind]||"•"),mid,el("span","w",fmtAgo(e.t))); list.append(r); }
+  }).catch(()=>{ $("crashlist").replaceChildren(el("div","empty","Couldn't read the Windows event log.")); });
+  loadSensors();
+}
+async function loadSensors(){
+  let d; try{ d=await api("/api/sensors"); }catch(e){ return; }
+  const g=$("sensgrid"); g.replaceChildren();
+  if(!d.lhm) g.append(el("div","hintline wrap","For every temperature, fan and voltage, run LibreHardwareMonitor on the PC with Options → Remote Web Server → Run."+(d.hardware.length?" Showing what the NVIDIA driver reports for now:":"")));
+  const ORDER=["Temperature","Fan","Load","Power","Clock","Voltage","Control"], NAMES={Temperature:"Temperatures",Fan:"Fans",Load:"Load",Power:"Power",Clock:"Clocks",Voltage:"Voltages",Control:"Fan control"};
+  for(const h of d.hardware){ const c=el("div","shw"); c.append(el("div","h",h.name));
+    for(const t of ORDER){ const ss=h.sensors[t]; if(!ss||!ss.length) continue; c.append(el("div","grp",NAMES[t]));
+      for(const s of ss.slice(0,14)){ const r=el("div","sr"), v=el("b","",s.value||"-");
+        if(t==="Temperature"){ const n=parseFloat(s.value); if(n>=85) v.className="hot"; else if(n>=75) v.className="warm"; }
+        r.append(el("span","",s.name),v); c.append(r); } }
+    g.append(c); }
+}
+$("pcrefresh").onclick=()=>loadPC(); $("crashrefresh").onclick=()=>loadPC(true);
+setInterval(()=>{ if(page==="pc") loadSensors(); },3000);
+
+/* ---------- VIBE (visualizer) ---------- */
+let visOn=false, visAbort=null, visMode="bars", visL=0, visR=0, visAvg=0, visBars=new Array(64).fill(0), visRaf=0, visT=0, visBeat=0, visLast=0;
+try{ visMode=localStorage.getItem("pcp-vis")||"bars"; }catch(e){}
+$("visseg").querySelectorAll("button").forEach(b=>{ b.classList.toggle("on",b.dataset.v===visMode); b.onclick=()=>{ visMode=b.dataset.v; segOn($("visseg"),b); try{ localStorage.setItem("pcp-vis",visMode); }catch(e){} }; });
+$("visfull").onclick=()=>{ const w=$("viswrap"); if(w.requestFullscreen) w.requestFullscreen().catch(()=>{}); };
+async function visStream(){
+  while(visOn){
+    try{ visAbort=new AbortController(); const r=await fetch("/api/vis/stream",{signal:visAbort.signal,cache:"no-store"});
+      const rd=r.body.getReader(), dec=new TextDecoder(); let buf="";
+      $("vismsg").textContent="";
+      while(visOn){ const {value,done}=await rd.read(); if(done) break; buf+=dec.decode(value,{stream:true});
+        let i; while((i=buf.indexOf("\n"))>=0){ const ln=buf.slice(0,i); buf=buf.slice(i+1);
+          if(ln.startsWith("E ")){ $("vismsg").textContent="Sound meter error: "+ln.slice(2); continue; }
+          const [a,b]=ln.split(" ").map(Number); if(!isNaN(a)){ visL=a; visR=b; visLast=performance.now(); } } }
+    }catch(e){ if(!visOn) return; }
+    if(visOn) await new Promise(r=>setTimeout(r,1500));
+  }
+}
+function setVibe(on){
+  if(on===visOn) return; visOn=on;
+  if(on){ visStream(); visRaf=requestAnimationFrame(visDraw); }
+  else { if(visAbort) visAbort.abort(); cancelAnimationFrame(visRaf); }
+}
+function visDraw(now){
+  if(!visOn) return; visRaf=requestAnimationFrame(visDraw);
+  const cv=$("viscv"), dpr=Math.min(2,devicePixelRatio||1), W=cv.clientWidth*dpr, H=cv.clientHeight*dpr;
+  if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; }
+  const ctx=cv.getContext("2d"); const t=now/1000; visT=t;
+  const stale=performance.now()-visLast>1500; const lvl=stale?0:Math.min(1,(visL+visR)/2);
+  visAvg=visAvg*0.96+lvl*0.04; const transient=Math.max(0,lvl-visAvg*1.15);
+  if(transient>0.12&&lvl>0.15) visBeat=1; visBeat*=0.9;
+  ctx.fillStyle=`rgba(4,5,10,${visMode==="wave"?0.25:0.35})`; ctx.fillRect(0,0,W,H);
+  if(visBeat>0.05){ const g=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*0.7); g.addColorStop(0,`rgba(255,43,214,${0.10*visBeat})`); g.addColorStop(1,"rgba(0,0,0,0)"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
+  const N=visMode==="circle"?64:48;
+  for(let i=0;i<N;i++){ const f=i/N;
+    const shape=0.55+0.45*Math.sin(f*Math.PI)*(0.8+0.2*Math.sin(t*1.3+i));
+    const wob=0.75+0.25*Math.sin(t*(3+f*9)+i*1.7)*Math.sin(t*1.1+i*0.3);
+    const bass=f<0.25?visAvg*0.55*(1-f*4)*(0.7+0.3*Math.sin(t*5+i)):0, hi=f>0.55?transient*1.8*(0.5+0.5*Math.sin(t*9+i*2.3)):0;
+    const side=f<0.5?visL:visR;
+    const target=Math.min(1,(side*0.8*shape*wob+bass+hi)*(stale?0:1));
+    visBars[i]=Math.max(target,visBars[i]*0.9); }
+  const col=f=>`hsl(${185+f*125},100%,${55+visBeat*12}%)`;
+  ctx.shadowBlur=18*dpr;
+  if(visMode==="bars"){ const gap=W*0.004, bw=(W-gap*(N+1))/N;
+    for(let i=0;i<N;i++){ const h=Math.max(H*0.01,visBars[i]*H*0.85); const x=gap+i*(bw+gap); ctx.fillStyle=col(i/N); ctx.shadowColor=col(i/N);
+      ctx.fillRect(x,H-h-H*0.04,bw,h); ctx.globalAlpha=0.18; ctx.fillRect(x,H-H*0.04,bw,h*0.25); ctx.globalAlpha=1; } }
+  else if(visMode==="circle"){ const cx=W/2, cy=H/2, R=Math.min(W,H)*(0.2+visAvg*0.08+visBeat*0.03);
+    for(let i=0;i<N;i++){ const a=i/N*Math.PI*2-Math.PI/2, len=Math.min(W,H)*0.22*visBars[i]+4*dpr; ctx.strokeStyle=col(i/N); ctx.shadowColor=col(i/N); ctx.lineWidth=Math.max(3,Math.min(W,H)*0.012);
+      ctx.beginPath(); ctx.moveTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R); ctx.lineTo(cx+Math.cos(a)*(R+len),cy+Math.sin(a)*(R+len)); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(cx,cy,R*0.92,0,Math.PI*2); ctx.lineWidth=3*dpr; ctx.strokeStyle=col(0.5); ctx.stroke(); }
+  else { for(let k=0;k<3;k++){ ctx.beginPath(); ctx.lineWidth=(3-k*0.7)*dpr; ctx.strokeStyle=col(k/3+0.1); ctx.shadowColor=col(k/3);
+      const amp=H*0.38*(0.15+lvl*0.85)*(1-k*0.22);
+      for(let x=0;x<=W;x+=4*dpr){ const f=x/W; const env=Math.sin(f*Math.PI);
+        const y=H/2+env*amp*(Math.sin(f*12+t*(4+k)+k)*0.6+Math.sin(f*31-t*7)*0.25*(visBars[Math.floor(f*47)]||0)+Math.sin(f*5+t*2)*0.3);
+        x?ctx.lineTo(x,y):ctx.moveTo(x,y); } ctx.stroke(); } }
+  ctx.shadowBlur=0;
+  if(stale&&!$("vismsg").textContent) $("vismsg").textContent="Waiting for sound from the PC… play some music!";
+  else if(!stale&&/^Waiting/.test($("vismsg").textContent)) $("vismsg").textContent="";
+}
+function visInfo(m){ $("vistitle").textContent=m&&m.title||""; $("visartist").textContent=m&&m.artist||""; }
+
+/* ---------- FOCUS (Pomodoro) ---------- */
+let fs={plan:[25,5],phase:"focus",ends:0,left:25*60,running:false,cycles:0,day:""};
+try{ Object.assign(fs,JSON.parse(localStorage.getItem("pcp-focus")||"{}")); }catch(e){}
+const today=()=>new Date().toDateString();
+if(fs.day!==today()){ fs.cycles=0; fs.day=today(); }
+const fsSave=()=>{ try{ localStorage.setItem("pcp-focus",JSON.stringify(fs)); }catch(e){} };
+const phaseLen=()=>(fs.phase==="focus"?fs.plan[0]:fs.plan[1])*60;
+$("swseg").querySelectorAll("button").forEach(b=>b.onclick=()=>{ segOn($("swseg"),b); $("swcard").classList.toggle("focus",b.dataset.v==="focus"); try{ localStorage.setItem("pcp-swv",b.dataset.v); }catch(e){} fRender(); });
+try{ if(localStorage.getItem("pcp-swv")==="focus") $("swseg").querySelector('[data-v="focus"]').click(); }catch(e){}
+$("fplan").querySelectorAll("button").forEach(b=>{ b.classList.toggle("on",b.dataset.p===fs.plan.join(","));
+  b.onclick=()=>{ if(fs.running) return toast("Reset first to change the plan"); fs.plan=b.dataset.p.split(",").map(Number); segOn($("fplan"),b); fs.left=phaseLen(); fsSave(); fRender(); }; });
+function fBeep(){ try{ const ac=new (window.AudioContext||window.webkitAudioContext)(); [0,0.25,0.5].forEach((d,i)=>{ const o=ac.createOscillator(), g=ac.createGain(); o.frequency.value=i===2?1046:784; o.connect(g); g.connect(ac.destination);
+  g.gain.setValueAtTime(0.0001,ac.currentTime+d); g.gain.exponentialRampToValueAtTime(0.3,ac.currentTime+d+0.02); g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+d+0.22); o.start(ac.currentTime+d); o.stop(ac.currentTime+d+0.25); }); }catch(e){}
+  if(navigator.vibrate) navigator.vibrate([200,100,200]); }
+const fLabel=()=>fs.phase==="focus"?"Focus done - time for a break!":"Break over - back to focus";
+async function fServerTimer(secs){ if(!$("fpopup").checked) return; try{ await api("/api/timer",{seconds:Math.round(secs),label:fLabel(),popup:true}); }catch(e){} }
+async function fCancelServer(){ for(const t of (homeS.timers||[])) if(/^Focus done|^Break over/.test(t.label)) try{ await api("/api/timer/cancel",{id:t.id}); }catch(e){} }
+$("fgo").onclick=()=>{ if(fs.running){ fs.left=Math.max(0,fs.ends-Date.now()/1000); fs.running=false; fCancelServer(); }
+  else { fs.ends=Date.now()/1000+fs.left; fs.running=true; fServerTimer(fs.left); } fsSave(); fRender(); };
+$("fskip").onclick=()=>{ fCancelServer(); fNext(false); };
+$("freset").onclick=()=>{ fCancelServer(); fs.running=false; fs.phase="focus"; fs.left=phaseLen(); fsSave(); fRender(); };
+function fNext(done){ if(done&&fs.phase==="focus") fs.cycles++; fs.phase=fs.phase==="focus"?"break":"focus"; fs.left=phaseLen();
+  if(fs.running){ fs.ends=Date.now()/1000+fs.left; fServerTimer(fs.left); } fsSave(); fRender(); }
+function fRender(){
+  const left=fs.running?Math.max(0,fs.ends-Date.now()/1000):fs.left, tot=phaseLen();
+  $("ftime").textContent=fmtClock(left); $("fphase").textContent=fs.phase==="focus"?"Focus":"Break";
+  $("swcard").classList.toggle("brk",fs.phase!=="focus");
+  $("fcycles").textContent=fs.cycles+" focus session"+(fs.cycles===1?"":"s")+" today";
+  const c=2*Math.PI*88, ffg=$("ffg"); ffg.style.strokeDasharray=c; ffg.style.strokeDashoffset=c*(1-left/tot);
+  $("fgo").textContent=fs.running?"Pause":(left<tot?"Resume":"Start");
+}
+setInterval(()=>{ if(fs.running&&Date.now()/1000>=fs.ends){ fBeep(); toast(fLabel()); fNext(true); } if($("swcard").classList.contains("focus")) fRender(); },500);
+fRender();
+
+/* ---------- CALCULATOR ---------- */
+let cExpr="", cJust=false;
+const KEYS=[["C","fn"],["(","fn"],[")","fn"],["⌫","fn"],["7"],["8"],["9"],["÷","op"],["4"],["5"],["6"],["×","op"],["1"],["2"],["3"],["−","op"],["%","fn"],["0"],["."],["+","op"],["^","fn"],["√","fn"],["±","fn"],["=","eq"]];
+(function(){ const k=$("calckeys"); for(const [t,c] of KEYS){ const b=el("button",c||"",t); b.onclick=()=>cKey(t); k.append(b); } })();
+function cEval(src){
+  const s=src.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-"); let i=0;
+  const peek=()=>s[i], eat=c=>{ if(s[i]===c){ i++; return true; } return false; }, ws=()=>{ while(s[i]===" ") i++; };
+  function num(){ ws(); const m=/^\d*\.?\d+(e[+-]?\d+)?/i.exec(s.slice(i))||/^\d+\.?/.exec(s.slice(i)); if(!m) throw 0; i+=m[0].length; return parseFloat(m[0]); }
+  function atom(){ ws(); if(eat("(")){ const v=expr(); ws(); eat(")"); return v; } if(eat("-")) return -atom(); if(eat("+")) return atom(); if(eat("√")) return Math.sqrt(atom()); let v=num(); ws(); if(eat("%")) v/=100; return v; }
+  function pow(){ let b=atom(); ws(); if(eat("^")) b=Math.pow(b,factor()); return b; }
+  function factor(){ return pow(); }
+  function term(){ let v=factor(); for(;;){ ws(); if(eat("*")) v*=factor(); else if(eat("/")) v/=factor(); else if(peek()==="("||peek()==="√") v*=factor(); else return v; } }
+  function expr(){ let v=term(); for(;;){ ws(); if(eat("+")) v+=term(); else if(eat("-")) v-=term(); else return v; } }
+  const v=expr(); if(i<s.length) throw 0; return v;
+}
+const cFmt=v=>!isFinite(v)?"Error":Math.abs(v)>=1e15||(Math.abs(v)<1e-9&&v!==0)?v.toExponential(6):String(+v.toPrecision(12));
+function cShow(){ $("calcexpr").textContent=cExpr; let r=""; try{ if(cExpr) r=cFmt(cEval(cExpr)); }catch(e){ r=""; } $("calcres").textContent=r||(cExpr?"…":"0"); }
+function cKey(t){
+  if(t==="C"){ cExpr=""; }
+  else if(t==="⌫"){ cExpr=cExpr.slice(0,-1); }
+  else if(t==="="){ try{ const v=cFmt(cEval(cExpr)); $("calcexpr").textContent=cExpr+" ="; cExpr=v==="Error"?"":v; $("calcres").textContent=v; cJust=true; return; }catch(e){ $("calcres").textContent="Error"; return; } }
+  else if(t==="±"){ cExpr=cExpr.startsWith("-(")&&cExpr.endsWith(")")?cExpr.slice(2,-1):cExpr?"-("+cExpr+")":"-"; }
+  else { if(cJust&&/[\d.(√]/.test(t)) cExpr=""; cExpr+=t; }
+  cJust=false; cShow();
+}
+document.addEventListener("keydown",e=>{ if(page!=="calc"||e.target.tagName==="INPUT") return; const m={"*":"×","/":"÷","-":"−","Enter":"=","Backspace":"⌫","Escape":"C"}; const k=m[e.key]||e.key; if(KEYS.some(x=>x[0]===k)){ e.preventDefault(); cKey(k); } });
+
+/* ---------- CONVERTER ---------- */
+const CONV={
+  Length:{m:1,mm:.001,cm:.01,km:1000,in:.0254,ft:.3048,yd:.9144,mi:1609.344},
+  Weight:{kg:1,g:.001,mg:1e-6,t:1000,oz:.028349523125,lb:.45359237,st:6.35029318},
+  Temperature:{"°C":"c","°F":"f",K:"k"},
+  Speed:{"km/h":1,"m/s":3.6,mph:1.609344,knots:1.852},
+  Data:{B:1,KB:1024,MB:1024**2,GB:1024**3,TB:1024**4,"Mbit":125000,"Gbit":125000000},
+  Time:{s:1,min:60,h:3600,day:86400,week:604800,year:31557600},
+  Volume:{l:1,ml:.001,"cup (US)":.2365882365,"tbsp":.01478676478,"tsp":.00492892159,"fl oz":.0295735295625,"gal (US)":3.785411784},
+  Currency:null};
+const CUR_TOP=["ILS","USD","EUR","GBP","JPY","CAD","AUD","CHF","CNY","INR","TRY","AED","RUB","BRL","MXN","KRW"];
+let convCat="Currency", rates=null;
+try{ convCat=localStorage.getItem("pcp-convcat")||"Currency"; }catch(e){}
+(function(){ const box=$("convcats"); Object.keys(CONV).forEach(k=>{ const b=el("button","chip"+(k===convCat?" on":""),k); b.onclick=()=>{ convCat=k; box.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b)); try{ localStorage.setItem("pcp-convcat",k); }catch(e){} convSetup(); }; box.append(b); }); })();
+async function convSetup(){
+  let units;
+  if(convCat==="Currency"){ if(!rates){ try{ rates=await api("/api/rates"); }catch(e){ $("convnote").textContent="Couldn't load exchange rates."; return; } }
+    const all=Object.keys(rates.rates).sort(); units=[...CUR_TOP.filter(c=>rates.rates[c]),...all.filter(c=>!CUR_TOP.includes(c))]; }
+  else units=Object.keys(CONV[convCat]);
+  const fill=(sel,def)=>{ const prev=sel.value; sel.replaceChildren(); units.forEach(u=>{ const o=document.createElement("option"); o.value=o.textContent=u; sel.append(o); }); sel.value=units.includes(prev)&&sel.dataset.cat===convCat?prev:def; sel.dataset.cat=convCat; };
+  const defs={Currency:["USD","ILS"],Length:["km","mi"],Weight:["kg","lb"],Temperature:["°C","°F"],Speed:["km/h","mph"],Data:["GB","MB"],Time:["h","min"],Volume:["l","cup (US)"]}[convCat];
+  fill($("convfrom"),defs[0]); fill($("convto"),defs[1]); convCalc();
+}
+function convVal(v,from,to){
+  if(convCat==="Currency"){ const r=rates.rates; return v/r[from]*r[to]; }
+  if(convCat==="Temperature"){ const c=from==="°C"?v:from==="°F"?(v-32)*5/9:v-273.15; return to==="°C"?c:to==="°F"?c*9/5+32:c+273.15; }
+  const u=CONV[convCat]; return v*u[from]/u[to];
+}
+const nfmt=v=>!isFinite(v)?"-":Math.abs(v)>=1e9||(Math.abs(v)<1e-4&&v!==0)?v.toExponential(4):(+v.toPrecision(8)).toLocaleString("en-US",{maximumFractionDigits:6});
+function convCalc(){
+  let v; try{ v=cEval($("convin").value||"0"); }catch(e){ $("convout").value="?"; return; }
+  const from=$("convfrom").value, to=$("convto").value; if(!from||!to) return;
+  $("convout").value=nfmt(convVal(v,from,to));
+  $("convnote").textContent=convCat==="Currency"&&rates?`Rates from open.er-api.com · updated ${new Date(rates.updated*1000).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}`:"";
+  const all=$("convall"); all.replaceChildren();
+  const list=convCat==="Currency"?CUR_TOP.filter(c=>rates&&rates.rates[c]&&c!==from):Object.keys(CONV[convCat]).filter(u=>u!==from);
+  for(const u of list){ const d=el("div"); d.append(el("span","",u),el("b","",nfmt(convVal(v,from,u)))); all.append(d); }
+}
+$("convin").oninput=convCalc; $("convfrom").onchange=convCalc; $("convto").onchange=convCalc;
+$("convswap").onclick=()=>{ const a=$("convfrom").value; $("convfrom").value=$("convto").value; $("convto").value=a; convCalc(); };
+cShow();
+
+/* ---------- RANDOM GAME PICKER ---------- */
+let pickGames=[], pickAng=0, pickWinner=null, spinning=false;
+const NOT_GAME=/redistributable|steamworks|steamvr|proton|runtime|wallpaper engine|soundtrack|dedicated server|\bsdk\b|benchmark|tool|editor|demo$/i;
+function wheelDraw(){
+  const cv=$("wheel"), ctx=cv.getContext("2d"), W=cv.width, R=W/2-16, n=pickGames.length;
+  ctx.clearRect(0,0,W,W); ctx.save(); ctx.translate(W/2,W/2); ctx.rotate(pickAng);
+  for(let i=0;i<n;i++){ const a0=i/n*Math.PI*2, a1=(i+1)/n*Math.PI*2;
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,R,a0,a1); ctx.closePath();
+    ctx.fillStyle=`hsl(${185+i/n*125},85%,${i%2?42:52}%)`; ctx.fill(); ctx.strokeStyle="#05060a"; ctx.lineWidth=3; ctx.stroke();
+    ctx.save(); ctx.rotate((a0+a1)/2); ctx.fillStyle="#05060a"; ctx.font=`bold ${Math.max(16,Math.min(30,340/n+10))}px system-ui`; ctx.textAlign="right"; ctx.textBaseline="middle";
+    let t=pickGames[i].name; if(t.length>22) t=t.slice(0,21)+"…"; ctx.fillText(t,R-18,0); ctx.restore(); }
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(W/2,W/2,46,0,Math.PI*2); ctx.fillStyle="#0b0e18"; ctx.fill(); ctx.lineWidth=6; ctx.strokeStyle="#fff"; ctx.stroke();
+  ctx.fillStyle="#fff"; ctx.beginPath(); ctx.moveTo(W-6,W/2); ctx.lineTo(W-52,W/2-22); ctx.lineTo(W-52,W/2+22); ctx.closePath(); ctx.fill();
+}
+$("pickbtn").onclick=async()=>{
+  if(!steamList.length) await loadSteam(false);
+  let games=steamList.filter(g=>!NOT_GAME.test(g.name));
+  if(games.length<2){ toast("Need at least 2 Steam games installed"); return; }
+  games.sort(()=>Math.random()-.5); pickGames=games.slice(0,12); pickWinner=null;
+  $("pickname").textContent="Spin the wheel!"; $("pickimg").style.backgroundImage=""; $("pickplay").style.display="none";
+  $("picker").classList.add("show"); wheelDraw();
+};
+$("pickclose").onclick=()=>$("picker").classList.remove("show");
+$("picker").onclick=e=>{ if(e.target.id==="picker") $("picker").classList.remove("show"); };
+$("pickspin").onclick=()=>{
+  if(spinning) return; spinning=true; $("pickplay").style.display="none"; $("pickname").textContent="Spinning…";
+  const n=pickGames.length, win=Math.floor(Math.random()*n);
+  const target=-((win+0.5)/n*Math.PI*2)+(Math.random()-0.5)*(Math.PI*2/n)*0.6;
+  const TAU=Math.PI*2, start=pickAng, base=start+TAU*(6+Math.floor(Math.random()*3));
+  const end=target+TAU*Math.ceil((base-target)/TAU), dur=4200, t0=performance.now();
+  const step=now=>{ const k=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-k,4); pickAng=start+(end-start)*e; wheelDraw();
+    if(k<1) requestAnimationFrame(step); else { spinning=false; pickAng=target; wheelDraw(); pickWinner=pickGames[win];
+      $("pickname").textContent="🎉 "+pickWinner.name; $("pickimg").style.backgroundImage=`url("https://cdn.cloudflare.steamstatic.com/steam/apps/${pickWinner.appid}/header.jpg")`;
+      $("pickplay").style.display=""; if(navigator.vibrate) navigator.vibrate(80); } };
+  requestAnimationFrame(step);
+};
+$("pickplay").onclick=async()=>{ if(!pickWinner) return; toast("Launching "+pickWinner.name+"…"); await api("/api/steam/launch",{appid:pickWinner.appid}); $("picker").classList.remove("show"); };
+
+/* ---------- Home chips for v9 ---------- */
+const _homeState9=homeState; homeState=function(s){ _homeState9(s);
+  const box=$("hchips"), add=(html,go,cls)=>{ const c=el("button","hchip"+(cls?" "+cls:"")); c.innerHTML=html; c.onclick=e=>{ e.stopPropagation(); goTab(go); }; box.append(c); };
+  for(const sv of s.servers||[]) add(`⚠ <b>${esc(sv.name)}</b> ${SVC_TXT[sv.status]||"problems"}`,"news","bad");
+  if(s.power_timer) add(`⏻ <b>${PT_TXT[s.power_timer.action]}</b> at ${hhmm(s.power_timer.at)}`,"tools","hot");
+  if(s.awake) add("☕ Staying awake","tools","hot");
+  if(fs.running) add(`🍅 <b>${fmtClock(Math.max(0,fs.ends-Date.now()/1000))}</b> ${fs.phase==="focus"?"focus":"break"}`,"timer","hot");
+  visInfo(s.media);
 };
 </script>
 </body>

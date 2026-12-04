@@ -1,6 +1,9 @@
 config.json
 playtime.json
+notes.json
+sounds/
 icon_cache/
 __pycache__/
 *.pyc
 .deps_ok
+crash.log
